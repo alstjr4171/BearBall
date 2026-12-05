@@ -371,60 +371,72 @@ body{grid-template-rows:minmax(0,1fr);height:100dvh}
 .tbuy:disabled{background:var(--line);color:var(--mute);box-shadow:none;cursor:default}
 .tbuy:active:not(:disabled){transform:translateY(2px)}
 @media(prefers-reduced-motion:reduce){.tn.buy,.tn.pop{animation:none}}
+.langrow{display:flex;align-items:center;gap:6px;font:13px "Black Han Sans",sans-serif;padding-top:4px;border-top:2px solid var(--line)}
+.langrow span{flex:1;color:var(--mute)}
+.langrow button{border:0;padding:6px 8px;background:var(--line);color:var(--ink);font:inherit;cursor:pointer}
+.langrow button[aria-pressed="true"]{background:var(--gold);color:#1d0f00}
+html[lang="en"] .stamp{font-size:12px}
 </style>
 </head>
 <body>
 <main class="game">
   <section class="left">
     <div class="fieldwrap" id="fw">
-      <button class="zone" id="zone" aria-label="탭해서 투지 올리기"><canvas id="cv" width="320" height="200"></canvas></button>
+      <button class="zone" id="zone" aria-label="탭해서 투지 올리기" data-en-aria="Tap to fire up the bear"><canvas id="cv" width="320" height="200"></canvas></button>
       <div class="hud hud-tl">
-        <div class="brand">베어<i>볼</i></div>
-        <div class="coins"><b id="coins">0</b><span>코인</span></div>
-        <div class="rate">초당 <b id="cps">0</b></div>
+        <div class="brand" data-en="Bear<i>Ball</i>">베어<i>볼</i></div>
+        <div class="coins"><b id="coins">0</b><span data-en="coins">코인</span></div>
+        <div class="rate"><span data-en="per sec">초당</span> <b id="cps">0</b></div>
         <div class="inn"><b id="inn">1회</b><div class="bar" aria-hidden="true"><i id="bar"></i></div><span id="wins">시즌 0승</span></div>
       </div>
-      <div class="hud hud-tr sndgrp"><button class="snd" id="setb" aria-expanded="false" aria-controls="setp">소리</button>
-        <div class="setp" id="setp" hidden><label>음악<input type="range" id="v-mus" min="0" max="100" step="5"><output id="o-mus"></output></label><label>효과음<input type="range" id="v-sfx" min="0" max="100" step="5"><output id="o-sfx"></output></label></div></div>
+      <div class="hud hud-tr sndgrp"><button class="snd" id="setb" aria-expanded="false" aria-controls="setp" data-en="Sound">소리</button>
+        <div class="setp" id="setp" hidden><label><span data-en="Music">음악</span><input type="range" id="v-mus" min="0" max="100" step="5"><output id="o-mus"></output></label><label><span data-en="SFX">효과음</span><input type="range" id="v-sfx" min="0" max="100" step="5"><output id="o-sfx"></output></label><div class="langrow"><span>언어 · Language</span><button data-lang="ko">한국어</button><button data-lang="en">English</button></div></div></div>
       <div class="toast" id="toast" aria-live="polite"></div>
       <div class="call" id="call"></div>
     </div>
   </section>
   <section class="shop" id="shop">
     <button class="handle" id="handle" aria-label="상점 크게 보기" aria-controls="shop"><i></i></button>
-    <div class="gauge s0" id="gauge" role="meter" aria-label="투지" aria-valuemin="0" aria-valuemax="100"><span class="gl" id="glab">투지</span><span class="gb" id="gbar"><i id="gfill"></i><span class="gtip" id="gtip"></span></span><b id="gtxt">×1.0</b></div>
+    <div class="gauge s0" id="gauge" role="meter" aria-label="투지" data-en-aria="Grit" aria-valuemin="0" aria-valuemax="100"><span class="gl" id="glab">투지</span><span class="gb" id="gbar"><i id="gfill"></i><span class="gtip" id="gtip"></span></span><b id="gtxt">×1.0</b></div>
     <div class="chips" id="chips"></div>
     <div class="tabs" role="tablist">
-      <button role="tab" id="t-train" aria-selected="true" data-t="train">타격 훈련</button>
-      <button role="tab" id="t-play" aria-selected="false" data-t="play">관중</button>
-      <button role="tab" id="t-con" aria-selected="false" data-t="con">계약</button>
-      <button role="tab" id="t-rec" aria-selected="false" data-t="rec">기록</button>
+      <button role="tab" id="t-train" aria-selected="true" data-t="train" data-en="Training">타격 훈련</button>
+      <button role="tab" id="t-play" aria-selected="false" data-t="play" data-en="Crowd">관중</button>
+      <button role="tab" id="t-con" aria-selected="false" data-t="con" data-en="Contract">계약</button>
+      <button role="tab" id="t-rec" aria-selected="false" data-t="rec" data-en="Records">기록</button>
     </div>
     <div class="list" id="list" role="tabpanel"></div>
   </section>
 </main>
 <div class="tmodal" id="tmodal" hidden role="dialog" aria-modal="true" aria-labelledby="t-title">
-  <div class="ttop"><button class="tx" id="t-close" aria-label="닫기">✕</button><h2 id="t-title">인지도 트리</h2><div class="tbank">남은 인지도<b id="t-bank"></b></div></div>
-  <div class="tleg"><span style="--c:#b6e35a">보유</span><span style="--c:#ff9a3c">살 수 있음</span><span style="--c:#5b7bb0">열림</span><span style="--c:#2a3f66">잠김</span></div>
+  <div class="ttop"><button class="tx" id="t-close" aria-label="닫기" data-en-aria="Close">✕</button><h2 id="t-title" data-en="Fame Tree">인지도 트리</h2><div class="tbank"><span data-en="Fame left">남은 인지도</span><b id="t-bank"></b></div></div>
+  <div class="tleg"><span style="--c:#b6e35a" data-en="Owned">보유</span><span style="--c:#ff9a3c" data-en="Buyable">살 수 있음</span><span style="--c:#5b7bb0" data-en="Open">열림</span><span style="--c:#2a3f66" data-en="Locked">잠김</span></div>
   <div class="tscroll" id="tscroll"><div class="tsize" id="tsize"><div class="tworld" id="tworld"><svg id="tsvg" width="390" height="670" aria-hidden="true"></svg><div id="tnodes"></div></div></div></div>
   <div class="ttip" id="ttip"></div>
 </div>
 <div class="cmodal" id="cmodal" hidden><div class="paper" id="paper" role="dialog" aria-modal="true" aria-labelledby="c-title">
-  <h2 id="c-title">선수 계약서</h2>
-  <p class="cline">갑 <b>베어볼 구단</b> · 을 <b>곰 타자</b></p>
+  <h2 id="c-title" data-en="PLAYER CONTRACT">선수 계약서</h2>
+  <p class="cline" data-en="Club <b>BearBall FC</b> · Player <b>Bear Batter</b>">갑 <b>베어볼 구단</b> · 을 <b>곰 타자</b></p>
   <div class="csec" id="c-sec">1번째 시즌 성적</div>
-  <dl><dt>경기 승리</dt><dd id="c-w"></dd><dt>안타</dt><dd id="c-h"></dd><dt>홈런</dt><dd id="c-hr"></dd><dt>시즌 수입</dt><dd id="c-t"></dd></dl>
-  <div class="cfee"><span>받을 인지도</span><b id="c-fee"></b></div>
+  <dl><dt data-en="Wins">경기 승리</dt><dd id="c-w"></dd><dt data-en="Hits">안타</dt><dd id="c-h"></dd><dt data-en="Home runs">홈런</dt><dd id="c-hr"></dd><dt data-en="Season earnings">시즌 수입</dt><dd id="c-t"></dd></dl>
+  <div class="cfee"><span data-en="Fame earned">받을 인지도</span><b id="c-fee"></b></div>
   <p class="cnext" id="c-break"></p><p class="cnext" id="c-next"></p>
-  <div class="csec">계약 조건</div>
-  <ol><li id="c-term1">인지도 1마다 <b>모든 수입 +5%</b>, 다음 시즌에도 계속 유지</li><li>받은 인지도로 <b>인지도 트리</b>의 조항(영구 강화)을 살 수 있어요</li><li>최고 승수를 넘긴 만큼 인지도를 더 받아요</li><li>새 시즌은 코인 · 훈련 · 관중이 처음부터 시작해요</li></ol>
-  <div class="csign"><span>을 서명</span><span class="line"><i class="stamp" id="c-stamp">곰</i></span></div>
-  <div class="cbtns"><button class="btn" id="c-later">더 뛰고 올게요</button><button class="btn solid" id="c-sign">서명하기</button></div>
+  <div class="csec" data-en="Terms">계약 조건</div>
+  <ol><li id="c-term1">인지도 1마다 <b>모든 수입 +5%</b>, 다음 시즌에도 계속 유지</li><li data-en="Spend fame on clauses in the <b>Fame Tree</b> (permanent upgrades)">받은 인지도로 <b>인지도 트리</b>의 조항(영구 강화)을 살 수 있어요</li><li data-en="Beat your best season for extra fame">최고 승수를 넘긴 만큼 인지도를 더 받아요</li><li data-en="The new season starts over: coins, training and crowd reset">새 시즌은 코인 · 훈련 · 관중이 처음부터 시작해요</li></ol>
+  <div class="csign"><span data-en="Signature">을 서명</span><span class="line"><i class="stamp" id="c-stamp" data-en="BEAR">곰</i></span></div>
+  <div class="cbtns"><button class="btn" id="c-later" data-en="Keep playing">더 뛰고 올게요</button><button class="btn solid" id="c-sign" data-en="Sign">서명하기</button></div>
 </div></div>
 <script>
 {
 const $=id=>document.getElementById(id);
-const fmt=n=>{n=Math.floor(n);if(!isFinite(n))return '∞';if(n<1e4)return n.toLocaleString('ko-KR');if(n>=1e52)return n.toExponential(1).replace('e+','e');const u=[[1e48,'극'],[1e44,'재'],[1e40,'정'],[1e36,'간'],[1e32,'구'],[1e28,'양'],[1e24,'자'],[1e20,'해'],[1e16,'경'],[1e12,'조'],[1e8,'억'],[1e4,'만']];for(const[v,s]of u)if(n>=v){const x=n/v;return(x<100?x.toFixed(1).replace(/\.0$/,''):Math.floor(x).toLocaleString('ko-KR'))+s}};
+/* language: saved choice, else English unless the browser is Korean. T(korean, english) picks the text */
+const EN=(()=>{try{const v=localStorage.getItem('hrc-lang');if(v)return v==='en'}catch(e){}return !/^ko/i.test(navigator.language||'')})();
+const T=(ko,en)=>EN?en:ko;
+const wl=n=>EN?n+(n===1?' win':' wins'):n+'승';
+const fmtEN=n=>{n=Math.floor(n);if(!isFinite(n))return '∞';if(n<1e4)return n.toLocaleString('en-US');if(n>=1e36)return n.toExponential(1).replace('e+','e');
+  for(const[v,s]of[[1e33,'Dc'],[1e30,'No'],[1e27,'Oc'],[1e24,'Sp'],[1e21,'Sx'],[1e18,'Qi'],[1e15,'Qa'],[1e12,'T'],[1e9,'B'],[1e6,'M'],[1e3,'K']])if(n>=v){const x=n/v;return(x<100?x.toFixed(1).replace(/\.0$/,''):Math.floor(x))+s}};
+const fmt=n=>EN?fmtEN(n):fmtKO(n);
+const fmtKO=n=>{n=Math.floor(n);if(!isFinite(n))return '∞';if(n<1e4)return n.toLocaleString('ko-KR');if(n>=1e52)return n.toExponential(1).replace('e+','e');const u=[[1e48,'극'],[1e44,'재'],[1e40,'정'],[1e36,'간'],[1e32,'구'],[1e28,'양'],[1e24,'자'],[1e20,'해'],[1e16,'경'],[1e12,'조'],[1e8,'억'],[1e4,'만']];for(const[v,s]of u)if(n>=v){const x=n/v;return(x<100?x.toFixed(1).replace(/\.0$/,''):Math.floor(x).toLocaleString('ko-KR'))+s}};
 const fmt1=n=>n<10?n.toFixed(1).replace(/\.0$/,''):fmt(n);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -505,7 +517,7 @@ function applyVol(){
   if(AC){musG.gain.value=musVol/100;sfxG.gain.value=sfxVol/100}
   try{localStorage.setItem('hrc-musvol',musVol);localStorage.setItem('hrc-sfxvol',sfxVol)}catch(e){}
   $('v-mus').value=musVol;$('v-sfx').value=sfxVol;
-  $('o-mus').textContent=musVol?musVol+'%':'끔';$('o-sfx').textContent=sfxVol?sfxVol+'%':'끔';
+  $('o-mus').textContent=musVol?musVol+'%':T('끔','off');$('o-sfx').textContent=sfxVol?sfxVol+'%':T('끔','off');
   if(!musicOn)stopMusic();else if(AC)startMusic();
 }
 $('v-mus').addEventListener('input',e=>{musVol=+e.target.value;applyVol()});
@@ -518,28 +530,33 @@ applyVol();
 
 /* ---------- game data ---------- */
 const TRAIN=[
- {id:'bat',name:'배트 강화',base:10,g:1.55,max:999,desc:'타격력 +1'},
- {id:'speed',name:'스윙 스피드',base:25,g:1.65,max:20,desc:'스윙 속도 +8%'},
- {id:'eye',name:'선구안 훈련',base:250,g:2.2,max:15,desc:'2루타 확률 +2%'},
- {id:'coach',name:'타격 코치',base:400,g:2.6,max:10,desc:'홈런 확률 +1.2%'},
- {id:'power',name:'웨이트 트레이닝',base:600,g:2.8,max:999,desc:'홈런 배율 +2'},
- {id:'multi',name:'멀티볼',base:8000,g:6,max:9,desc:'한 번에 치는 공 +1'},
- {id:'analyst',name:'전력 분석관',base:8000,g:5,max:10,desc:'관중 초당 수입의 5%를 타격으로 추가 (홈런이면 더 크게)'}
+ {id:'bat',name:T('배트 강화','Bat Upgrade'),base:10,g:1.55,max:999,desc:T('타격력 +1','Batting power +1')},
+ {id:'speed',name:T('스윙 스피드','Swing Speed'),base:25,g:1.65,max:20,desc:T('스윙 속도 +8%','Swing speed +8%')},
+ {id:'eye',name:T('선구안 훈련','Batting Eye'),base:250,g:2.2,max:15,desc:T('2루타 확률 +2%','Double chance +2%')},
+ {id:'coach',name:T('타격 코치','Hitting Coach'),base:400,g:2.6,max:10,desc:T('홈런 확률 +1.2%','Home run chance +1.2%')},
+ {id:'power',name:T('웨이트 트레이닝','Weight Training'),base:600,g:2.8,max:999,desc:T('홈런 배율 +2','Home run multiplier +2')},
+ {id:'multi',name:T('멀티볼','Multi-Ball'),base:8000,g:6,max:9,desc:T('한 번에 치는 공 +1','Balls per swing +1')},
+ {id:'analyst',name:T('전력 분석관','Data Analyst'),base:8000,g:5,max:10,desc:T('관중 초당 수입의 5%를 타격으로 추가 (홈런이면 더 크게)','Batting earns 5% of crowd income per sec (more on home runs)')}
 ];
 /* crowd: bought in the 관중 tab, each one earns coins per second (former player slots p0..p7 migrate on load) */
 const PLAYERS=[
- {id:'kid',name:'동네 꼬마 팬',cps:.2,base:15},
- {id:'student',name:'대학생 응원단',cps:1,base:100},
- {id:'worker',name:'퇴근길 직장인',cps:8,base:1100},
- {id:'family',name:'가족 관람객',cps:47,base:12000},
- {id:'mascot',name:'마스코트 탈인형',cps:120,base:50000},
- {id:'leader',name:'열혈 응원단장',cps:260,base:130000},
- {id:'band',name:'응원 밴드',cps:700,base:500000},
- {id:'season',name:'시즌권 회원',cps:1400,base:1.4e6},
- {id:'vip',name:'VIP 스카이박스',cps:7800,base:2e7},
- {id:'ufo',name:'우주 팬클럽',cps:44000,base:3.3e8}
+ {id:'kid',name:T('동네 꼬마 팬','Neighborhood Kid'),cps:.2,base:15},
+ {id:'student',name:T('대학생 응원단','College Cheer Squad'),cps:1,base:100},
+ {id:'worker',name:T('퇴근길 직장인','Office Worker'),cps:8,base:1100},
+ {id:'family',name:T('가족 관람객','Family Fans'),cps:47,base:12000},
+ {id:'mascot',name:T('마스코트 탈인형','Mascot Suit'),cps:120,base:50000},
+ {id:'leader',name:T('열혈 응원단장','Cheer Captain'),cps:260,base:130000},
+ {id:'band',name:T('응원 밴드','Cheer Band'),cps:700,base:500000},
+ {id:'season',name:T('시즌권 회원','Season Ticket Holder'),cps:1400,base:1.4e6},
+ {id:'vip',name:T('VIP 스카이박스','VIP Skybox'),cps:7800,base:2e7},
+ {id:'ufo',name:T('우주 팬클럽','Space Fan Club'),cps:44000,base:3.3e8}
 ];
 const OWN_MIG={p0:'kid',p1:'student',p2:'worker',p3:'family',p4:'leader',p5:'season',p6:'vip',p7:'ufo'};
+if(EN){document.documentElement.lang='en';document.title='BearBall';
+  for(const e of document.querySelectorAll('[data-en]'))e.innerHTML=e.dataset.en;
+  for(const e of document.querySelectorAll('[data-en-aria]'))e.setAttribute('aria-label',e.dataset.enAria)}
+for(const b of document.querySelectorAll('[data-lang]')){b.setAttribute('aria-pressed',String((b.dataset.lang==='en')===EN));
+  b.onclick=()=>{try{localStorage.setItem('hrc-lang',b.dataset.lang)}catch(e){}location.reload()}}
 const freshCareer=()=>({season:1,total:0,bank:0,signed:0,best:0,earned:0,cl:{}});
 const fresh=()=>({coins:0,total:0,hits:0,hrs:0,doubles:0,wins:0,inning:1,prog:0,golden:0,gauge:0,offered:0,career:freshCareer(),lv:{bat:0,speed:0,eye:0,coach:0,power:0,focus:0,multi:0,routine:0,analyst:0},own:{},t:Date.now()});
 let S=fresh(),fever=0,tab='train',hinted=false,gTimer=null,gHide=null;
@@ -550,24 +567,25 @@ const SEASON_WINS=5;
 /* 인지도 tree: 3 branches x 6 nodes around the centre. Inner nodes open when a parent has Lv1+; a branch's ★ opens when
    its other 5 nodes are all Lv3+. Cost of the next level = round(base * g^lv). x,y are positions in the 390x670 tree map. */
 const NODES=[
- {id:'hrb',br:'실력',name:'하이라이트 장면',x:195,y:245,par:['c'],max:10,base:1,g:1.6,ico:'hrb',eff:l=>`홈런 배율 +${4*l}`},
- {id:'trainer',br:'실력',name:'스타 코치 섭외',x:125,y:185,par:['hrb'],max:10,base:1,g:1.6,ico:'trainer',eff:l=>`훈련 가격 -${100-Math.round(100*.95**l)}%`},
- {id:'dbl',br:'실력',name:'해설위원 극찬',x:265,y:185,par:['hrb'],max:5,base:3,g:1.8,ico:'eye',eff:l=>`2루타 확률 +${3*l}%p`},
- {id:'spring',br:'실력',name:'스프링 훈련',x:95,y:110,par:['trainer'],max:4,base:4,g:2,ico:'bat',eff:l=>l?`배트 강화·스윙 스피드 Lv${5*l}로 시작`:'훈련 Lv0으로 시작'},
- {id:'clutch',br:'실력',name:'클러치 본능',x:295,y:110,par:['dbl'],max:4,base:5,g:2,ico:'power',eff:l=>`투지 MAX 배율 ×${(1.5+.25*l).toFixed(2).replace(/0$/,'')}`},
- {id:'batking',br:'실력',name:'타격왕',x:195,y:55,par:['spring','clutch'],star:1,max:1,base:30,g:1,ico:'coach',eff:l=>`홈런 확률 +${10*l}%p`},
- {id:'raise',br:'브랜드',name:'몸값 상승',x:110,y:395,par:['c'],max:20,base:1,g:1.5,ico:'raise',eff:l=>`모든 수입 +${25*l}%`},
- {id:'camp',br:'브랜드',name:'스폰서 계약',x:40,y:340,par:['raise'],max:5,base:2,g:2.5,ico:'camp',eff:l=>l?`시작 코인 ${fmt(10**(2+l))}`:'시작 코인 없음'},
- {id:'idle',br:'브랜드',name:'굿즈 판매',x:45,y:470,par:['raise'],max:5,base:2,g:2,ico:'idle',eff:l=>`자리 비운 사이 수입 ${50+10*l}% · 최대 ${4+2*l}시간`},
- {id:'media',br:'브랜드',name:'미디어 인터뷰',x:150,y:480,par:['raise'],max:10,base:3,g:1.6,ico:'analyst',eff:l=>`받는 인지도 +${10*l}%`},
- {id:'trust',br:'브랜드',name:'구단 신뢰',x:120,y:565,par:['media'],max:6,base:4,g:1.8,ico:'vip',eff:l=>`1승 보너스 +${30+5*l}%`},
- {id:'fs',br:'브랜드',name:'프랜차이즈 스타',x:50,y:605,par:['trust','idle'],star:1,max:1,base:40,g:1,ico:'mascot',eff:l=>`인지도 1당 모든 수입 +${l?8:5}%`},
- {id:'scout',br:'팬덤',name:'입소문',x:280,y:395,par:['c'],max:10,base:1,g:1.6,ico:'scout',eff:l=>`관중 가격 -${100-Math.round(100*.95**l)}%`},
- {id:'fanclub',br:'팬덤',name:'팬클럽 창단',x:350,y:340,par:['scout'],max:10,base:2,g:1.6,ico:'leader',eff:l=>`관중 수입 +${25*l}%`},
- {id:'regular',br:'팬덤',name:'단골 관중',x:345,y:470,par:['scout'],max:5,base:3,g:2,ico:'kid',eff:l=>l?`꼬마 팬 ${10*l}명 · 대학생 ${5*l}명으로 시작`:'관중 0명으로 시작'},
- {id:'fullhouse',br:'팬덤',name:'만원 관중',x:240,y:480,par:['scout'],max:3,base:5,g:2,ico:'family',eff:l=>`응원 단계마다 모든 수입 +${5*l}%`},
- {id:'cheer',br:'팬덤',name:'응원가 제작',x:270,y:565,par:['fullhouse'],max:5,base:3,g:1.8,ico:'band',eff:l=>`투지가 ${10*l}% 천천히 식음`},
- {id:'nation',br:'팬덤',name:'전국구 팬덤',x:340,y:605,par:['cheer','regular'],star:1,max:1,base:35,g:1,ico:'season',eff:l=>`관중 마일스톤 배율 ×${l?2.5:2}`}];
+ {id:'hrb',br:'실력',name:T('하이라이트 장면','Highlight Reel'),x:195,y:245,par:['c'],max:10,base:1,g:1.6,ico:'hrb',eff:l=>T(`홈런 배율 +${4*l}`,`HR multiplier +${4*l}`)},
+ {id:'trainer',br:'실력',name:T('스타 코치 섭외','Star Coach'),x:125,y:185,par:['hrb'],max:10,base:1,g:1.6,ico:'trainer',eff:l=>T(`훈련 가격 -${100-Math.round(100*.95**l)}%`,`Training cost -${100-Math.round(100*.95**l)}%`)},
+ {id:'dbl',br:'실력',name:T('해설위원 극찬','Pundit Praise'),x:265,y:185,par:['hrb'],max:5,base:3,g:1.8,ico:'eye',eff:l=>T(`2루타 확률 +${3*l}%p`,`Double chance +${3*l} pts`)},
+ {id:'spring',br:'실력',name:T('스프링 훈련','Spring Training'),x:95,y:110,par:['trainer'],max:4,base:4,g:2,ico:'bat',eff:l=>l?T(`배트 강화·스윙 스피드 Lv${5*l}로 시작`,`Start with Bat & Swing at Lv${5*l}`):T('훈련 Lv0으로 시작','Training starts at Lv0')},
+ {id:'clutch',br:'실력',name:T('클러치 본능','Clutch Instinct'),x:295,y:110,par:['dbl'],max:4,base:5,g:2,ico:'power',eff:l=>T(`투지 MAX 배율 ×`,`Max grit multiplier ×`)+(1.5+.25*l).toFixed(2).replace(/0$/,'')},
+ {id:'batking',br:'실력',name:T('타격왕','Batting Champ'),x:195,y:55,par:['spring','clutch'],star:1,max:1,base:30,g:1,ico:'coach',eff:l=>T(`홈런 확률 +${10*l}%p`,`HR chance +${10*l} pts`)},
+ {id:'raise',br:'브랜드',name:T('몸값 상승','Pay Raise'),x:110,y:395,par:['c'],max:20,base:1,g:1.5,ico:'raise',eff:l=>T(`모든 수입 +${25*l}%`,`All income +${25*l}%`)},
+ {id:'camp',br:'브랜드',name:T('스폰서 계약','Sponsor Deal'),x:40,y:340,par:['raise'],max:5,base:2,g:2.5,ico:'camp',eff:l=>l?T(`시작 코인 ${fmt(10**(2+l))}`,`Start with ${fmt(10**(2+l))} coins`):T('시작 코인 없음','No starting coins')},
+ {id:'idle',br:'브랜드',name:T('굿즈 판매','Merch Sales'),x:45,y:470,par:['raise'],max:5,base:2,g:2,ico:'idle',eff:l=>T(`자리 비운 사이 수입 ${50+10*l}% · 최대 ${4+2*l}시간`,`Offline income ${50+10*l}% · up to ${4+2*l}h`)},
+ {id:'media',br:'브랜드',name:T('미디어 인터뷰','Media Interviews'),x:150,y:480,par:['raise'],max:10,base:3,g:1.6,ico:'analyst',eff:l=>T(`받는 인지도 +${10*l}%`,`Fame gained +${10*l}%`)},
+ {id:'trust',br:'브랜드',name:T('구단 신뢰','Club Trust'),x:120,y:565,par:['media'],max:6,base:4,g:1.8,ico:'vip',eff:l=>T(`1승 보너스 +${30+5*l}%`,`Bonus per win +${30+5*l}%`)},
+ {id:'fs',br:'브랜드',name:T('프랜차이즈 스타','Franchise Star'),x:50,y:605,par:['trust','idle'],star:1,max:1,base:40,g:1,ico:'mascot',eff:l=>T(`인지도 1당 모든 수입 +${l?8:5}%`,`All income +${l?8:5}% per fame`)},
+ {id:'scout',br:'팬덤',name:T('입소문','Word of Mouth'),x:280,y:395,par:['c'],max:10,base:1,g:1.6,ico:'scout',eff:l=>T(`관중 가격 -${100-Math.round(100*.95**l)}%`,`Crowd cost -${100-Math.round(100*.95**l)}%`)},
+ {id:'fanclub',br:'팬덤',name:T('팬클럽 창단','Fan Club'),x:350,y:340,par:['scout'],max:10,base:2,g:1.6,ico:'leader',eff:l=>T(`관중 수입 +${25*l}%`,`Crowd income +${25*l}%`)},
+ {id:'regular',br:'팬덤',name:T('단골 관중','Regulars'),x:345,y:470,par:['scout'],max:5,base:3,g:2,ico:'kid',eff:l=>l?T(`꼬마 팬 ${10*l}명 · 대학생 ${5*l}명으로 시작`,`Start with ${10*l} kids · ${5*l} students`):T('관중 0명으로 시작','Start with no crowd')},
+ {id:'fullhouse',br:'팬덤',name:T('만원 관중','Full House'),x:240,y:480,par:['scout'],max:3,base:5,g:2,ico:'family',eff:l=>T(`응원 단계마다 모든 수입 +${5*l}%`,`All income +${5*l}% per cheer stage`)},
+ {id:'cheer',br:'팬덤',name:T('응원가 제작','Fight Song'),x:270,y:565,par:['fullhouse'],max:5,base:3,g:1.8,ico:'band',eff:l=>T(`투지가 ${10*l}% 천천히 식음`,`Grit cools ${10*l}% slower`)},
+ {id:'nation',br:'팬덤',name:T('전국구 팬덤','Nationwide Fandom'),x:340,y:605,par:['cheer','regular'],star:1,max:1,base:35,g:1,ico:'season',eff:l=>T(`관중 마일스톤 배율 ×${l?2.5:2}`,`Crowd milestone ×${l?2.5:2}`)}];
+const BRN={'실력':T('실력','Skill'),'브랜드':T('브랜드','Brand'),'팬덤':T('팬덤','Fandom')};
 const NODE=Object.fromEntries(NODES.map(n=>[n.id,n]));
 const CL=k=>S.career.cl[k]||0;
 const nCost=n=>Math.round(n.base*n.g**CL(n.id));
@@ -632,15 +650,15 @@ function bulk(kind,id){
   if(buyN==='max'){while(n<cap&&n<5000){const u=unit(n);if(c+u>S.coins)break;c+=u;n++}return n?{n,cost:c,ok:true}:{n:1,cost:unit(0),ok:false}}
   const m=Math.min(+buyN,cap);for(;n<m;n++)c+=unit(n);return{n:m,cost:c,ok:S.coins>=c};
 }
-const qtyHTML=()=>`<div class="qty" role="group" aria-label="한 번에 구매할 수량">${[['1','1개'],['10','10개'],['100','100개'],['max','최대']].map(([v,l])=>`<button class="qb" data-q="${v}" aria-pressed="${buyN===v}">${l}</button>`).join('')}</div>`;
+const qtyHTML=()=>`<div class="qty" role="group" aria-label="${T('한 번에 구매할 수량','Buy amount')}">${[['1',T('1개','x1')],['10',T('10개','x10')],['100',T('100개','x100')],['max',T('최대','Max')]].map(([v,l])=>`<button class="qb" data-q="${v}" aria-pressed="${buyN===v}">${l}</button>`).join('')}</div>`;
 
 function toast(msg,big){const d=document.createElement('div');d.textContent=msg;if(big)d.className='big';$('toast').appendChild(d);setTimeout(()=>d.remove(),3000)}
 function earn(x,quiet){
   S.coins+=x;S.total+=x;S.prog+=x;let guard=0;
   while(S.prog>=target()&&guard++<50){
     S.prog-=target();S.inning++;
-    if(S.inning>9){S.inning=1;S.wins++;toast(`경기 승리! 시즌 ${S.wins}승 · 모든 수입 +${Math.round(winB()*100)}%`,true);if(!quiet)SFX.win();const n=performance.now();flash=n+400;winUntil=n+3500;cheerUntil=n+3500;seasonCheck()}
-    else if(guard===1){toast(`${S.inning}회 진입`);if(!quiet)SFX.inning()}
+    if(S.inning>9){S.inning=1;S.wins++;toast(T(`경기 승리! 시즌 ${S.wins}승 · 모든 수입 +${Math.round(winB()*100)}%`,`Win! ${wl(S.wins)} this season · all income +${Math.round(winB()*100)}%`),true);if(!quiet)SFX.win();const n=performance.now();flash=n+400;winUntil=n+3500;cheerUntil=n+3500;seasonCheck()}
+    else if(guard===1){toast(T(`${S.inning}회 진입`,`Inning ${S.inning}`));if(!quiet)SFX.inning()}
   }
 }
 function save(){S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -654,7 +672,7 @@ function load(data){
   for(const k in OWN_MIG)if(S.own[k]!=null){S.own[OWN_MIG[k]]=(S.own[OWN_MIG[k]]||0)+S.own[k];delete S.own[k]}
   const away=Math.min((Date.now()-(d.t||Date.now()))/1000,(4+2*CL('idle'))*3600);
   const gain=(cps()+autoCps())*away*(.5+.1*CL('idle'));
-  if(away>30&&gain>=1){earn(gain,true);setTimeout(()=>toast(`자리 비운 사이 곰과 관중이 ${fmt(gain)} 코인을 벌었어요`),400)}
+  if(away>30&&gain>=1){earn(gain,true);setTimeout(()=>toast(T(`자리 비운 사이 곰과 관중이 ${fmt(gain)} 코인을 벌었어요`,`While you were away, the bear and the crowd earned ${fmt(gain)} coins`)),400)}
   if(S.hits>0)hinted=true;
   seasonCheck();
 }
@@ -816,8 +834,8 @@ const crowdFill=(tot,n)=>Math.min(n,Math.round(n*Math.log(1+tot/10)/Math.log(1+3
 const STAIRS=[53,113,207,267],FAN_RGB={};for(const k in FAN_PAL)FAN_RGB[k]='rgb('+FAN_PAL[k].join(',')+')';
 CROWD.state=null;CROWD.walk=[];CROWD.next=0;CROWD.spawnAt=0;CROWD.tier=-1;
 /* cheer tiers: once the stands are full, more fans make the stands livelier instead of fuller */
-const CHEER_TIERS=[[150,'관중 150명! 관중석에서 박수가 터지기 시작해요'],[300,'관중 300명! 만원 관중의 응원봉 불빛이 반짝여요'],
-  [450,'관중 450명! 파도타기가 시작됐어요'],[600,'관중 600명! 파도타기가 더 자주, 홈런엔 꽃가루가 날려요']];
+const CHEER_TIERS=[[150,T('관중 150명! 관중석에서 박수가 터지기 시작해요','150 fans! The stands start clapping')],[300,T('관중 300명! 만원 관중의 응원봉 불빛이 반짝여요','300 fans! A full house waves light sticks')],
+  [450,T('관중 450명! 파도타기가 시작됐어요','450 fans! The wave has started')],[600,T('관중 600명! 파도타기가 더 자주, 홈런엔 꽃가루가 날려요','600 fans! More waves, and confetti on home runs')]];
 const fanHash=(a,b)=>((a*73856093)^(b*19349663))>>>0;
 function crowdUpdate(now,cheer){if(!CROWD.seats)return;const n=CROWD.seats.length;
   if(!CROWD.state)CROWD.state=new Uint8Array(n);const ST=CROWD.state;
@@ -1011,13 +1029,13 @@ function hit(n,auto,ev){
   SFX[type]();
   earn(amt);
   floatAt(x,y,'+'+fmt1(amt),type==='hr');
-  if(type==='hr'){hrAmt=amt;const n=performance.now();flash=n+90;hrUntil=Math.max(hrUntil,n+2600);cheerUntil=n+2600}else if(!auto){if(type==='double')call('2루타!');else if(Math.random()<.25)call('안타!')}
+  if(type==='hr'){hrAmt=amt;const n=performance.now();flash=n+90;hrUntil=Math.max(hrUntil,n+2600);cheerUntil=n+2600}else if(!auto){if(type==='double')call(T('2루타!','DOUBLE!'));else if(Math.random()<.25)call(T('안타!','HIT!'))}
   swingAt=performance.now();sparkAt=swingAt;if(type==='hr')shakeUntil=swingAt+260;else if(feverOn())shakeUntil=swingAt+90;
   if(!auto&&!hinted){hinted=true;$('hint')?.remove()}
   update();
 }
 /* ---------- grit: taps fire the bear up instead of swinging ---------- */
-const GRIT_NAMES=['투지','몸풀기','집중','불타는 투지','투지 MAX!'];
+const GRIT_NAMES=EN?['Grit','Warming up','Focused','Fired up','MAX GRIT!']:['투지','몸풀기','집중','불타는 투지','투지 MAX!'];
 function gritSpark(n){const bar=$('gbar');if(!bar||reduce)return;for(let i=0;i<n;i++){const s=document.createElement('span');s.className='gsp';s.style.left=`calc(${grit.toFixed(1)}% - 2px)`;s.style.setProperty('--dx',Math.round(Math.random()*16-8)+'px');s.style.animationDelay=(i*60)+'ms';bar.appendChild(s);setTimeout(()=>s.remove(),1000)}}
 function gritPop(){for(const[id,c]of[['gfill','gflash'],['gtxt','gpop']]){const e=$(id);e.classList.remove(c);void e.offsetWidth;e.classList.add(c)}}
 function renderGrit(){const st=gS(),g=$('gauge');g.className='gauge s'+st;g.setAttribute('aria-valuenow',Math.round(grit));
@@ -1475,15 +1493,15 @@ for(const k of ['raise','camp','scout','trainer','hrb','idle']){ICON_FALLBACK[k]
 const TREE_GPT=['dbl','spring','clutch','media','trust','fanclub','regular','fullhouse','cheer','batking','fs','nation'];
 for(const n of NODES)if(TREE_GPT.includes(n.id)){ICON_FALLBACK[n.id]=ICONS[n.ico];ICONS[n.id]='icons/contract/'+n.id+'.png';n.ico=n.id}
 const fmtI=n=>Math.floor(n).toLocaleString('ko-KR');
-function seasonCheck(){if(S.wins>=SEASON_WINS&&!S.offered){S.offered=1;toast(`시즌 종료! ${SEASON_WINS}승 달성 · 계약서가 도착했어요`,true);setTimeout(openContract,1600)}markTab()}
+function seasonCheck(){if(S.wins>=SEASON_WINS&&!S.offered){S.offered=1;toast(T(`시즌 종료! ${SEASON_WINS}승 달성 · 계약서가 도착했어요`,`Season over! ${SEASON_WINS} wins · your contract has arrived`),true);setTimeout(openContract,1600)}markTab()}
 function markTab(){const t=$('t-con');if(t)t.classList.toggle('ready',(S.wins>=SEASON_WINS||NODES.some(nBuyable))&&tab!=='con')}
 function contractFill(){if($('cmodal').hidden)return;const f=offer();
-  $('c-sec').textContent=`${S.career.season}번째 시즌 성적`;$('c-w').textContent=S.wins+'승';$('c-h').textContent=fmt(S.hits);$('c-hr').textContent=fmt(S.hrs);$('c-t').textContent=fmt(S.total);
+  $('c-sec').textContent=T(`${S.career.season}번째 시즌 성적`,`Season ${S.career.season} stats`);$('c-w').textContent=wl(S.wins);$('c-h').textContent=fmt(S.hits);$('c-hr').textContent=fmt(S.hrs);$('c-t').textContent=fmt(S.total);
   $('c-fee').textContent='+'+fmtI(f);
   const o=offerAt(S.wins),nx=offerAt(S.wins+1).all-f;
-  $('c-break').textContent=`완주 +${o.base} · 기록 경신 +${o.rec}`+(CL('media')?` · 인터뷰 +${CL('media')*10}%`:'')+(o.rec?` (최고 ${bestW()}승 → ${S.wins}승)`:` (최고 ${bestW()}승)`);
-  $('c-next').textContent=`1승 더 하면 +${fmtI(nx)} 더`;
-  $('c-term1').innerHTML=`인지도 1마다 <b>모든 수입 +${Math.round(PER_I()*100)}%</b>, 다음 시즌에도 계속 유지`;
+  $('c-break').textContent=EN?`Finish +${o.base} · Record +${o.rec}`+(CL('media')?` · Interviews +${CL('media')*10}%`:'')+(o.rec?` (best ${bestW()} → ${wl(S.wins)})`:` (best ${wl(bestW())})`):`완주 +${o.base} · 기록 경신 +${o.rec}`+(CL('media')?` · 인터뷰 +${CL('media')*10}%`:'')+(o.rec?` (최고 ${bestW()}승 → ${S.wins}승)`:` (최고 ${bestW()}승)`);
+  $('c-next').textContent=T(`1승 더 하면 +${fmtI(nx)} 더`,`One more win: +${fmtI(nx)} more`);
+  $('c-term1').innerHTML=T(`인지도 1마다 <b>모든 수입 +${Math.round(PER_I()*100)}%</b>, 다음 시즌에도 계속 유지`,`Each fame point: <b>all income +${Math.round(PER_I()*100)}%</b>, kept in later seasons`);
   $('c-sign').disabled=f<1||S.wins<SEASON_WINS}
 function openContract(){if(S.wins<SEASON_WINS)return;const m=$('cmodal');m.hidden=false;$('c-stamp').classList.remove('on');$('paper').classList.remove('shake');contractFill();$('c-sign').focus()}
 function closeContract(){$('cmodal').hidden=true;renderList()}
@@ -1495,23 +1513,23 @@ function signContract(){const f=offer();if(f<1||S.wins<SEASON_WINS||signContract
     if(CL('regular')){S.own.kid=10*CL('regular');S.own.student=5*CL('regular')}
     fever=0;grit=0;save();$('cmodal').hidden=true;signContract.busy=false;
     tab='con';for(const t of document.querySelectorAll('.tabs button'))t.setAttribute('aria-selected',t.dataset.t==='con');renderList();
-    toast(`${c.season}번째 시즌 개막! 인지도 +${fmtI(f)} · 모든 수입 ×${fmt1(cMult())}`,true);SFX.win()},1100)}
+    toast(T(`${c.season}번째 시즌 개막! 인지도 +${fmtI(f)} · 모든 수입 ×${fmt1(cMult())}`,`Season ${c.season} begins! Fame +${fmtI(f)} · all income ×${fmt1(cMult())}`),true);SFX.win()},1100)}
 $('c-sign').onclick=signContract;$('c-later').onclick=closeContract;
 $('cmodal').addEventListener('keydown',e=>{if(e.key==='Escape')closeContract()});
 /* contract tab: season card, career numbers and the button that opens the tree */
 function conHTML(){return `<div class="cseason" id="cs"><div class="msh"><span id="cs-t"></span><b id="cs-x"></b></div><div class="msb"><i id="cs-bar"></i></div>
-    <p class="note" id="cs-n"></p><button class="btn solid" id="cs-open">계약서 보기</button></div>
-  <div class="stats"><div class="stat"><span>통산 인지도</span><b id="cs-tot"></b></div><div class="stat"><span>남은 인지도</span><b id="cs-bank"></b></div>
-    <div class="stat"><span>인지도 보너스</span><b id="cs-mul"></b></div><div class="stat"><span>최고 기록</span><b id="cs-best"></b></div></div>
-  <button class="treebtn" id="cs-tree"><span><b>인지도 트리</b><small id="cs-tn"></small></span><i>열기 ▶</i></button>`}
+    <p class="note" id="cs-n"></p><button class="btn solid" id="cs-open">${T('계약서 보기','View contract')}</button></div>
+  <div class="stats"><div class="stat"><span>${T('통산 인지도','Total fame')}</span><b id="cs-tot"></b></div><div class="stat"><span>${T('남은 인지도','Fame left')}</span><b id="cs-bank"></b></div>
+    <div class="stat"><span>${T('인지도 보너스','Fame bonus')}</span><b id="cs-mul"></b></div><div class="stat"><span>${T('최고 기록','Best season')}</span><b id="cs-best"></b></div></div>
+  <button class="treebtn" id="cs-tree"><span><b>${T('인지도 트리','Fame Tree')}</b><small id="cs-tn"></small></span><i>${T('열기 ▶','Open ▶')}</i></button>`}
 function conUpdate(){if(!$('cs'))return;const done=S.wins>=SEASON_WINS,f=offer();
-  $('cs').classList.toggle('done',done);$('cs-t').textContent=`${S.career.season}번째 시즌`;$('cs-x').textContent=done?'시즌 종료':`${S.wins}/${SEASON_WINS}승`;
+  $('cs').classList.toggle('done',done);$('cs-t').textContent=T(`${S.career.season}번째 시즌`,`Season ${S.career.season}`);$('cs-x').textContent=done?T('시즌 종료','Season over'):T(`${S.wins}/${SEASON_WINS}승`,`${S.wins}/${SEASON_WINS} wins`);
   $('cs-bar').style.width=Math.min(100,S.wins/SEASON_WINS*100)+'%';
-  $('cs-n').textContent=done?`지금 서명하면 인지도 +${fmtI(f)}. 최고 기록 ${bestW()}승을 넘길수록 많이 받아요.`:`${SEASON_WINS}승하면 시즌이 끝나고 계약서가 와요. 최고 기록 ${bestW()}승을 넘기면 인지도를 더 받아요.`;
+  $('cs-n').textContent=EN?(done?`Sign now for +${fmtI(f)} fame. Beat your best (${wl(bestW())}) for more.`:`Win ${SEASON_WINS} games to end the season and get a contract. Beat your best (${wl(bestW())}) for extra fame.`):(done?`지금 서명하면 인지도 +${fmtI(f)}. 최고 기록 ${bestW()}승을 넘길수록 많이 받아요.`:`${SEASON_WINS}승하면 시즌이 끝나고 계약서가 와요. 최고 기록 ${bestW()}승을 넘기면 인지도를 더 받아요.`);
   $('cs-open').disabled=!done;
-  $('cs-tot').textContent=fmtI(S.career.total);$('cs-bank').textContent=fmtI(S.career.bank);$('cs-mul').textContent='×'+fmt1(cMult());$('cs-best').textContent=bestW()>4?bestW()+'승':'-';
+  $('cs-tot').textContent=fmtI(S.career.total);$('cs-bank').textContent=fmtI(S.career.bank);$('cs-mul').textContent='×'+fmt1(cMult());$('cs-best').textContent=bestW()>4?wl(bestW()):'-';
   const nb=NODES.filter(nBuyable).length,own=NODES.filter(n=>CL(n.id)>0).length;
-  $('cs-tn').textContent=`조항 ${own}/${NODES.length}개 보유`+(nb?` · 지금 살 수 있는 조항 ${nb}개`:'');$('cs-tree').classList.toggle('hot',nb>0)}
+  $('cs-tn').textContent=T(`조항 ${own}/${NODES.length}개 보유`,`${own}/${NODES.length} clauses owned`)+(nb?T(` · 지금 살 수 있는 조항 ${nb}개`,` · ${nb} ready to buy`):'');$('cs-tree').classList.toggle('hot',nb>0)}
 /* the tree itself: a full-screen map that scrolls, nodes tap to select, the card at the bottom buys */
 let tSel='c';
 function treeOpen(){const m=$('tmodal');m.hidden=false;treeLayout();treeDraw();
@@ -1525,28 +1543,30 @@ function treeDraw(){
   for(const n of NODES)for(const p of n.par){const[a,b]=pos(p),lit=CL(n.id)>0,open=nOpen(n);
     svg+=`<line x1="${a}" y1="${b}" x2="${n.x}" y2="${n.y}" stroke="${lit?'#eef4ff':open?'#5b7bb0':'#22375c'}" stroke-width="${lit?3:2}"/>`}
   $('tsvg').innerHTML=svg;
-  let h=`<button class="tn center${tSel==='c'?' sel':''}" data-n="c" style="left:195px;top:330px"><b>인지도</b><span>통산 ${fmtI(S.career.total)}</span></button>`;
+  let h=`<button class="tn center${tSel==='c'?' sel':''}" data-n="c" style="left:195px;top:330px"><b>${T('인지도','Fame')}</b><span>${T('통산','total')} ${fmtI(S.career.total)}</span></button>`;
   for(const n of NODES){const st=treeState(n),l=CL(n.id),hid=st==='q';
-    h+=`<button class="tn ${st}${n.star?' big':''}${tSel===n.id?' sel':''}" data-n="${n.id}" style="left:${n.x}px;top:${n.y}px" aria-label="${hid?'잠긴 조항':n.name}">`+
+    h+=`<button class="tn ${st}${n.star?' big':''}${tSel===n.id?' sel':''}" data-n="${n.id}" style="left:${n.x}px;top:${n.y}px" aria-label="${hid?T('잠긴 조항','Locked clause'):n.name}">`+
       (hid?'<i>?</i>':st==='lock star'?'<i class="st">★</i>':`<img src="${ICONS[n.ico]}" data-ik="${n.ico}" alt="">`)+(l?`<em>${n.max>1?l+'/'+n.max:'✓'}</em>`:'')+'</button>'}
-  for(const[t,x,y]of[['실력',195,14],['브랜드',50,650],['팬덤',340,650]])h+=`<span class="tbr" style="left:${x}px;top:${y}px">${t}</span>`;
+  for(const[t,x,y]of[[BRN['실력'],195,14],[BRN['브랜드'],50,650],[BRN['팬덤'],340,650]])h+=`<span class="tbr" style="left:${x}px;top:${y}px">${t}</span>`;
   $('tnodes').innerHTML=h;$('t-bank').textContent=fmtI(S.career.bank);treeTip()}
-function treeTip(){const T=$('ttip');
-  if(tSel==='c'){T.innerHTML=`<div class="tic cen">인지도</div><div><h3>인지도<small>통산 ${fmtI(S.career.total)}</small></h3>
+function treeTip(){const Tp=$('ttip');
+  if(tSel==='c'){Tp.innerHTML=EN?`<div class="tic cen">Fame</div><div><h3>Fame<small>total ${fmtI(S.career.total)}</small></h3>
+    <p>Each fame point: all income <b>+${Math.round(PER_I()*100)}%</b> · now <b>×${fmt1(cMult())}</b></p><p>Signed ${S.career.signed}× · best ${bestW()>4?wl(bestW()):'none'} · ${fmtI(S.career.bank)} fame left</p></div>
+    <button class="tbuy" disabled>Tap a clause to upgrade it</button>`:`<div class="tic cen">인지도</div><div><h3>인지도<small>통산 ${fmtI(S.career.total)}</small></h3>
     <p>인지도 1마다 모든 수입 <b>+${Math.round(PER_I()*100)}%</b> · 지금 <b>×${fmt1(cMult())}</b></p><p>서명 ${S.career.signed}회 · 최고 ${bestW()>4?bestW()+'승':'기록 없음'} · 남은 인지도 ${fmtI(S.career.bank)}</p></div>
     <button class="tbuy" disabled>조항을 눌러 강화해요</button>`;return}
   const n=NODE[tSel],l=CL(n.id),open=nOpen(n),cost=nCost(n);
-  if(!open&&!n.star){T.innerHTML=`<div class="tic q">?</div><div><h3>잠긴 조항</h3><p>이어진 앞 조항을 계약하면 열려요</p></div><button class="tbuy" disabled>잠김</button>`;return}
+  if(!open&&!n.star){Tp.innerHTML=`<div class="tic q">?</div><div><h3>${T('잠긴 조항','Locked clause')}</h3><p>${T('이어진 앞 조항을 계약하면 열려요','Sign the clause before it to unlock')}</p></div><button class="tbuy" disabled>${T('잠김','Locked')}</button>`;return}
   const done=NODES.filter(m=>m.br===n.br&&!m.star&&CL(m.id)>=3).length;
-  T.innerHTML=`<img class="tic" src="${ICONS[n.ico]}" data-ik="${n.ico}" alt=""><div><h3>${n.name}<small>${n.star?'★ ':''}LV ${l} / ${n.max}</small></h3>
+  Tp.innerHTML=`<img class="tic" src="${ICONS[n.ico]}" data-ik="${n.ico}" alt=""><div><h3>${n.name}<small>${n.star?'★ ':''}LV ${l} / ${n.max}</small></h3>
     <p>${l>=n.max?`<b>${n.eff(l)}</b>`:`${n.eff(l)} → <b>${n.eff(l+1)}</b>`}</p>
-    <p>${!open?`${n.br} 조항 5개를 모두 Lv3 이상 올리면 열려요 (${done}/5)`:n.br+' 갈래'}</p></div>
-    <button class="tbuy" id="t-buy" ${!open||l>=n.max||S.career.bank<cost?'disabled':''}>${l>=n.max?'MAX':!open?'잠김':S.career.bank<cost?`인지도 ${fmtI(cost)} 필요`:`인지도 ${fmtI(cost)}로 계약`}</button>`;
+    <p>${!open?T(`${BRN[n.br]} 조항 5개를 모두 Lv3 이상 올리면 열려요 (${done}/5)`,`Get all 5 ${BRN[n.br]} clauses to Lv3 to unlock (${done}/5)`):T(BRN[n.br]+' 갈래',BRN[n.br]+' branch')}</p></div>
+    <button class="tbuy" id="t-buy" ${!open||l>=n.max||S.career.bank<cost?'disabled':''}>${l>=n.max?'MAX':!open?T('잠김','Locked'):S.career.bank<cost?T(`인지도 ${fmtI(cost)} 필요`,`Need ${fmtI(cost)} fame`):T(`인지도 ${fmtI(cost)}로 계약`,`Sign for ${fmtI(cost)} fame`)}</button>`;
   const bb=$('t-buy');if(bb)bb.onclick=treeBuy}
 function treeBuy(){const n=NODE[tSel];if(!n||!nBuyable(n)){SFX.nope();return}const opened=NODES.filter(nOpen).length;
   S.career.bank-=nCost(n);S.career.cl[n.id]=CL(n.id)+1;SFX.buy();save();
-  const now=NODES.filter(nOpen).length;if(now>opened)toast(`새 조항 ${now-opened}개가 열렸어요`);
-  if(n.star)toast(`★ ${n.name} 계약!`,true);
+  const now=NODES.filter(nOpen).length;if(now>opened)toast(T(`새 조항 ${now-opened}개가 열렸어요`,`${now-opened} new clause${now-opened>1?'s':''} unlocked`));
+  if(n.star)toast(T(`★ ${n.name} 계약!`,`★ ${n.name} signed!`),true);
   treeDraw();update();
   const e=document.querySelector(`.tn[data-n="${n.id}"]`);if(e){e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')}}
 $('tnodes').addEventListener('click',e=>{const b=e.target.closest('.tn');if(!b)return;tSel=b.dataset.n;SFX.buy&&0;treeDraw()});
@@ -1560,18 +1580,18 @@ function renderList(){
   else if(tab==='play')L.innerHTML=qtyHTML()+'<div class="msg" id="msg"><div class="msh"><span id="msg-t"></span><b id="msg-x"></b></div><div class="msb"><i id="msg-bar"></i></div><p class="note" id="msg-n"></p></div>'+PLAYERS.map(p=>rowHTML('p:'+p.id,p.name,'','<span class="msw"><span class="msb"><i></i></span><span class="mst"></span></span>')).join('');
   else if(tab==='con'){L.innerHTML=conHTML();$('cs-open').onclick=openContract;$('cs-tree').onclick=treeOpen}
   else{
-    L.innerHTML=`<p class="sech">현재 능력치</p><div class="stats" id="r-cur"></div><p class="sech">기록</p><div class="stats">
-      <div class="stat"><span>누적 수입</span><b id="r-total"></b></div>
-      <div class="stat"><span>총 타격</span><b id="r-hits"></b></div>
-      <div class="stat"><span>홈런</span><b id="r-hrs"></b></div>
-      <div class="stat"><span>2루타</span><b id="r-dbl"></b></div>
-      <div class="stat"><span>시즌 승수</span><b id="r-wins"></b></div>
-      <div class="stat"><span>투지 MAX</span><b id="r-gold"></b></div>
-      <div class="stat"><span>시즌</span><b id="r-season"></b></div>
-      <div class="stat"><span>통산 인지도</span><b id="r-ctot"></b></div></div>
-      <p class="note">9회까지 득점하면 경기 승리. 1승마다 모든 수입이 늘어나요. ${SEASON_WINS}승하면 시즌이 끝나고 계약서가 와요. 진행 상황은 이 브라우저에 자동 저장돼요.</p>
-      <div class="confirm" id="rc"><button class="btn danger" id="reset">처음부터 다시 하기</button></div>`;
-    $('reset').onclick=()=>{$('rc').innerHTML='<span class="note">인지도와 트리까지 모든 기록이 지워져요. 정말 할까요?</span><button class="btn solid" id="yes">초기화</button><button class="btn" id="no">취소</button>';$('yes').onclick=()=>{S=fresh();fever=0;save();renderList();update();toast('새 시즌을 시작합니다')};$('no').onclick=renderList};
+    L.innerHTML=`<p class="sech">${T('현재 능력치','Current stats')}</p><div class="stats" id="r-cur"></div><p class="sech">${T('기록','Records')}</p><div class="stats">
+      <div class="stat"><span>${T('누적 수입','Total earned')}</span><b id="r-total"></b></div>
+      <div class="stat"><span>${T('총 타격','Total hits')}</span><b id="r-hits"></b></div>
+      <div class="stat"><span>${T('홈런','Home runs')}</span><b id="r-hrs"></b></div>
+      <div class="stat"><span>${T('2루타','Doubles')}</span><b id="r-dbl"></b></div>
+      <div class="stat"><span>${T('시즌 승수','Season wins')}</span><b id="r-wins"></b></div>
+      <div class="stat"><span>${T('투지 MAX','Max grit')}</span><b id="r-gold"></b></div>
+      <div class="stat"><span>${T('시즌','Season')}</span><b id="r-season"></b></div>
+      <div class="stat"><span>${T('통산 인지도','Total fame')}</span><b id="r-ctot"></b></div></div>
+      <p class="note">${T(`9회까지 득점하면 경기 승리. 1승마다 모든 수입이 늘어나요. ${SEASON_WINS}승하면 시즌이 끝나고 계약서가 와요. 진행 상황은 이 브라우저에 자동 저장돼요.`,`Score through 9 innings to win a game. Every win raises all income. After ${SEASON_WINS} wins the season ends and a contract arrives. Progress is saved in this browser.`)}</p>
+      <div class="confirm" id="rc"><button class="btn danger" id="reset">${T('처음부터 다시 하기','Start over')}</button></div>`;
+    $('reset').onclick=()=>{$('rc').innerHTML=`<span class="note">${T('인지도와 트리까지 모든 기록이 지워져요. 정말 할까요?','Everything, including fame and the tree, will be erased. Are you sure?')}</span><button class="btn solid" id="yes">${T('초기화','Reset')}</button><button class="btn" id="no">${T('취소','Cancel')}</button>`;$('yes').onclick=()=>{S=fresh();fever=0;save();renderList();update();toast(T('새 시즌을 시작합니다','Starting fresh'))};$('no').onclick=renderList};
   }
   update();
 }
@@ -1587,10 +1607,10 @@ $('list').addEventListener('click',e=>{
   else{
     const p=PLAYERS.find(x=>x.id===id),before=S.own[id]||0,g0=gTier();
     S.own[id]=before+o.n;
-    if(before===0)toast(`${p.name} 영입!`);
+    if(before===0)toast(T(`${p.name} 영입!`,`${p.name} joined!`));
     const t0=tier(before),t1=tier(S.own[id]);
-    if(t1>t0)toast(`${p.name} ${MS[t1-1]}명 달성! 이 관중 수입 ×${xMB(t1)}`,true);
-    const g1=gTier();if(g1>g0)toast(`모든 관중 ${MS[g1-1]}명 달성! 전체 수입 ×${xMB(g1)}`,true);
+    if(t1>t0)toast(T(`${p.name} ${MS[t1-1]}명 달성! 이 관중 수입 ×${xMB(t1)}`,`${p.name}: ${MS[t1-1]} reached! Their income ×${xMB(t1)}`),true);
+    const g1=gTier();if(g1>g0)toast(T(`모든 관중 ${MS[g1-1]}명 달성! 전체 수입 ×${xMB(g1)}`,`Every crowd type at ${MS[g1-1]}! Total income ×${xMB(g1)}`),true);
   }
   SFX.buy();
   update();
@@ -1602,7 +1622,7 @@ $('list').addEventListener('click',e=>{
   const snaps=()=>{const t=sh.querySelector('.tabs').getBoundingClientRect(),top=sh.getBoundingClientRect().top,min=Math.round(t.bottom-top+6),vh=innerHeight;
     return[min,Math.max(min,Math.round(vh*.46)),Math.max(min,Math.round(vh*.8))]};
   const setH=h=>sh.style.setProperty('--dh',h+'px');
-  const apply=()=>{if(mq.matches){sh.style.removeProperty('--dh');return}setH(snaps()[mode]);hd.setAttribute('aria-label',['상점 펼치기','상점 크게 보기','상점 접기'][mode])};
+  const apply=()=>{if(mq.matches){sh.style.removeProperty('--dh');return}setH(snaps()[mode]);hd.setAttribute('aria-label',(EN?['Expand shop','Enlarge shop','Collapse shop']:['상점 펼치기','상점 크게 보기','상점 접기'])[mode])};
   const keep=()=>{try{localStorage.setItem('hrc-drawer',mode)}catch(e){}apply()};
   let drag=null;
   hd.addEventListener('pointerdown',e=>{drag={y:e.clientY,h:sh.getBoundingClientRect().height,moved:false};sh.classList.add('drag');hd.setPointerCapture(e.pointerId)});
@@ -1620,32 +1640,32 @@ document.querySelector('.tabs').addEventListener('click',e=>{const bt=e.target.c
 
 function update(){
   $('coins').textContent=fmt(S.coins);$('cps').textContent=fmt1(cps()+autoCps(true));
-  $('inn').textContent=S.inning+'회';$('bar').style.width=Math.min(100,S.prog/target()*100)+'%';
-  $('wins').textContent=`시즌 ${S.wins}승`;
+  $('inn').textContent=T(S.inning+'회','Inn '+S.inning);$('bar').style.width=Math.min(100,S.prog/target()*100)+'%';
+  $('wins').textContent=T(`시즌 ${S.wins}승`,`Wins ${S.wins}`);
   const fv='';
 
-  $('chips').innerHTML=`<span>타격력 <b>${fmt1(basePow())}</b></span><span>홈런 <b>${Math.round(hrChance()*100)}%</b></span><span>자동 <b>${effInt().toFixed(2)}s${ballsPer()>1?'×'+ballsPer():''}</b></span><span>다음 이닝 <b>${fmt(Math.max(0,target()-S.prog))}</b></span>${fv}`;
+  $('chips').innerHTML=`<span>${T('타격력','Power')} <b>${fmt1(basePow())}</b></span><span>${T('홈런','HR')} <b>${Math.round(hrChance()*100)}%</b></span><span>${T('자동','Auto')} <b>${effInt().toFixed(2)}s${ballsPer()>1?'×'+ballsPer():''}</b></span><span>${T('다음 이닝','Next inning')} <b>${fmt(Math.max(0,target()-S.prog))}</b></span>${fv}`;
   for(const bt of document.querySelectorAll('.row')){
     const[kind,id]=bt.dataset.k.split(':');let c,lv,maxed=false;
     const o=bulk(kind,id);
     if(kind==='t'){lv=S.lv[id];bt.querySelector('small').textContent='Lv'+lv}
     else{const p=PLAYERS.find(x=>x.id===id);lv=S.own[id]||0;bt.querySelector('small').textContent='x'+lv;const t=tier(lv),nx=MS[t],pv=MS[t-1]||0;
-      bt.querySelector('.ds').textContent=`1명당 초당 ${fmt1(pEach(p))}`+(t?` · 수입 ×${xMB(t)}`:'');
+      bt.querySelector('.ds').textContent=T(`1명당 초당 ${fmt1(pEach(p))}`,`${fmt1(pEach(p))}/sec each`)+(t?T(` · 수입 ×${xMB(t)}`,` · income ×${xMB(t)}`):'');
       const pr=nx?(lv-pv)/(nx-pv):1,bar=bt.querySelector('.msb');bar.firstChild.style.width=pr*100+'%';bar.classList.toggle('near',!!nx&&pr>=.8);
       bt.querySelector('.mst').textContent=nx?`${lv}/${nx} ▶ ×${xMB(t+1)}`:'MAX'}
     bt.querySelector('.cost').textContent=o.maxed?'MAX':(o.n>1?'+'+o.n+'\n':'')+fmt(o.cost);
     bt.disabled=o.maxed||!o.ok;
   }
-  if($('msg')){const t=gTier(),nx=MS[t];$('msg-x').textContent=`현재 ×${xMB(t)}`;
+  if($('msg')){const t=gTier(),nx=MS[t];$('msg-x').textContent=T(`현재 ×${xMB(t)}`,`Now ×${xMB(t)}`);
     if(nx){const own=PLAYERS.map(p=>S.own[p.id]||0),left=own.filter(n=>n<nx).length,pr=own.reduce((a,n)=>a+Math.min(n,nx),0)/(nx*own.length);
-      $('msg-t').textContent=`모든 관중 ${nx}명 → 전체 수입 ${MB()}배`;$('msg-bar').style.width=pr*100+'%';$('msg-bar').parentNode.classList.toggle('near',pr>=.8);$('msg-n').textContent=`아직 ${nx}명이 안 된 관중 ${left}종`}
-    else{$('msg-t').textContent='전체 마일스톤 완료!';$('msg-bar').style.width='100%';$('msg-n').textContent=''}}
+      $('msg-t').textContent=T(`모든 관중 ${nx}명 → 전체 수입 ${MB()}배`,`Every crowd type at ${nx} → total income ×${MB()}`);$('msg-bar').style.width=pr*100+'%';$('msg-bar').parentNode.classList.toggle('near',pr>=.8);$('msg-n').textContent=T(`아직 ${nx}명이 안 된 관중 ${left}종`,`${left} type${left>1?'s':''} still below ${nx}`)}
+    else{$('msg-t').textContent=T('전체 마일스톤 완료!','All milestones complete!');$('msg-bar').style.width='100%';$('msg-n').textContent=''}}
   conUpdate();contractFill();markTab();
   if(tab==='rec'&&$('r-cur')){const st=(l,v)=>`<div class="stat"><span>${l}</span><b>${v}</b></div>`;
-    $('r-cur').innerHTML=st('타격력',fmt1(basePow()))+st('스윙 간격',effInt().toFixed(2)+'초')+st('한 번에 치는 공',ballsPer()+'개')+st('홈런 확률',(hrChance()*100).toFixed(1)+'%')
-      +st('홈런 배율',hrMult()+'배')+st('2루타 확률',Math.round(dblChance()*100)+'%')+st('자동 타격 수입',fmt1(autoCps(true))+'/초')+st('관중 수입',fmt1(cps())+'/초')
-      +st('승리 보너스','+'+Math.round(S.wins*winB()*100)+'%')+st('인지도 보너스','×'+fmt1(cMult()))+st('분석관 보너스',S.lv.analyst?'타격마다 +'+fmt1(anB()):'없음')}
-  if(tab==='rec'&&$('r-total')){$('r-total').textContent=fmt(S.total);$('r-hits').textContent=fmt(S.hits);$('r-hrs').textContent=fmt(S.hrs);$('r-dbl').textContent=fmt(S.doubles);$('r-wins').textContent=S.wins+'승';$('r-gold').textContent=S.golden+'회';$('r-season').textContent=S.career.season+'번째';$('r-ctot').textContent=fmtI(S.career.total)}
+    $('r-cur').innerHTML=st(T('타격력','Batting power'),fmt1(basePow()))+st(T('스윙 간격','Swing interval'),effInt().toFixed(2)+T('초','s'))+st(T('한 번에 치는 공','Balls per swing'),ballsPer()+T('개',''))+st(T('홈런 확률','HR chance'),(hrChance()*100).toFixed(1)+'%')
+      +st(T('홈런 배율','HR multiplier'),T(hrMult()+'배','×'+hrMult()))+st(T('2루타 확률','Double chance'),Math.round(dblChance()*100)+'%')+st(T('자동 타격 수입','Batting income'),fmt1(autoCps(true))+T('/초','/s'))+st(T('관중 수입','Crowd income'),fmt1(cps())+T('/초','/s'))
+      +st(T('승리 보너스','Win bonus'),'+'+Math.round(S.wins*winB()*100)+'%')+st(T('인지도 보너스','Fame bonus'),'×'+fmt1(cMult()))+st(T('분석관 보너스','Analyst bonus'),S.lv.analyst?T('타격마다 +','per hit +')+fmt1(anB()):T('없음','none'))}
+  if(tab==='rec'&&$('r-total')){$('r-total').textContent=fmt(S.total);$('r-hits').textContent=fmt(S.hits);$('r-hrs').textContent=fmt(S.hrs);$('r-dbl').textContent=fmt(S.doubles);$('r-wins').textContent=wl(S.wins);$('r-gold').textContent=S.golden+T('회','×');$('r-season').textContent=T(S.career.season+'번째','#'+S.career.season);$('r-ctot').textContent=fmtI(S.career.total)}
 }
 
 function start(data){
