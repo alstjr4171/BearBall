@@ -469,7 +469,7 @@ function noise(dest,t0,dur,vol,ft,freq,attack){if(!noiseBuf){noiseBuf=AC.createB
 const sfx=()=>sfxOn&&getAC();
 const crack=(t,v=1)=>{noise(sfxG,t,.06,.6*v,'highpass',2200);tone(sfxG,240,t,.09,'square',.14*v,80)};
 const SFX={
-  single(){if(!sfx())return;crack(AC.currentTime,.6)},
+  single(){if(!sfx())return;crack(AC.currentTime,.4)},
   double(){if(!sfx())return;const t=AC.currentTime;crack(t);tone(sfxG,659,t+.07,.07,'square',.07);tone(sfxG,988,t+.14,.1,'square',.07)},
   // home run: short and heavy, the hit is the reward (crack + deep thump + wooden smack). A soft two-note 'ding-dong'
   // follows only when home runs are not coming back to back, so a fast batter never turns into a jingle loop.
