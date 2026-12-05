@@ -470,12 +470,12 @@ const sfx=()=>sfxOn&&getAC();
 const crack=(t,v=1)=>{noise(sfxG,t,.06,.6*v,'highpass',2200);tone(sfxG,240,t,.09,'square',.14*v,80)};
 const SFX={
   single(){if(!sfx())return;crack(AC.currentTime,.4)},
-  double(){if(!sfx())return;const t=AC.currentTime;crack(t);tone(sfxG,659,t+.07,.07,'square',.07);tone(sfxG,988,t+.14,.1,'square',.07)},
+  double(){if(!sfx())return;const t=AC.currentTime;crack(t,.45);tone(sfxG,659,t+.07,.07,'square',.04);tone(sfxG,988,t+.14,.1,'square',.04)},
   // home run: short and heavy, the hit is the reward (crack + deep thump + wooden smack). A soft two-note 'ding-dong'
   // follows only when home runs are not coming back to back, so a fast batter never turns into a jingle loop.
   // The crowd roar comes from crowdAudio.
-  hr(){if(!sfx())return;const t=AC.currentTime;crack(t);tone(sfxG,170,t,.2,'sine',.5,40);noise(sfxG,t,.09,.3,'bandpass',850);
-    if(t-(SFX._hrT||-9)>2.5){tone(sfxG,659,t+.18,.35,'triangle',.06);tone(sfxG,988,t+.3,.5,'triangle',.05)}SFX._hrT=t},
+  hr(){if(!sfx())return;const t=AC.currentTime;crack(t,.55);tone(sfxG,170,t,.2,'sine',.3,40);noise(sfxG,t,.09,.18,'bandpass',850);
+    if(t-(SFX._hrT||-9)>2.5){tone(sfxG,659,t+.18,.35,'triangle',.04);tone(sfxG,988,t+.3,.5,'triangle',.035)}SFX._hrT=t},
   buy(){if(!sfx())return;const t=AC.currentTime;tone(sfxG,988,t,.06,'square',.07);tone(sfxG,1319,t+.06,.14,'square',.07)},
   nope(){if(!sfx())return;tone(sfxG,150,AC.currentTime,.12,'square',.06,110)},
   inning(){if(!sfx())return;const t=AC.currentTime;tone(sfxG,784,t,.1,'triangle',.18);tone(sfxG,1047,t+.1,.18,'triangle',.18)},
