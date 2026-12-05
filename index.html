@@ -467,14 +467,15 @@ function noise(dest,t0,dur,vol,ft,freq,attack){if(!noiseBuf){noiseBuf=AC.createB
   if(attack){g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(vol,t0+attack)}else g.gain.setValueAtTime(vol,t0);
   g.gain.exponentialRampToValueAtTime(.0001,t0+dur);s.connect(f);f.connect(g);g.connect(dest);s.start(t0,Math.random());s.stop(t0+dur+.05)}
 const sfx=()=>sfxOn&&getAC();
-const crack=(t,v=1)=>{noise(sfxG,t,.06,.6*v,'highpass',2200);tone(sfxG,240,t,.09,'square',.14*v,80)};
+// soft wooden 'tok': two falling sines and a tiny click (replaced the sharper highpass 'tick')
+const crack=(t,v=1)=>{tone(sfxG,900,t,.05,'sine',.18*v,600);tone(sfxG,330,t,.07,'sine',.2*v,220);noise(sfxG,t,.015,.12*v,'bandpass',1800)};
 const SFX={
-  single(){if(!sfx())return;crack(AC.currentTime,.4)},
-  double(){if(!sfx())return;const t=AC.currentTime;crack(t,.45);tone(sfxG,659,t+.07,.07,'square',.04);tone(sfxG,988,t+.14,.1,'square',.04)},
+  single(){if(!sfx())return;crack(AC.currentTime,.8)},
+  double(){if(!sfx())return;const t=AC.currentTime;crack(t,.95);tone(sfxG,200,t,.09,'sine',.15,120);tone(sfxG,659,t+.07,.07,'triangle',.05);tone(sfxG,988,t+.14,.1,'triangle',.05)},
   // home run: short and heavy, the hit is the reward (crack + deep thump + wooden smack). A soft two-note 'ding-dong'
   // follows only when home runs are not coming back to back, so a fast batter never turns into a jingle loop.
   // The crowd roar comes from crowdAudio.
-  hr(){if(!sfx())return;const t=AC.currentTime;crack(t,.55);tone(sfxG,170,t,.2,'sine',.3,40);noise(sfxG,t,.09,.18,'bandpass',850);
+  hr(){if(!sfx())return;const t=AC.currentTime;crack(t,1.1);tone(sfxG,170,t,.2,'sine',.3,40);noise(sfxG,t,.09,.18,'bandpass',850);
     if(t-(SFX._hrT||-9)>2.5){tone(sfxG,659,t+.18,.35,'triangle',.04);tone(sfxG,988,t+.3,.5,'triangle',.035)}SFX._hrT=t},
   buy(){if(!sfx())return;const t=AC.currentTime;tone(sfxG,988,t,.06,'square',.07);tone(sfxG,1319,t+.06,.14,'square',.07)},
   nope(){if(!sfx())return;tone(sfxG,150,AC.currentTime,.12,'square',.06,110)},
