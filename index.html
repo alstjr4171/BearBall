@@ -1455,8 +1455,8 @@ for(const k in CROWD_ICONS)ICONS[k]=pixelIcon(CROWD_ICONS[k]);
 const ICON_FALLBACK={};
 for(const k of ['bat','speed','eye','coach','power','multi','analyst']){ICON_FALLBACK[k]=ICONS[k];ICONS[k]='icons/'+k+'.png'}
 for(const k of ['kid','student','worker','family','mascot','leader','band','season','vip','ufo']){ICON_FALLBACK[k]=ICONS[k];ICONS[k]='icons/crowd/'+k+'.png'}
-document.addEventListener('error',e=>{const im=e.target;if(!(im instanceof HTMLImageElement)||!im.classList.contains('ico'))return;
-  const k=(im.closest('.row')?.dataset.k||'').split(':')[1];if(ICON_FALLBACK[k]&&im.src!==ICON_FALLBACK[k]){ICONS[k]=ICON_FALLBACK[k];im.src=ICON_FALLBACK[k]}},true);
+document.addEventListener('error',e=>{const im=e.target;if(!(im instanceof HTMLImageElement)||!(im.classList.contains('ico')||im.dataset.ik))return;
+  const k=im.dataset.ik||(im.closest('.row')?.dataset.k||'').split(':')[1];if(ICON_FALLBACK[k]&&im.src!==ICON_FALLBACK[k]){ICONS[k]=ICON_FALLBACK[k];im.src=ICON_FALLBACK[k]}},true);
 /* ---------- season end + contract + 인지도 tree ---------- */
 { // clause icons, 16x16 pixel grids like the old shop icons
   const PAL={W:'#eef4ff',w:'#b9c7e3',B:'#7f93bd',b:'#4a6496',K:'#0f1a2e',O:'#ff9a3c',o:'#c9701c',Y:'#ffd23f',y:'#c99a10',R:'#e0453a',G:'#2f7a4a',X:'#ffffff',T:'#d9b77a',t:'#9a7040'};
@@ -1471,6 +1471,9 @@ document.addEventListener('error',e=>{const im=e.target;if(!(im instanceof HTMLI
 }
 /* GPT-drawn 48px clause icons; the grids above stay as a fallback */
 for(const k of ['raise','camp','scout','trainer','hrb','idle']){ICON_FALLBACK[k]=ICONS[k];ICONS[k]='icons/contract/'+k+'.png'}
+/* GPT-drawn icons for the newer tree nodes; until then (or if a file fails) they borrow a shop icon */
+const TREE_GPT=['dbl','spring','clutch','media','trust','fanclub','regular','fullhouse','cheer','batking','fs','nation'];
+for(const n of NODES)if(TREE_GPT.includes(n.id)){ICON_FALLBACK[n.id]=ICONS[n.ico];ICONS[n.id]='icons/contract/'+n.id+'.png';n.ico=n.id}
 const fmtI=n=>Math.floor(n).toLocaleString('ko-KR');
 function seasonCheck(){if(S.wins>=SEASON_WINS&&!S.offered){S.offered=1;toast(`시즌 종료! ${SEASON_WINS}승 달성 · 계약서가 도착했어요`,true);setTimeout(openContract,1600)}markTab()}
 function markTab(){const t=$('t-con');if(t)t.classList.toggle('ready',(S.wins>=SEASON_WINS||NODES.some(nBuyable))&&tab!=='con')}
@@ -1525,7 +1528,7 @@ function treeDraw(){
   let h=`<button class="tn center${tSel==='c'?' sel':''}" data-n="c" style="left:195px;top:330px"><b>인지도</b><span>통산 ${fmtI(S.career.total)}</span></button>`;
   for(const n of NODES){const st=treeState(n),l=CL(n.id),hid=st==='q';
     h+=`<button class="tn ${st}${n.star?' big':''}${tSel===n.id?' sel':''}" data-n="${n.id}" style="left:${n.x}px;top:${n.y}px" aria-label="${hid?'잠긴 조항':n.name}">`+
-      (hid?'<i>?</i>':st==='lock star'?'<i class="st">★</i>':`<img src="${ICONS[n.ico]}" alt="">`)+(l?`<em>${n.max>1?l+'/'+n.max:'✓'}</em>`:'')+'</button>'}
+      (hid?'<i>?</i>':st==='lock star'?'<i class="st">★</i>':`<img src="${ICONS[n.ico]}" data-ik="${n.ico}" alt="">`)+(l?`<em>${n.max>1?l+'/'+n.max:'✓'}</em>`:'')+'</button>'}
   for(const[t,x,y]of[['실력',195,14],['브랜드',50,650],['팬덤',340,650]])h+=`<span class="tbr" style="left:${x}px;top:${y}px">${t}</span>`;
   $('tnodes').innerHTML=h;$('t-bank').textContent=fmtI(S.career.bank);treeTip()}
 function treeTip(){const T=$('ttip');
@@ -1535,7 +1538,7 @@ function treeTip(){const T=$('ttip');
   const n=NODE[tSel],l=CL(n.id),open=nOpen(n),cost=nCost(n);
   if(!open&&!n.star){T.innerHTML=`<div class="tic q">?</div><div><h3>잠긴 조항</h3><p>이어진 앞 조항을 계약하면 열려요</p></div><button class="tbuy" disabled>잠김</button>`;return}
   const done=NODES.filter(m=>m.br===n.br&&!m.star&&CL(m.id)>=3).length;
-  T.innerHTML=`<img class="tic" src="${ICONS[n.ico]}" alt=""><div><h3>${n.name}<small>${n.star?'★ ':''}LV ${l} / ${n.max}</small></h3>
+  T.innerHTML=`<img class="tic" src="${ICONS[n.ico]}" data-ik="${n.ico}" alt=""><div><h3>${n.name}<small>${n.star?'★ ':''}LV ${l} / ${n.max}</small></h3>
     <p>${l>=n.max?`<b>${n.eff(l)}</b>`:`${n.eff(l)} → <b>${n.eff(l+1)}</b>`}</p>
     <p>${!open?`${n.br} 조항 5개를 모두 Lv3 이상 올리면 열려요 (${done}/5)`:n.br+' 갈래'}</p></div>
     <button class="tbuy" id="t-buy" ${!open||l>=n.max||S.career.bank<cost?'disabled':''}>${l>=n.max?'MAX':!open?'잠김':S.career.bank<cost?`인지도 ${fmtI(cost)} 필요`:`인지도 ${fmtI(cost)}로 계약`}</button>`;
