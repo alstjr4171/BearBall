@@ -42,10 +42,11 @@ class ShopGame(Game):
         return s
 newbal.Game=ShopGame
 econ.Game=ShopGame
-for F in [None]+[float(x) for x in sys.argv[1:]]:
-    ShopGame.F=F
-    # season 1 checkpoints
-    g=ShopGame({'total':0,'bank':0,'cl':{}},1.5); pts=[]
-    for w in (1,3,5,7): g.run_until(w); pts.append(f'{w}승 {fmt(g.t)}')
-    print(f'F={F}: S1 '+' · '.join(pts)+f' | 산 업그레이드 {sum(g.up.values())}개')
-    newbal.run(1.5,seasons=12,label=f'  F={F} 시즌 진행 (탭 적당히)')
+if __name__=='__main__':
+  for F in [None]+[float(x) for x in sys.argv[1:]]:
+      ShopGame.F=F
+      # season 1 checkpoints
+      g=ShopGame({'total':0,'bank':0,'cl':{}},1.5); pts=[]
+      for w in (1,3,5,7): g.run_until(w); pts.append(f'{w}승 {fmt(g.t)}')
+      print(f'F={F}: S1 '+' · '.join(pts)+f' | 산 업그레이드 {sum(g.up.values())}개')
+      newbal.run(1.5,seasons=12,label=f'  F={F} 시즌 진행 (탭 적당히)')

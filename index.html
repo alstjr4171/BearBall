@@ -186,6 +186,9 @@ body{grid-template-rows:minmax(0,1fr);height:100dvh}
 /* HUD */
 .hud-tl .coins b{color:var(--gold);text-shadow:2px 2px 0 var(--well)}
 .hud-tl .inn{background:rgba(10,18,34,.88);border:0;box-shadow:inset 0 0 0 2px var(--line);padding:4px 10px}
+.buffs{display:flex;flex-direction:column;gap:4px;align-items:flex-start}.buffs:empty{display:none}
+.buffs span{background:#ffd23f;color:#3a2700;font:13px/1 "Black Han Sans",sans-serif;padding:5px 9px;box-shadow:2px 2px 0 #000;clip-path:var(--notch)}
+.buffs span b{font:10px var(--px);margin-left:6px}
 .bar{background:var(--well);border:0;padding:2px}
 .snd{border:0;background:var(--line);box-shadow:inset 0 -3px 0 var(--panel);font-size:13px}
 .hud-tr .snd{background:rgba(34,55,92,.95)}
@@ -403,6 +406,7 @@ html[lang="en"] .stamp{font-size:12px}
         <div class="coins"><b id="coins">0</b><span data-en="coins">코인</span></div>
         <div class="rate"><span data-en="per sec">초당</span> <b id="cps">0</b></div>
         <div class="inn"><b id="inn">1회</b><div class="bar" aria-hidden="true"><i id="bar"></i></div><span id="wins">시즌 0승</span></div>
+        <div class="buffs" id="buffs" aria-live="polite"></div>
       </div>
       <div class="hud hud-tr sndgrp"><button class="snd" id="setb" aria-expanded="false" aria-controls="setp" data-en="Sound">소리</button>
         <div class="setp" id="setp" hidden><label><span data-en="Music">음악</span><input type="range" id="v-mus" min="0" max="100" step="5"><output id="o-mus"></output></label><label><span data-en="SFX">효과음</span><input type="range" id="v-sfx" min="0" max="100" step="5"><output id="o-sfx"></output></label><div class="langrow"><span>언어 · Language</span><button data-lang="ko">한국어</button><button data-lang="en">English</button></div></div></div>
@@ -624,7 +628,7 @@ const offerAt=w=>{if(w<SEASON_WINS)return{base:0,rec:0,all:0};const base=Math.ma
 const offer=()=>offerAt(S.wins).all;
 const tDisc=()=>.95**CL('trainer'),pDisc=()=>.95**CL('scout');
 const campCoins=()=>CL('camp')?10**(2+CL('camp')):0;
-const mult=()=>(1+winB()*S.wins)*cMult();
+const mult=()=>(1+winB()*S.wins)*cMult()*(performance.now()<GB.frenzy?GB_X:1);
 /* ownership milestones: each threshold doubles that player's income; when every player reaches it, all income doubles too */
 const MS=[25,50,100,200,300,400];
 const tier=n=>MS.filter(m=>n>=m).length;
@@ -1033,14 +1037,16 @@ function frame(now){
   pitches=pitches.filter(p=>!p.done);
   for(const p of pops){R(M,p.x-3,p.y,2,1,'#ffffff');R(M,p.x+2,p.y,2,1,'#ffffff');R(M,p.x,p.y-3,1,2,'#ffffff');R(M,p.x,p.y+2,1,2,'#ffffff');p.l--}pops=pops.filter(p=>p.l>0);
   // batted balls
+  const gold=now<GB.frenzy;
   for(const o of balls){const k=Math.min(1,(now-o.t0)/o.dur),x=lerp(o.sx,o.tx,k),gy=lerp(o.sy,o.ty,k),h=Math.sin(Math.PI*k)*o.peak*(o.type==='hr'?(1-k*.5):1)+(1-k)*14,by=gy-h;
     if(k<1){if(o.type!=='hr'||k<.8){M.globalAlpha=.4;R(M,x-1,gy,3,1,'#0a0b18');M.globalAlpha=1}
-      for(let j=3;j>0;j--){const kk=Math.max(0,k-j*.03),xx=lerp(o.sx,o.tx,kk),yy=lerp(o.sy,o.ty,kk)-(Math.sin(Math.PI*kk)*o.peak*(o.type==='hr'?(1-kk*.5):1)+(1-kk)*14);if(o.fire){M.globalAlpha=.35*(4-j);R(M,xx-1,yy-1,3,3,['#d8322a','#ff8f3a','#ffd23f'][j-1])}else{M.globalAlpha=.18*(4-j);R(M,xx,yy,2,2,'#ffffff')}M.globalAlpha=1}
+      for(let j=3;j>0;j--){const kk=Math.max(0,k-j*.03),xx=lerp(o.sx,o.tx,kk),yy=lerp(o.sy,o.ty,kk)-(Math.sin(Math.PI*kk)*o.peak*(o.type==='hr'?(1-kk*.5):1)+(1-kk)*14);if(o.fire){M.globalAlpha=.35*(4-j);R(M,xx-1,yy-1,3,3,['#d8322a','#ff8f3a','#ffd23f'][j-1])}else{M.globalAlpha=(gold?.3:.18)*(4-j);R(M,xx,yy,2,2,gold?'#ffd23f':'#ffffff')}M.globalAlpha=1}
       if(o.fire&&parts.length<300)parts.push({x,y:by,vx:(Math.random()-.5)*.3,vy:-Math.random()*.3,life:12+Math.random()*8,c:Math.random()<.5?'#ff8f3a':'#ffd23f',dust:1});
-      R(M,x,by,2,2,'#ffffff');R(M,x+1,by+1,1,1,'#c8303a')}
+      if(gold){R(M,x-1,by-1,4,4,'#9a6a08');R(M,x,by,2,2,'#ffd23f');R(M,x,by,1,1,'#fff8c8')}else{R(M,x,by,2,2,'#ffffff');R(M,x+1,by+1,1,1,'#c8303a')}}
     else{if(!o.done){o.done=true;o.end=now;if(o.type==='hr'){burst(x,by,14,false);for(let i=0;i<3;i++)setTimeout(()=>burst(40+Math.random()*240,10+Math.random()*30,28,true),150+i*260)}else dust(x,gy)}
-      if(o.type!=='hr'&&now-o.end<600)R(M,x,gy-1,2,2,'#ffffff')}}
+      if(o.type!=='hr'&&now-o.end<600)R(M,x,gy-1,2,2,gold?'#ffd23f':'#ffffff')}}
   balls=balls.filter(o=>!o.done||now-o.end<600);
+  goldenBall(now);
   const se=now-sparkAt;if(se<120){const X=152,Y=177,s=se<60?2+Math.min(3,st):(st>=3?2:0);if(st>=3&&se<80){M.globalAlpha=.5;R(M,X-4,Y-4,9,9,'#ff8f3a');M.globalAlpha=1}R(M,X-5-s,Y,11+s*2,1,'#ffffff');R(M,X,Y-5-s,1,11+s*2,'#ffffff');for(const[a,c]of[[-3,-3],[3,-3],[-3,3],[3,3]])R(M,X+a,Y+c,1,1,'#ffd27a')}
   // home-run impact: a ring bursts out of the contact point and eight sparks fly
   if(se<260&&now<hrUntil){const X=152,Y=177,k=se/260,r=4+k*20,c=k<.5?'#ffffff':'#ffd27a';
@@ -1067,6 +1073,31 @@ function dust(x,y){for(let i=0;i<8;i++)parts.push({x:x+Math.random()*3-1.5,y,vx:
 
 /* ---------- hitting ---------- */
 function call(text,hr){const c=$('call');c.textContent=text;c.className='call'+(hr?' hr':'');void c.offsetWidth;c.classList.add('on')}
+/* golden ball (12/6, after Cookie Clicker's golden cookie): every 2-5 minutes, while the game is on screen, the next hit
+   becomes a spinning golden ball (sprites/golden_ball.png, 4 frames) that floats slowly out to the outfield for 6.5 s.
+   Tap it before it lands (a tap on it does not swing): all income x3 for 30 s, and every ball the bear hits meanwhile is
+   gold. Missing it costs nothing. */
+const GB_X=3,GB_SEC=30,GB={next:0,armed:false,ball:null,frenzy:0,img:new Image(),ok:false};
+GB.img.onload=()=>{GB.ok=true};GB.img.src='sprites/golden_ball.png';
+function gbSchedule(now){GB.next=now+(2+Math.random()*3)*60000}
+function gbLaunch(now){GB.ball={t0:now,dur:6500,sx:152,sy:178,tx:60+Math.random()*200,ty:78+Math.random()*10,h:100+Math.random()*8,trail:[]};SFX.goldOn&&SFX.goldOn()}
+function gbPos(b,now){const k=Math.min(1,(now-b.t0)/b.dur);return[lerp(b.sx,b.tx,k),lerp(b.sy,b.ty,k)-b.h*Math.sin(Math.PI*k),k]}
+function goldenBall(now){
+  if(!GB.next)gbSchedule(now);
+  if(!GB.ball&&!GB.armed&&now>=GB.next&&!document.hidden)GB.armed=true;
+  const b=GB.ball;if(!b)return;const[x,y,k]=gbPos(b,now);if(k>=1){GB.ball=null;dust(x,y);return}
+  b.trail.push([x,y]);if(b.trail.length>8)b.trail.shift();
+  b.trail.forEach(([tx,ty],i)=>{if(i%2)return;M.globalAlpha=(i+1)/14;R(M,tx-1,ty-1,3,3,'#ffd23f')});M.globalAlpha=1;
+  if(GB.ok){const cw=GB.img.width/4,ch=GB.img.height,fr=Math.floor(now/110)%4;M.drawImage(GB.img,fr*cw,0,cw,ch,Math.round(x-cw/2),Math.round(y-ch/2),cw,ch)}
+  else{R(M,x-4,y-4,9,9,'#9a6a08');R(M,x-3,y-3,7,7,'#ffd23f')}
+  const tw=Math.floor(now/150)%2,d=tw?9:7;for(const[dx,dy]of tw?[[1,0],[-1,0],[0,1],[0,-1]]:[[.7,.7],[-.7,.7],[.7,-.7],[-.7,-.7]])R(M,x+dx*d,y+dy*d,1,1,tw?'#fff8c8':'#ffd23f')}
+function gbCatch(ev){const b=GB.ball;if(!b)return false;const now=performance.now(),[x,y]=gbPos(b,now);
+  if(ev&&ev.clientX!=null){const[sx,sy]=gamePt(x,y),f=$('fw').getBoundingClientRect(),r=Math.max(34,14*cv.getBoundingClientRect().width/W);
+    if(Math.hypot(ev.clientX-f.left-sx,ev.clientY-f.top-sy)>r)return false}
+  GB.ball=null;GB.frenzy=now+GB_SEC*1000;S.gballs=(S.gballs||0)+1;burst(x,y,18,false);SFX.gold();
+  toast(T(`황금 공! ${GB_SEC}초 동안 모든 수입 ×${GB_X}`,`Golden ball! All income ×${GB_X} for ${GB_SEC} s`),true);update();return true}
+function buffChips(){const el=$('buffs');if(!el)return;const left=Math.ceil((GB.frenzy-performance.now())/1000);
+  const h=left>0?`<span>${T('황금 공','Golden ball')} ×${GB_X}<b>${left}${T('초','s')}</b></span>`:'';if(el.innerHTML!==h)el.innerHTML=h}
 /* a game pixel (320x200) as a point inside the play area, for effects that are not placed by a tap */
 function gamePt(gx,gy){const f=$('fw').getBoundingClientRect(),c=cv.getBoundingClientRect();return[c.left-f.left+gx*c.width/W,c.top-f.top+gy*c.height/H]}
 /* extra night sky above the stadium (the canvas is shown whole at full width, so taller screens get more sky):
@@ -1089,6 +1120,7 @@ function hit(n,auto,ev){
   const p=auto?autoPow():clickPow();let amt=0,type='single';
   for(let i=0;i<n;i++){const t=roll();if(t==='hr'){S.hrs++;amt+=p*hrMult();type='hr'}else if(t==='double'){S.doubles++;amt+=p*2;if(type==='single')type='double'}else amt+=p;if(!reduce&&i<12)launch(t)}
   S.hits++;
+  if(GB.armed){GB.armed=false;const t=performance.now();gbSchedule(t);gbLaunch(t)}
   SFX[type]();
   earn(amt);
   floatAt(x,y,'+'+fmt1(amt),type==='hr');
@@ -1106,6 +1138,7 @@ function renderGrit(){const st=gS(),g=$('gauge');g.className='gauge s'+st;g.setA
   $('glab').textContent=GRIT_NAMES[st];$('gfill').style.width=grit+'%';$('gtxt').textContent='×'+gMul().toFixed(1);
   $('gbar').style.setProperty('--g',grit.toFixed(1));$('gtip').style.opacity=grit>1?1:0;if(st>=3&&Math.random()<.04)gritSpark(1)}
 function tapGrit(ev){
+  if(gbCatch(ev))return;
   const s0=gS();grit=Math.min(GRIT_MAX,grit+2*gFill());lastTap=performance.now();const s1=gS();
   if(lastTap-lastTapHit>=110){lastTapHit=lastTap;hit(1,false,ev)}else SFX.tap(s1);
   gritSpark(2);
@@ -1776,7 +1809,7 @@ function update(){
     if(nx){const own=PLAYERS.map(p=>S.own[p.id]||0),left=own.filter(n=>n<nx).length,pr=own.reduce((a,n)=>a+Math.min(n,nx),0)/(nx*own.length);
       $('msg-t').textContent=T(`모든 관중 ${nx}명 → 전체 수입 ${MB()}배`,`Every crowd type at ${nx} → total income ×${MB()}`);$('msg-bar').style.width=pr*100+'%';$('msg-bar').parentNode.classList.toggle('near',pr>=.8);$('msg-n').textContent=T(`아직 ${nx}명이 안 된 관중 ${left}종`,`${left} type${left>1?'s':''} still below ${nx}`)}
     else{$('msg-t').textContent=T('전체 마일스톤 완료!','All milestones complete!');$('msg-bar').style.width='100%';$('msg-n').textContent=''}}
-  upRender();
+  upRender();buffChips();
   conUpdate();contractFill();markTab();tipRefresh();
   if(tab==='rec'&&$('r-cur')){const st=(l,v)=>`<div class="stat"><span>${l}</span><b>${v}</b></div>`;
     $('r-cur').innerHTML=st(T('타격력','Batting power'),fmt1(basePow()))+st(T('스윙 간격','Swing interval'),effInt().toFixed(2)+T('초','s'))+st(T('한 번에 치는 공','Balls per swing'),ballsPer()+T('개',''))+st(T('홈런 확률','HR chance'),(hrChance()*100).toFixed(1)+'%')
