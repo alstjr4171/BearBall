@@ -1070,12 +1070,13 @@ function call(text,hr){const c=$('call');c.textContent=text;c.className='call'+(
 function gamePt(gx,gy){const f=$('fw').getBoundingClientRect(),c=cv.getBoundingClientRect();return[c.left-f.left+gx*c.width/W,c.top-f.top+gy*c.height/H]}
 /* extra night sky above the stadium (the canvas is shown whole at full width, so taller screens get more sky):
    same colour as the art's sky, scattered stars that twinkle, at the same pixel size as the game */
-const SKY={el:null,stars:[],h:0,tick:-1};
+const SKY={el:null,stars:[],h:0,tick:-1,tw:new Image()};SKY.tw.onload=()=>{SKY.tick=-1};SKY.tw.src='sprites/sky_towers.png';  // tops of the two light towers, which stand above the 2nd tier
 function skyResize(){const el=SKY.el||(SKY.el=$('sky'));if(!el)return;const r=el.getBoundingClientRect(),sc=cv.getBoundingClientRect().width/W||1,h=Math.max(1,Math.ceil(r.height/sc));
   if(h===SKY.h)return;SKY.h=h;el.width=W;el.height=h;let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;SKY.stars=[];
   for(let i=0;i<Math.round(W*h/260);i++)SKY.stars.push([Math.floor(rnd()*W),Math.floor(rnd()*h),['#ffffff','#fff2a8','#9fc3ff','#c9d3ff'][Math.floor(rnd()*4)],rnd()*6.28,rnd()<.25]);SKY.tick=-1}
 function skyDraw(now){if(!SKY.el||!SKY.h)return;const t=Math.floor(now/300);if(t===SKY.tick)return;SKY.tick=t;const g=SKY.el.getContext('2d');g.fillStyle='#081736';g.fillRect(0,0,W,SKY.h);
-  for(const[x,y,c,ph,tw]of SKY.stars){if(tw&&Math.sin(now*.002+ph)<-.3)continue;g.fillStyle=c;g.fillRect(x,y,1,1)}}
+  for(const[x,y,c,ph,tw]of SKY.stars){if(tw&&Math.sin(now*.002+ph)<-.3)continue;g.fillStyle=c;g.fillRect(x,y,1,1)}
+  if(SKY.tw.complete&&SKY.tw.naturalWidth)g.drawImage(SKY.tw,0,SKY.h-SKY.tw.height)}
 function floatAt(x,y,text,hr){const d=document.createElement('div');d.className='fl'+(hr?' hr':'');d.textContent=text;d.style.left=Math.max(6,x-30)+'px';d.style.top=(y-20)+'px';$('fw').appendChild(d);setTimeout(()=>d.remove(),850)}
 function roll(){const r=Math.random(),h=hrChance();return r<h?'hr':r<h+dblChance()?'double':'single'}
 function autoSwing(){hit(ballsPer(),true)}
