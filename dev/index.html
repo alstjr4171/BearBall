@@ -382,7 +382,7 @@ html[lang="en"] .stamp{font-size:12px}
 <main class="game">
   <section class="left">
     <div class="fieldwrap" id="fw">
-      <button class="zone" id="zone" aria-label="탭해서 투지 올리기" data-en-aria="Tap to fire up the bear"><canvas id="cv" width="320" height="200"></canvas></button>
+      <button class="zone" id="zone" aria-label="탭해서 치기" data-en-aria="Tap to swing"><canvas id="cv" width="320" height="200"></canvas></button>
       <div class="hud hud-tl">
         <div class="brand" data-en="Bear<i>Ball</i>">베어<i>볼</i></div>
         <div class="coins"><b id="coins">0</b><span data-en="coins">코인</span></div>
@@ -1039,7 +1039,8 @@ function hit(n,auto,ev){
   if(!auto&&!hinted){hinted=true;$('hint')?.remove()}
   update();
 }
-/* ---------- grit: taps fire the bear up instead of swinging ---------- */
+/* ---------- taps: every tap swings the bat (at most one tap-hit per 110 ms) and fires up grit ---------- */
+let lastTapHit=0;
 const GRIT_NAMES=EN?['Grit','Warming up','Focused','Fired up','MAX GRIT!']:['투지','몸풀기','집중','불타는 투지','투지 MAX!'];
 function gritSpark(n){const bar=$('gbar');if(!bar||reduce)return;for(let i=0;i<n;i++){const s=document.createElement('span');s.className='gsp';s.style.left=`calc(${grit.toFixed(1)}% - 2px)`;s.style.setProperty('--dx',Math.round(Math.random()*16-8)+'px');s.style.animationDelay=(i*60)+'ms';bar.appendChild(s);setTimeout(()=>s.remove(),1000)}}
 function gritPop(){for(const[id,c]of[['gfill','gflash'],['gtxt','gpop']]){const e=$(id);e.classList.remove(c);void e.offsetWidth;e.classList.add(c)}}
@@ -1048,7 +1049,8 @@ function renderGrit(){const st=gS(),g=$('gauge');g.className='gauge s'+st;g.setA
   $('gbar').style.setProperty('--g',grit.toFixed(1));$('gtip').style.opacity=grit>1?1:0;if(st>=3&&Math.random()<.04)gritSpark(1)}
 function tapGrit(ev){
   const s0=gS();grit=Math.min(GRIT_MAX,grit+2*gFill());lastTap=performance.now();const s1=gS();
-  SFX.tap(s1);gritSpark(2);
+  if(lastTap-lastTapHit>=110){lastTapHit=lastTap;hit(1,false,ev)}else SFX.tap(s1);
+  gritSpark(2);
   const fw=$('fw').getBoundingClientRect();let x=fw.width/2,y=fw.height*.6;if(ev&&ev.clientX){x=ev.clientX-fw.left;y=ev.clientY-fw.top}
   if(s1>s0){gritPop();if(s1>=4){S.golden++;SFX.gold();const n=performance.now();flash=n+120;cheerUntil=n+1500}else if(s1>=2)SFX.goldOn()}
   if(!hinted){hinted=true;$('hint')?.remove()}
