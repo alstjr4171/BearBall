@@ -186,6 +186,13 @@ body{grid-template-rows:minmax(0,1fr);height:100dvh}
 /* HUD */
 .hud-tl .coins b{color:var(--gold);text-shadow:2px 2px 0 var(--well)}
 .hud-tl .inn{background:rgba(10,18,34,.88);border:0;box-shadow:inset 0 0 0 2px var(--line);padding:4px 10px}
+.ticker{position:absolute;z-index:3;left:12px;right:12px;top:-99px;display:flex;align-items:center;gap:8px;height:28px;padding:0 10px 0 4px;background:rgba(8,14,32,.88);box-shadow:inset 0 0 0 2px var(--line),2px 2px 0 #000;clip-path:var(--notch);pointer-events:none}
+.ticker .tag{flex:none;background:var(--red);color:#fff;font:12px/1 "Black Han Sans",sans-serif;padding:4px 6px}
+.ticker .tkx{flex:1;min-width:0;overflow:hidden;white-space:nowrap;font-size:13px;color:var(--ink)}
+.ticker .tkx span{display:inline-block}.ticker .tkx span.in{animation:tkin .35s steps(3)}
+@keyframes tkin{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+@media(min-width:860px){.ticker{left:22px;right:22px;height:32px}.ticker .tkx{font-size:15px}}
+@media(prefers-reduced-motion:reduce){.ticker .tkx span.in{animation:none}.ticker .tkx{text-overflow:ellipsis}}
 .buffs{display:flex;flex-direction:column;gap:4px;align-items:flex-start}.buffs:empty{display:none}
 .buffs span{background:#ffd23f;color:#3a2700;font:13px/1 "Black Han Sans",sans-serif;padding:5px 9px;box-shadow:2px 2px 0 #000;clip-path:var(--notch)}
 .buffs span b{font:10px var(--px);margin-left:6px}
@@ -408,6 +415,7 @@ html[lang="en"] .stamp{font-size:12px}
         <div class="inn"><b id="inn">1회</b><div class="bar" aria-hidden="true"><i id="bar"></i></div><span id="wins">시즌 0승</span></div>
         <div class="buffs" id="buffs" aria-live="polite"></div>
       </div>
+      <div class="ticker" id="ticker" role="marquee"><span class="tag" data-en="LIVE">중계</span><div class="tkx"><span id="tk"></span></div></div>
       <div class="hud hud-tr sndgrp"><button class="snd" id="setb" aria-expanded="false" aria-controls="setp" data-en="Sound">소리</button>
         <div class="setp" id="setp" hidden><label><span data-en="Music">음악</span><input type="range" id="v-mus" min="0" max="100" step="5"><output id="o-mus"></output></label><label><span data-en="SFX">효과음</span><input type="range" id="v-sfx" min="0" max="100" step="5"><output id="o-sfx"></output></label><div class="langrow"><span>언어 · Language</span><button data-lang="ko">한국어</button><button data-lang="en">English</button></div></div></div>
       <div class="toast" id="toast" aria-live="polite"></div>
@@ -690,7 +698,7 @@ function earn(x,quiet){
   S.coins+=x;S.total+=x;S.prog+=x;let guard=0;
   while(S.prog>=target()&&guard++<50){
     S.prog-=target();S.inning++;
-    if(S.inning>9){S.inning=1;S.wins++;toast(T(`경기 승리! 시즌 ${S.wins}승 · 모든 수입 +${Math.round(winB()*100)}%`,`Win! ${wl(S.wins)} this season · all income +${Math.round(winB()*100)}%`),true);if(!quiet)SFX.win();const n=performance.now();flash=n+400;winUntil=n+3500;cheerUntil=n+3500;seasonCheck()}
+    if(S.inning>9){S.inning=1;S.wins++;tkEvent('win');toast(T(`경기 승리! 시즌 ${S.wins}승 · 모든 수입 +${Math.round(winB()*100)}%`,`Win! ${wl(S.wins)} this season · all income +${Math.round(winB()*100)}%`),true);if(!quiet)SFX.win();const n=performance.now();flash=n+400;winUntil=n+3500;cheerUntil=n+3500;seasonCheck()}
     else if(guard===1){toast(T(`${S.inning}회 진입`,`Inning ${S.inning}`));if(!quiet)SFX.inning()}
   }
 }
@@ -1080,12 +1088,12 @@ function call(text,hr){const c=$('call');c.textContent=text;c.className='call'+(
 const GB_X=3,GB_SEC=30,GB={next:0,armed:false,ball:null,frenzy:0,img:new Image(),ok:false};
 GB.img.onload=()=>{GB.ok=true};GB.img.src='sprites/golden_ball.png';
 function gbSchedule(now){GB.next=now+(2+Math.random()*3)*60000}
-function gbLaunch(now){GB.ball={t0:now,dur:6500,sx:152,sy:178,tx:60+Math.random()*200,ty:78+Math.random()*10,h:100+Math.random()*8,trail:[]};SFX.goldOn&&SFX.goldOn()}
+function gbLaunch(now){tkEvent('gfly');GB.ball={t0:now,dur:6500,sx:152,sy:178,tx:60+Math.random()*200,ty:78+Math.random()*10,h:100+Math.random()*8,trail:[]};SFX.goldOn&&SFX.goldOn()}
 function gbPos(b,now){const k=Math.min(1,(now-b.t0)/b.dur);return[lerp(b.sx,b.tx,k),lerp(b.sy,b.ty,k)-b.h*Math.sin(Math.PI*k),k]}
 function goldenBall(now){
   if(!GB.next)gbSchedule(now);
   if(!GB.ball&&!GB.armed&&now>=GB.next&&!document.hidden)GB.armed=true;
-  const b=GB.ball;if(!b)return;const[x,y,k]=gbPos(b,now);if(k>=1){GB.ball=null;dust(x,y);return}
+  const b=GB.ball;if(!b)return;const[x,y,k]=gbPos(b,now);if(k>=1){GB.ball=null;dust(x,y);tkEvent('gmiss');return}
   b.trail.push([x,y]);if(b.trail.length>8)b.trail.shift();
   b.trail.forEach(([tx,ty],i)=>{if(i%2)return;M.globalAlpha=(i+1)/14;R(M,tx-1,ty-1,3,3,'#ffd23f')});M.globalAlpha=1;
   if(GB.ok){const cw=GB.img.width/4,ch=GB.img.height,fr=Math.floor(now/110)%4;M.drawImage(GB.img,fr*cw,0,cw,ch,Math.round(x-cw/2),Math.round(y-ch/2),cw,ch)}
@@ -1094,10 +1102,84 @@ function goldenBall(now){
 function gbCatch(ev){const b=GB.ball;if(!b)return false;const now=performance.now(),[x,y]=gbPos(b,now);
   if(ev&&ev.clientX!=null){const[sx,sy]=gamePt(x,y),f=$('fw').getBoundingClientRect(),r=Math.max(34,14*cv.getBoundingClientRect().width/W);
     if(Math.hypot(ev.clientX-f.left-sx,ev.clientY-f.top-sy)>r)return false}
-  GB.ball=null;GB.frenzy=now+GB_SEC*1000;S.gballs=(S.gballs||0)+1;burst(x,y,18,false);SFX.gold();
+  GB.ball=null;GB.frenzy=now+GB_SEC*1000;tkEvent('gcatch');S.gballs=(S.gballs||0)+1;burst(x,y,18,false);SFX.gold();
   toast(T(`황금 공! ${GB_SEC}초 동안 모든 수입 ×${GB_X}`,`Golden ball! All income ×${GB_X} for ${GB_SEC} s`),true);update();return true}
 function buffChips(){const el=$('buffs');if(!el)return;const left=Math.ceil((GB.frenzy-performance.now())/1000);
   const h=left>0?`<span>${T('황금 공','Golden ball')} ×${GB_X}<b>${left}${T('초','s')}</b></span>`:'';if(el.innerHTML!==h)el.innerHTML=h}
+/* broadcast ticker (12/6, after Cookie Clicker's news line): a TV caption bar in the sky above the stadium. A new line
+   about every 10 s from the pool below (each entry only when its condition fits the game: crowd bought, wins, home runs,
+   season, fame, grit ...), never one of the last 8 again. Golden ball, wins, a crowd type's debut, max grit and special
+   upgrades get an instant line. Home runs get none (too frequent). Long lines scroll sideways once. */
+const tkOwn=id=>Math.floor(S.own[id]||0),hasAll=n=>PLAYERS.every(p=>tkOwn(p.id)>=n);
+const TK_POOL=[
+ [()=>S.wins===0&&S.hits<40,'곰 타자가 배트를 처음 잡아봅니다. 손잡이 방향은 맞게 잡았네요.','The bear picks up a bat for the first time. Right way round, at least.'],
+ [()=>tkOwn('kid')+tkOwn('student')<3,'관중석이 조용합니다. 매점 아저씨 혼자 응원 중입니다.','The stands are quiet. Only the snack-bar guy is cheering.'],
+ [()=>true,'펭귄 감독, 작전 타임을 불렀지만 할 말이 없어 보입니다.','The penguin manager calls time-out, then forgets why.'],
+ [()=>true,'펭귄 외야수가 미끄러졌습니다. 얼음이었으면 괜찮았을 텐데요.','A penguin outfielder slips. On ice he would have been fine.'],
+ [()=>true,'펭귄 투수, 오늘 아침 고등어 두 마리 먹고 나왔다고 합니다.','The penguin pitcher had two mackerel for breakfast, sources say.'],
+ [()=>true,'기상 정보: 오늘 밤 홈런 확률 맑음, 곳에 따라 펭귄.','Weather: clear skies for home runs, with scattered penguins.'],
+ [()=>true,'해설위원: "저 스윙은... 곰이네요." 정확한 분석입니다.','Commentator: "That swing is... very bear-like." Sharp analysis.'],
+ [()=>true,'방금 파울볼, 매점 핫도그에 정확히 꽂혔습니다. 주인은 웃고 있습니다.','A foul ball lands right in a hot dog. The owner is smiling.'],
+ [()=>S.lv.bat>=10,'곰 타자의 배트가 점점 두꺼워지고 있습니다. 규정 위반은 아니라고 합니다.','The bear\'s bat keeps getting thicker. Still legal, apparently.'],
+ [()=>S.lv.speed>=10,'스윙이 너무 빨라 중계 카메라가 따라가지 못합니다.','The swing is too fast for the broadcast camera.'],
+ [()=>S.lv.multi>=1,'공이 여러 개 날아옵니다. 펭귄 포수가 손이 모자란다고 호소합니다.','Several balls at once. The penguin catcher asks for more hands.'],
+ [()=>S.lv.analyst>=1,'전력 분석관이 노트북을 펼쳤습니다. 화면엔 관중 수만 잔뜩입니다.','The analyst opens his laptop. It is mostly crowd numbers.'],
+ [()=>tkOwn('kid')>=5,'동네 꼬마들이 "곰 형 최고!"를 외칩니다. 형 아니고 곰입니다.','Local kids chant "Bear bro!" He is not their bro. He is a bear.'],
+ [()=>tkOwn('student')>=5,'대학생 응원단, 과제 마감을 미루고 응원 중입니다.','The college squad skipped a deadline to be here.'],
+ [()=>tkOwn('worker')>=5,'퇴근길 직장인들이 넥타이를 머리에 둘렀습니다.','Office workers have tied their neckties around their heads.'],
+ [()=>tkOwn('family')>=5,'가족석 아이가 홈런볼을 받겠다며 글러브를 꺼냈습니다.','A kid in the family seats is ready with a glove for a home-run ball.'],
+ [()=>tkOwn('mascot')>=1,'마스코트 탈인형 안이 덥다는 제보가 들어왔습니다. 그래도 춤은 멈추지 않습니다.','Reports say it is hot inside the mascot suit. The dancing goes on.'],
+ [()=>tkOwn('leader')>=1,'응원단장이 목이 쉬었습니다. 이제 몸으로 응원합니다.','The cheer captain lost his voice. He cheers with his whole body now.'],
+ [()=>tkOwn('band')>=1,'응원 밴드가 앵콜 요청을 받았습니다. 아직 경기 중입니다.','The cheer band got an encore request. The game is still on.'],
+ [()=>tkOwn('season')>=1,'시즌권 회원들, 오늘도 같은 자리 같은 간식입니다.','Season-ticket holders: same seats, same snacks, every night.'],
+ [()=>tkOwn('vip')>=1,'VIP 스카이박스에서 치킨 냄새가 내려오고 있습니다.','The smell of fried chicken drifts down from the VIP boxes.'],
+ [()=>tkOwn('ufo')>=1,'밤하늘의 수상한 불빛... 우주 팬클럽이 도착했습니다.','Strange lights in the sky... the space fan club has arrived.'],
+ [()=>tkOwn('ufo')>=1,'외계인 팬: "삐빅. 곰. 최고." 번역이 맞는지는 확인 중입니다.','Alien fan: "Beep. Bear. Best." Translation pending.'],
+ [()=>hasAll(25),'모든 관중석에서 응원이 들립니다. 펭귄 벤치는 귀마개를 찾고 있습니다.','Every section is cheering. The penguin bench is looking for earplugs.'],
+ [()=>PLAYERS.reduce((a,p)=>a+tkOwn(p.id),0)>=300,'관중석이 2층까지 꽉 찼습니다. 계단에 앉은 분들은 자리로 돌아가 주세요.','Full up to the upper deck. Fans on the stairs, back to your seats please.'],
+ [()=>S.hrs>=50,()=>`곰 타자, 이번 시즌 홈런 ${fmtI(S.hrs)}개. 펭귄 투수의 표정이 어둡습니다.`,()=>`${fmtI(S.hrs)} home runs this season. The penguin pitcher looks gloomy.`],
+ [()=>S.hrs>=500,'홈런볼이 대기권을 돌파했다는 소식입니다. 우주 팬클럽이 받았다고 합니다.','A home-run ball has left the atmosphere. The space fan club caught it.'],
+ [()=>S.wins>=1,()=>`시즌 ${S.wins}승. 펭귄 리그 사무국이 곰 타자 영상을 돌려보고 있습니다.`,()=>`${wl(S.wins)} so far. The penguin league office is reviewing the tapes.`],
+ [()=>S.wins===SEASON_WINS-1,'시즌 종료가 코앞입니다. 에이전트가 계약서를 다리미로 펴는 중입니다.','The season is nearly over. The agent is ironing the contract.'],
+ [()=>S.wins>=SEASON_WINS,'시즌이 끝났습니다. 계약서에 서명할지, 기록을 더 늘릴지 행복한 고민입니다.','The season is done. Sign now, or chase a bigger record?'],
+ [()=>S.career.season>=2,()=>`${S.career.season}번째 시즌. 이제 팬들이 곰 타자 이름을 외웁니다.`,()=>`Season ${S.career.season}. The fans know the bear by name now.`],
+ [()=>S.career.total>=10,'동네 빵집에 "곰 타자 빵"이 나왔습니다. 크림이 꿀맛이라는 평입니다.','The local bakery now sells "Bear Slugger" buns. Honey cream, of course.'],
+ [()=>S.career.total>=30,'곰 타자, 광고 촬영 섭외가 밀려 있습니다. 대부분 꿀 광고입니다.','The bear has a queue of ad offers. Mostly honey brands.'],
+ [()=>gS()>=3,'곰 타자 눈에서 불꽃이 튑니다. 펭귄 포수가 한 발 물러섭니다.','Sparks in the bear\'s eyes. The penguin catcher takes a step back.'],
+ [()=>S.coins>=1e8,'구단 금고가 꽉 찼습니다. 새 금고를 주문했습니다.','The club safe is full. A bigger one has been ordered.'],
+ [()=>performance.now()<GB.frenzy,'관중석이 금빛으로 물들었습니다. 다들 눈이 부시다고 합니다.','The stands glow gold. Everyone needs sunglasses.']];
+const TK_EV={
+ gfly:['어?! 황금빛 타구가 떠오릅니다! 떨어지기 전에 잡으세요!','Huh?! A golden fly ball! Catch it before it lands!'],
+ gcatch:['잡았습니다! 관중석 전체가 금색 응원봉을 꺼냈습니다!','Caught it! The whole stadium lifts golden light sticks!'],
+ gmiss:['아쉽습니다, 황금 공이 그대로 떨어졌습니다. 다음 기회를 노려보죠.','So close! The golden ball dropped. Next time.'],
+ win:['경기 끝! 펭귄들이 고개를 숙이고 퇴장합니다.','Game over! The penguins shuffle off, heads down.'],
+ grit:['투지 MAX! 곰 타자가 포효합니다. 펭귄 내야진이 움찔합니다.','Max grit! The bear roars. The penguin infield flinches.'],
+ up:u=>[`${upName(u)} 등장! ${u.p.name} 쪽 응원이 한층 커집니다.`,`${upName(u)}! The ${u.p.name} section gets louder.`],
+ join:id=>({kid:['동네 꼬마 팬 입장! 오늘 처음 야구장에 왔다고 합니다.','The first neighborhood kid arrives. First ballgame ever!'],
+   student:['대학생 응원단 입장! 과 점퍼를 맞춰 입고 왔습니다.','The college squad arrives in matching jackets!'],
+   worker:['퇴근길 직장인 입장! 정장 차림 그대로입니다.','An office worker arrives, still in a suit!'],
+   family:['가족 관람객 입장! 도시락을 세 개나 싸 왔습니다.','A family arrives with three lunch boxes!'],
+   mascot:['마스코트 탈인형 등장! 펭귄들이 잠깐 헷갈려합니다.','The mascot arrives! The penguins look confused for a moment.'],
+   leader:['열혈 응원단장 등장! 확성기 볼륨 최대입니다.','The cheer captain arrives, megaphone at max volume!'],
+   band:['응원 밴드 입장! 첫 곡부터 떼창이 시작됩니다.','The cheer band arrives and the whole stand sings along!'],
+   season:['첫 시즌권 회원! 지정석에 이름표를 붙였습니다.','The first season-ticket holder labels their seat!'],
+   vip:['VIP 스카이박스 오픈! 창문 너머로 박수 소리가 들립니다.','The VIP skybox opens! Applause behind the glass!'],
+   ufo:['정체불명의 비행 물체 접근! 우주 팬클럽이 도착했습니다!','Unidentified flying object! The space fan club has landed!']}[id])};
+const TK={recent:[],next:0,lastEv:0,queued:null};
+function tkShow(text){const sp=$('tk'),tx=sp&&sp.parentNode;if(!sp)return 0;sp.textContent=text;sp.style.transition='none';sp.style.transform='';
+  sp.classList.remove('in');void sp.offsetWidth;sp.classList.add('in');const over=sp.scrollWidth-tx.clientWidth;
+  if(over>0&&!reduce){requestAnimationFrame(()=>{sp.style.transition=`transform ${(over/32).toFixed(1)}s linear 1.6s`;sp.style.transform=`translateX(${-over-6}px)`})}
+  return over>0?Math.max(10,over/32+5):10}
+function tkPick(){const ok=TK_POOL.map((e,i)=>[e,i]).filter(([e,i])=>e[0]()&&!TK.recent.includes(i));const pool=ok.length?ok:TK_POOL.map((e,i)=>[e,i]).filter(([e])=>e[0]());
+  const[e,i]=pool[Math.floor(Math.random()*pool.length)];TK.recent.push(i);if(TK.recent.length>8)TK.recent.shift();const t=EN?e[2]:e[1];return typeof t==='function'?t():t}
+function tkEvent(k,arg){const e=TK_EV[k];if(!e)return;const pair=typeof e==='function'?e(arg):e;if(!pair)return;const text=EN?pair[1]:pair[0],now=performance.now();
+  if(now-TK.lastEv<2500){TK.queued=text;return}TK.lastEv=now;TK.next=now+tkShow(text)*1000}
+function tkPlace(){const el=$('ticker');if(!el)return;const f=$('fw').getBoundingClientRect(),c=cv.getBoundingClientRect(),h=el.offsetHeight;
+  let hb=0;for(const q of document.querySelectorAll('.hud-tl,.hud-tr'))hb=Math.max(hb,q.getBoundingClientRect().bottom-f.top);
+  const want=c.top-f.top-24*c.width/W-h-6;el.style.top=Math.round(Math.max(hb+8,want))+'px'}
+function tkTick(){const now=performance.now();tkPlace();
+  if(TK.queued&&now-TK.lastEv>=2500){const t=TK.queued;TK.queued=null;TK.lastEv=now;TK.next=now+tkShow(t)*1000;return}
+  if(now>=TK.next)TK.next=now+tkShow(tkPick())*1000}
 /* a game pixel (320x200) as a point inside the play area, for effects that are not placed by a tap */
 function gamePt(gx,gy){const f=$('fw').getBoundingClientRect(),c=cv.getBoundingClientRect();return[c.left-f.left+gx*c.width/W,c.top-f.top+gy*c.height/H]}
 /* extra night sky above the stadium (the canvas is shown whole at full width, so taller screens get more sky):
@@ -1143,7 +1225,7 @@ function tapGrit(ev){
   if(lastTap-lastTapHit>=110){lastTapHit=lastTap;hit(1,false,ev)}else SFX.tap(s1);
   gritSpark(2);
   const fw=$('fw').getBoundingClientRect();let[x,y]=gamePt(160,98);if(ev&&ev.clientX){x=ev.clientX-fw.left;y=ev.clientY-fw.top}
-  if(s1>s0){gritPop();if(s1>=4){S.golden++;SFX.gold();const n=performance.now();flash=n+120;cheerUntil=n+1500}else if(s1>=2)SFX.goldOn()}
+  if(s1>s0){gritPop();if(s1>=4){S.golden++;SFX.gold();tkEvent('grit');const n=performance.now();flash=n+120;cheerUntil=n+1500}else if(s1>=2)SFX.goldOn()}
   if(!hinted){hinted=true;$('hint')?.remove()}
   renderGrit();
 }
@@ -1745,7 +1827,7 @@ $('list').addEventListener('click',e=>{
   if(q){buyN=q.dataset.q;try{localStorage.setItem('hrc-qty',buyN)}catch(err){}for(const b of document.querySelectorAll('.qb'))b.setAttribute('aria-pressed',b===q);SFX.buy();update();return}
   const ut=e.target.closest('.upt');
   if(ut){const u=upNext(PLAYERS.find(x=>x.id===ut.dataset.k.slice(2)));if(!u||!u.open||S.coins<u.cost){SFX.nope();return}
-    S.coins-=u.cost;S.up[u.p.id]=u.k+1;SFX.buy();toast(T(`${upName(u)}! ${u.p.name} 수입 ×${MB()}`,`${upName(u)}! ${u.p.name} income ×${MB()}`),true);
+    S.coins-=u.cost;S.up[u.p.id]=u.k+1;SFX.buy();tkEvent('up',u);toast(T(`${upName(u)}! ${u.p.name} 수입 ×${MB()}`,`${upName(u)}! ${u.p.name} income ×${MB()}`),true);
     upKey='';update();return}
   const bt=e.target.closest('.row');if(!bt)return;
   const[kind,id]=bt.dataset.k.split(':');
@@ -1756,7 +1838,7 @@ $('list').addEventListener('click',e=>{
   else{
     const p=PLAYERS.find(x=>x.id===id),before=S.own[id]||0,g0=gTier();
     S.own[id]=before+o.n;
-    if(before===0)toast(T(`${p.name} 영입!`,`${p.name} joined!`));
+    if(before===0){toast(T(`${p.name} 영입!`,`${p.name} joined!`));tkEvent('join',p.id)}
     const t0=tier(before),t1=tier(S.own[id]);
     if(t1>t0)toast(T(`${p.name} ${MS[t1-1]}명 달성! 특별 상점에 업그레이드 등장`,`${p.name}: ${MS[t1-1]} reached! New upgrade in the special shop`),true);
     const g1=gTier();if(g1>g0)toast(T(`모든 관중 ${MS[g1-1]}명 달성! 전체 수입 ×${xMB(g1)}`,`Every crowd type at ${MS[g1-1]}! Total income ×${xMB(g1)}`),true);
@@ -1809,7 +1891,7 @@ function update(){
     if(nx){const own=PLAYERS.map(p=>S.own[p.id]||0),left=own.filter(n=>n<nx).length,pr=own.reduce((a,n)=>a+Math.min(n,nx),0)/(nx*own.length);
       $('msg-t').textContent=T(`모든 관중 ${nx}명 → 전체 수입 ${MB()}배`,`Every crowd type at ${nx} → total income ×${MB()}`);$('msg-bar').style.width=pr*100+'%';$('msg-bar').parentNode.classList.toggle('near',pr>=.8);$('msg-n').textContent=T(`아직 ${nx}명이 안 된 관중 ${left}종`,`${left} type${left>1?'s':''} still below ${nx}`)}
     else{$('msg-t').textContent=T('전체 마일스톤 완료!','All milestones complete!');$('msg-bar').style.width='100%';$('msg-n').textContent=''}}
-  upRender();buffChips();
+  upRender();buffChips();tkTick();
   conUpdate();contractFill();markTab();tipRefresh();
   if(tab==='rec'&&$('r-cur')){const st=(l,v)=>`<div class="stat"><span>${l}</span><b>${v}</b></div>`;
     $('r-cur').innerHTML=st(T('타격력','Batting power'),fmt1(basePow()))+st(T('스윙 간격','Swing interval'),effInt().toFixed(2)+T('초','s'))+st(T('한 번에 치는 공','Balls per swing'),ballsPer()+T('개',''))+st(T('홈런 확률','HR chance'),(hrChance()*100).toFixed(1)+'%')
