@@ -1053,7 +1053,8 @@ function frame(now){
     for(let i=0;i<8;i++){const a=i/8*Math.PI*2+.4,d=6+k*26;R(M,Math.round(X+Math.cos(a)*d),Math.round(Y+Math.sin(a)*d*.7),2,2,k<.6?'#ffd27a':'#ff8f3a')}}
   for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=p.dust?.01:.035;p.vx*=.98;p.life--;M.globalAlpha=Math.min(1,p.life/20);R(M,p.x,p.y,1,1,p.c)}M.globalAlpha=1;parts=parts.filter(p=>p.life>0);
   if(now<flash){M.globalAlpha=.18;R(M,0,0,W,H,'#fffbe6');M.globalAlpha=1}
-  cv.style.transform=now<shakeUntil&&!reduce?`translate(${Math.round(Math.random()*6-3)}px,${Math.round(Math.random()*6-3)}px)`:'';
+  // screen shake moves the extra sky together with the stadium, so they never come apart
+  {const tf=now<shakeUntil&&!reduce?`translate(${Math.round(Math.random()*6-3)}px,${Math.round(Math.random()*6-3)}px)`:'';if(cv.style.transform!==tf){cv.style.transform=tf;if(SKY.el)SKY.el.style.transform=tf}}
   requestAnimationFrame(frame);
 }
 function launch(type){
