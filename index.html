@@ -1608,13 +1608,9 @@ function renderList(){
   }
   update();
 }
-/* ---------- shop tooltip: hover a row (mouse), long-press it (touch) or focus it (keyboard) for its numbers ---------- */
+/* ---------- crowd tooltip: hover a crowd row (mouse), long-press it (touch) or focus it (keyboard) for its numbers ---------- */
 function trackPE(dt){const pe=S.pe||(S.pe={});for(const p of PLAYERS){const n=S.own[p.id]||0;if(n)pe[p.id]=(pe[p.id]||0)+n*pEach(p)*dt}}
 const STIP=document.createElement('div');STIP.className='stip';STIP.setAttribute('role','tooltip');STIP.hidden=true;document.body.appendChild(STIP);
-const TSTAT={bat:[T('타격력','Batting power'),()=>fmt1(basePow())],speed:[T('스윙 간격','Swing interval'),()=>effInt().toFixed(2)+T('초','s')],
-  eye:[T('2루타 확률','Double chance'),()=>Math.round(dblChance()*100)+'%'],coach:[T('홈런 확률','HR chance'),()=>(hrChance()*100).toFixed(1)+'%'],
-  power:[T('홈런 배율','HR multiplier'),()=>'×'+hrMult()],multi:[T('한 번에 치는 공','Balls per swing'),()=>ballsPer()+T('개','')],
-  analyst:[T('분석관 보너스','Analyst bonus'),()=>T('타격마다 +','+')+fmt1(anB())+T('',' per hit')]};
 const pct=x=>{const v=x*100;return(v<10?v.toFixed(1):Math.round(v))+'%'};
 function tipHTML(k){
   const[kind,id]=k.split(':'),tot=cps()+autoCps(true)||1,o=bulk(kind,id);
@@ -1627,13 +1623,7 @@ function tipHTML(k){
     h+=`<div class="sep"></div><p>${T(`${o.n}명 더 사면 초당 <b class="up">+${fmt1(c1-c0)}</b>`,`${o.n} more: <b class="up">+${fmt1(c1-c0)}</b>/sec`)}</p>`;
     if(nx)h+=`<p>${T(`${nx}명이 되면 이 관중 수입 ×${xMB(t+1)}`,`At ${nx}: their income ×${xMB(t+1)}`)}</p>`;
     return h}
-  const it=TRAIN.find(x=>x.id===id),lv=S.lv[id],[lab,val]=TSTAT[id],a0=autoCps(true),v0=val();
-  let h=`<h4>${it.name}<small>Lv${lv}${it.max<999?'/'+it.max:''}</small></h4>`;
-  if(o.maxed)h+=`<p>${lab} <b>${v0}</b> · ${T('최대 단계','max level')}</p>`;
-  else{S.lv[id]=lv+o.n;const v1=val(),a1=autoCps(true);S.lv[id]=lv;
-    h+=`<p>${lab} <b>${v0}</b> → <b class="up">${v1}</b>${o.n>1?T(` (+${o.n}단계)`,` (+${o.n} levels)`):''}</p>
-      <p>${T(`자동 타격 초당 <b>${fmt1(a0)}</b> → <b class="up">${fmt1(a1)}</b>`,`Auto batting <b>${fmt1(a0)}</b> → <b class="up">${fmt1(a1)}</b>/sec`)}</p>`}
-  return h+`<div class="sep"></div><p>${T(`타격 수입은 전체 수입의 <b class="g">${pct(a0/tot)}</b>`,`Batting is <b class="g">${pct(a0/tot)}</b> of all income`)}</p>`}
+  return ''}
 let tipRow=null,lpT=null,lpXY=null,lpFired=false;
 function placeTip(r){const b=r.getBoundingClientRect(),w=STIP.offsetWidth,h=STIP.offsetHeight,vw=innerWidth,vh=innerHeight;let x,y;
   if(b.left-w-12>=8){x=b.left-w-12;y=Math.min(Math.max(8,b.top+b.height/2-h/2),vh-h-8)}
@@ -1642,7 +1632,7 @@ function placeTip(r){const b=r.getBoundingClientRect(),w=STIP.offsetWidth,h=STIP
 function showTip(r){tipRow=r;STIP.innerHTML=tipHTML(r.dataset.k);STIP.hidden=false;placeTip(r)}
 function hideTip(){tipRow=null;STIP.hidden=true}
 function tipRefresh(){if(!tipRow)return;if(!tipRow.isConnected){hideTip();return}STIP.innerHTML=tipHTML(tipRow.dataset.k);placeTip(tipRow)}
-const tipTarget=e=>e.target.closest&&e.target.closest('.row[data-k^="p:"],.row[data-k^="t:"]');
+const tipTarget=e=>e.target.closest&&e.target.closest('.row[data-k^="p:"]');
 {const L=$('list');
   L.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const r=tipTarget(e);if(r&&r!==tipRow)showTip(r)});
   L.addEventListener('pointerout',e=>{if(e.pointerType!=='mouse'||!tipRow)return;const to=e.relatedTarget&&e.relatedTarget.closest?e.relatedTarget.closest('.row'):null;if(to!==tipRow)hideTip()});
