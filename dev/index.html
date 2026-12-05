@@ -845,7 +845,7 @@ function blitPx(a,w,h,x0,y0){for(let j=0;j<h;j++){const Y=y0+j;if(Y<0||Y>=H)cont
 /* crowd v2: every ordinary fan bought takes a seat in the stands (3x4 sprite, colours after the shop icons).
    Seats come from the stadium art itself (5 seat rows, stairs/rails skipped) and fill from behind home plate outward.
    Seats keep their fan as more are bought (types are appended by largest shortfall), so nobody hops seats.
-   Specials (mascot, band, VIP, UFO) are not drawn yet. */
+   Specials (mascot, cheer captain, band, season-ticket section, VIP windows, UFO) are drawn by specialsStands/specialsField. */
 const CROWD={seats:null,assign:[],c:document.createElement('canvas'),key:''};CROWD.c.width=W;CROWD.c.height=H;
 const FAN_TYPES=['kid','student','worker','family','leader','season'];
 const FAN_PAL=(()=>{const P={R:'#e0453a',r:'#a32a26',W:'#f6f2ea',Y:'#ffcf3a',s:'#ffd0a6',k:'#23233a',h:'#7a4422',l:'#a8703c',
@@ -872,6 +872,44 @@ CROWD.state=null;CROWD.walk=[];CROWD.next=0;CROWD.spawnAt=0;CROWD.tier=-1;
 const CHEER_TIERS=[[150,T('관중 150명! 관중석에서 박수가 터지기 시작해요','150 fans! The stands start clapping')],[300,T('관중 300명! 만원 관중의 응원봉 불빛이 반짝여요','300 fans! A full house waves light sticks')],
   [450,T('관중 450명! 파도타기가 시작됐어요','450 fans! The wave has started')],[600,T('관중 600명! 파도타기가 더 자주, 홈런엔 꽃가루가 날려요','600 fans! More waves, and confetti on home runs')]];
 const fanHash=(a,b)=>((a*73856093)^(b*19349663))>>>0;
+/* specials: the pricier crowd types get their own spot in the ballpark and grow as more are bought. Every spot sits
+   inside game x 52..268, the part a phone shows. 2-frame GPT sprites (feet centred on the bottom row of each cell). */
+const FX_SPR={};
+for(const[k,cw]of[['fan_mascot',26],['fan_leader',30],['fan_ufo',26],['band_drum',22],['band_trumpet',24],['band_guitar',24]]){
+  const im=new Image(),o={im,cw,ch:0,ok:false};im.onload=()=>{o.ch=im.height;o.ok=true};im.src='sprites/'+k+'.png';FX_SPR[k]=o}
+function fxDraw(k,x,feet,fr,flip){const o=FX_SPR[k];if(!o||!o.ok)return;const x0=Math.round(x-o.cw/2),y0=Math.round(feet-o.ch+1);
+  if(flip){M.save();M.translate(x0+o.cw,y0);M.scale(-1,1);M.drawImage(o.im,fr*o.cw,0,o.cw,o.ch,0,0,o.cw,o.ch);M.restore()}
+  else M.drawImage(o.im,fr*o.cw,0,o.cw,o.ch,x0,y0,o.cw,o.ch)}
+const ownOf=id=>Math.max(0,Math.floor(S.own[id]||0)),stepsOf=(n,th)=>th.filter(t=>n>=t).length;
+let SEASON_SEATS=null;
+function specialsStands(now,cheer){
+  // season-ticket section: seats left of the band stage turn into team uniforms, spreading out from the middle (log of the count, 100 = full)
+  const ns=ownOf('season');
+  if(ns>0&&CROWD.seats){if(!SEASON_SEATS)SEASON_SEATS=CROWD.seats.filter(q=>q[0]>=70&&q[0]<=110).sort((a,b)=>Math.abs(a[0]-90)-Math.abs(b[0]-90)||a[2]-b[2]);
+    const k=Math.min(SEASON_SEATS.length,Math.max(1,Math.round(SEASON_SEATS.length*Math.log(1+ns/2)/Math.log(51))));
+    for(let i=0;i<k;i++){const[x,y]=SEASON_SEATS[i],arms=cheer&&(i+Math.floor(now/140))%2;
+      R(M,x+1,y,1,1,'#f6f2ea');R(M,x+1,y+1,1,1,'#ffd0a6');R(M,x,y+2,3,2,'#d23a30');R(M,x+1,y+2,1,1,'#f6f2ea');if(arms){R(M,x,y+1,1,1,'#d23a30');R(M,x+2,y+1,1,1,'#d23a30')}}}
+  // VIP skybox: one upper-deck window lights up per VIP (14 windows)
+  const nv=ownOf('vip');
+  if(nv>0)for(let i=0;i<14;i++){const x=i<7?58+i*7:212+(i-7)*7,on=i<nv;R(M,x,43,6,4,'#10182a');R(M,x+1,44,4,2,on?'#ffd76a':'#2b3346');if(on)R(M,x+2+(i%2),44,1,2,'#7a5418')}
+  // cheer band on a stage under the big screen: drum at 1, trumpet at 10, guitar at 25; plays on the music's eighth notes
+  const nb=ownOf('band');
+  if(nb>0){R(M,121,64,78,3,'#5a3a22');R(M,121,64,78,1,'#8a5a34');R(M,121,67,78,1,'#1a1206');const fr=Math.floor(now/(cheer?208:417))%2;
+    if(nb>=10)fxDraw('band_trumpet',138,64,fr,false);fxDraw('band_drum',160,64,fr,false);if(nb>=25)fxDraw('band_guitar',182,64,1-fr,false)}
+  // cheer captains on red platforms at both ends of the stands: left at 1, right at 25
+  const nl=ownOf('leader');
+  if(nl>0){const fr=Math.floor(now/(cheer?200:420))%2,plat=x=>{R(M,x-7,73,14,3,'#c8303a');R(M,x-7,75,14,1,'#7a1a22')};
+    plat(66);fxDraw('fan_leader',66,73,fr,false);if(nl>=25){plat(254);fxDraw('fan_leader',254,73,1-fr,true)}}
+  // space fan club: a UFO at 1, 25 and 100, bobbing in the night sky; they shine a beam on home runs
+  const k=stepsOf(ownOf('ufo'),[1,25,100]),UP=[[84,20],[238,24],[66,40]];
+  for(let i=0;i<k;i++){const x=UP[i][0]+Math.sin(now/2300+i*2)*3,y=UP[i][1]+Math.sin(now/600+i)*1.5,fr=Math.floor(now/450+i)%2;
+    if(now<hrUntil){M.globalAlpha=.22;M.fillStyle='#9ff7ff';M.beginPath();M.moveTo(x-3,y);M.lineTo(x+3,y);M.lineTo(x+12,y+44);M.lineTo(x-12,y+44);M.fill();M.globalAlpha=1}
+    fxDraw('fan_ufo',x,y,fr,i===1)}
+}
+// mascots dance on the foul ground beside home plate: 1, 10, 25 and 50 mascot suits
+function specialsField(now,cheer){const k=stepsOf(ownOf('mascot'),[1,10,25,50]),A=[[78,186],[244,186],[100,193],[226,193]];
+  for(let i=0;i<k;i++){const[x,y]=A[i],fr=Math.floor(now/(cheer?150:320)+i)%2,hop=cheer&&fr?1:0;
+    M.globalAlpha=.4;M.fillStyle='#0a0b18';M.beginPath();M.ellipse(x,y,6,1.5,0,0,7);M.fill();M.globalAlpha=1;fxDraw('fan_mascot',x,y-hop,fr,x>160)}}
 function crowdUpdate(now,cheer){if(!CROWD.seats)return;const n=CROWD.seats.length;
   if(!CROWD.state)CROWD.state=new Uint8Array(n);const ST=CROWD.state;
   const own=FAN_TYPES.map(t=>Math.max(0,Math.floor(S.own[t]||0))),o6=own.reduce((a,b)=>a+b,0);
@@ -985,6 +1023,7 @@ function frame(now){
   // crowd lights twinkle, burst when cheering
   for(const[x,y,c,ph]of LIGHTS)if(Math.sin(now*.002+ph)>-.2)R(M,x,y,1,1,c);
   if(cheer){const big=CROWD.tier>=3,cc=['#ffffff','#ffd27a','#ff6a6a','#78b4ff'];for(let i=0;i<(big?30:14);i++){const x=Math.floor(Math.random()*W),wy=wallY(x),y=wy-34+Math.floor(Math.random()*32);R(M,x,y,1,1,cc[Math.floor(Math.random()*(big?4:2))])}}
+  specialsStands(now,cheer);
   // pitcher cycle and pitches
   // the pitcher's rhythm is the bear's auto-swing rhythm: faster swing speed = faster pitches
   const P=effInt()*1000,dtp=Math.min(100,now-(lastNow||now));lastNow=now;let ph=pPhase+dtp/P;
@@ -993,6 +1032,7 @@ function frame(now){
   M.globalAlpha=.4;M.fillStyle='#0a0b18';
   const sh=(x,y,w)=>{M.beginPath();M.ellipse(x,y,w,Math.max(1,w*.22),0,0,7);M.fill()};
   for(const f of FIELD)sh(f.x,f.y,pH(f.y)*.3);sh(160,144,pH(144)*.3);sh(134,197,12);sh(163,199,10);M.globalAlpha=1;
+  specialsField(now,cheer);
   // sprites, back to front
   C32.fill(0);
   const order=FIELD.slice().sort((a,c)=>a.y-c.y);
