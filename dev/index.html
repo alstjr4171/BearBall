@@ -186,12 +186,13 @@ body{grid-template-rows:minmax(0,1fr);height:100dvh}
 /* HUD */
 .hud-tl .coins b{color:var(--gold);text-shadow:2px 2px 0 var(--well)}
 .hud-tl .inn{background:rgba(10,18,34,.88);border:0;box-shadow:inset 0 0 0 2px var(--line);padding:4px 10px}
-.ticker{position:absolute;z-index:3;left:12px;right:12px;top:-99px;display:flex;align-items:center;gap:8px;height:28px;padding:0 10px 0 4px;background:rgba(8,14,32,.88);box-shadow:inset 0 0 0 2px var(--line),2px 2px 0 #000;clip-path:var(--notch);pointer-events:none}
-.ticker .tag{flex:none;background:var(--red);color:#fff;font:12px/1 "Black Han Sans",sans-serif;padding:4px 6px}
+.ticker{position:absolute;z-index:3;left:-999px;right:auto;top:-99px;display:flex;align-items:center;gap:8px;height:24px;padding:0 10px 0 4px;background:rgba(8,14,32,.88);box-shadow:inset 0 0 0 2px var(--line),2px 2px 0 #000;clip-path:var(--notch);pointer-events:none}
+.ticker .tag{flex:none;background:var(--red);color:#fff;font:11px/1 "Black Han Sans",sans-serif;padding:3px 5px}
+@media(min-width:860px){.ticker .tag{font-size:12px;padding:4px 6px}}
 .ticker .tkx{flex:1;min-width:0;overflow:hidden;white-space:nowrap;font-size:13px;color:var(--ink)}
 .ticker .tkx span{display:inline-block}.ticker .tkx span.in{animation:tkin .35s steps(3)}
 @keyframes tkin{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
-@media(min-width:860px){.ticker{left:22px;right:22px;height:32px}.ticker .tkx{font-size:15px}}
+@media(min-width:860px){.ticker{height:32px}.ticker .tkx{font-size:15px}}
 @media(prefers-reduced-motion:reduce){.ticker .tkx span.in{animation:none}.ticker .tkx{text-overflow:ellipsis}}
 .buffs{display:flex;flex-direction:column;gap:4px;align-items:flex-start}.buffs:empty{display:none}
 .buffs span{background:#ffd23f;color:#3a2700;font:13px/1 "Black Han Sans",sans-serif;padding:5px 9px;box-shadow:2px 2px 0 #000;clip-path:var(--notch)}
@@ -199,6 +200,7 @@ body{grid-template-rows:minmax(0,1fr);height:100dvh}
 .bar{background:var(--well);border:0;padding:2px}
 .snd{border:0;background:var(--line);box-shadow:inset 0 -3px 0 var(--panel);font-size:13px}
 .hud-tr .snd{background:rgba(34,55,92,.95)}
+.gearb{display:grid;place-items:center;min-width:44px;padding:0 9px}.gearb .gear{display:block}
 .snd:active{transform:translateY(2px);box-shadow:inset 0 -1px 0 var(--panel)}
 .setp{border:0;background:var(--panel);box-shadow:inset 0 0 0 2px var(--line)}
 .toast div{border:0;background:var(--deep);box-shadow:inset 0 0 0 2px var(--line)}
@@ -416,7 +418,7 @@ html[lang="en"] .stamp{font-size:12px}
         <div class="buffs" id="buffs" aria-live="polite"></div>
       </div>
       <div class="ticker" id="ticker" role="marquee"><span class="tag" data-en="LIVE">중계</span><div class="tkx"><span id="tk"></span></div></div>
-      <div class="hud hud-tr sndgrp"><button class="snd" id="setb" aria-expanded="false" aria-controls="setp" data-en="Sound">소리</button>
+      <div class="hud hud-tr sndgrp"><button class="snd gearb" id="setb" aria-expanded="false" aria-controls="setp" aria-label="설정" title="설정" data-en-aria="Settings"><svg class="gear" viewBox="0 0 13 13" width="26" height="26" aria-hidden="true" shape-rendering="crispEdges" fill="currentColor"><rect x="5" y="0" width="1" height="1"/><rect x="6" y="0" width="1" height="1"/><rect x="7" y="0" width="1" height="1"/><rect x="2" y="1" width="1" height="1"/><rect x="5" y="1" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/><rect x="7" y="1" width="1" height="1"/><rect x="10" y="1" width="1" height="1"/><rect x="1" y="2" width="1" height="1"/><rect x="2" y="2" width="1" height="1"/><rect x="3" y="2" width="1" height="1"/><rect x="4" y="2" width="1" height="1"/><rect x="5" y="2" width="1" height="1"/><rect x="6" y="2" width="1" height="1"/><rect x="7" y="2" width="1" height="1"/><rect x="8" y="2" width="1" height="1"/><rect x="9" y="2" width="1" height="1"/><rect x="10" y="2" width="1" height="1"/><rect x="11" y="2" width="1" height="1"/><rect x="2" y="3" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="4" y="3" width="1" height="1"/><rect x="5" y="3" width="1" height="1"/><rect x="6" y="3" width="1" height="1"/><rect x="7" y="3" width="1" height="1"/><rect x="8" y="3" width="1" height="1"/><rect x="9" y="3" width="1" height="1"/><rect x="10" y="3" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="3" y="4" width="1" height="1"/><rect x="4" y="4" width="1" height="1"/><rect x="8" y="4" width="1" height="1"/><rect x="9" y="4" width="1" height="1"/><rect x="10" y="4" width="1" height="1"/><rect x="0" y="5" width="1" height="1"/><rect x="1" y="5" width="1" height="1"/><rect x="2" y="5" width="1" height="1"/><rect x="3" y="5" width="1" height="1"/><rect x="9" y="5" width="1" height="1"/><rect x="10" y="5" width="1" height="1"/><rect x="11" y="5" width="1" height="1"/><rect x="12" y="5" width="1" height="1"/><rect x="0" y="6" width="1" height="1"/><rect x="1" y="6" width="1" height="1"/><rect x="2" y="6" width="1" height="1"/><rect x="3" y="6" width="1" height="1"/><rect x="9" y="6" width="1" height="1"/><rect x="10" y="6" width="1" height="1"/><rect x="11" y="6" width="1" height="1"/><rect x="12" y="6" width="1" height="1"/><rect x="0" y="7" width="1" height="1"/><rect x="1" y="7" width="1" height="1"/><rect x="2" y="7" width="1" height="1"/><rect x="3" y="7" width="1" height="1"/><rect x="9" y="7" width="1" height="1"/><rect x="10" y="7" width="1" height="1"/><rect x="11" y="7" width="1" height="1"/><rect x="12" y="7" width="1" height="1"/><rect x="2" y="8" width="1" height="1"/><rect x="3" y="8" width="1" height="1"/><rect x="4" y="8" width="1" height="1"/><rect x="8" y="8" width="1" height="1"/><rect x="9" y="8" width="1" height="1"/><rect x="10" y="8" width="1" height="1"/><rect x="2" y="9" width="1" height="1"/><rect x="3" y="9" width="1" height="1"/><rect x="4" y="9" width="1" height="1"/><rect x="5" y="9" width="1" height="1"/><rect x="6" y="9" width="1" height="1"/><rect x="7" y="9" width="1" height="1"/><rect x="8" y="9" width="1" height="1"/><rect x="9" y="9" width="1" height="1"/><rect x="10" y="9" width="1" height="1"/><rect x="1" y="10" width="1" height="1"/><rect x="2" y="10" width="1" height="1"/><rect x="3" y="10" width="1" height="1"/><rect x="4" y="10" width="1" height="1"/><rect x="5" y="10" width="1" height="1"/><rect x="6" y="10" width="1" height="1"/><rect x="7" y="10" width="1" height="1"/><rect x="8" y="10" width="1" height="1"/><rect x="9" y="10" width="1" height="1"/><rect x="10" y="10" width="1" height="1"/><rect x="11" y="10" width="1" height="1"/><rect x="2" y="11" width="1" height="1"/><rect x="5" y="11" width="1" height="1"/><rect x="6" y="11" width="1" height="1"/><rect x="7" y="11" width="1" height="1"/><rect x="10" y="11" width="1" height="1"/><rect x="5" y="12" width="1" height="1"/><rect x="6" y="12" width="1" height="1"/><rect x="7" y="12" width="1" height="1"/></svg></button>
         <div class="setp" id="setp" hidden><label><span data-en="Music">음악</span><input type="range" id="v-mus" min="0" max="100" step="5"><output id="o-mus"></output></label><label><span data-en="SFX">효과음</span><input type="range" id="v-sfx" min="0" max="100" step="5"><output id="o-sfx"></output></label><div class="langrow"><span>언어 · Language</span><button data-lang="ko">한국어</button><button data-lang="en">English</button></div></div></div>
       <div class="toast" id="toast" aria-live="polite"></div>
       <div class="call" id="call"></div>
@@ -585,7 +587,7 @@ const PLAYERS=[
 const OWN_MIG={p0:'kid',p1:'student',p2:'worker',p3:'family',p4:'leader',p5:'season',p6:'vip',p7:'ufo'};
 if(EN){document.documentElement.lang='en';document.title='BearBall';
   for(const e of document.querySelectorAll('[data-en]'))e.innerHTML=e.dataset.en;
-  for(const e of document.querySelectorAll('[data-en-aria]'))e.setAttribute('aria-label',e.dataset.enAria)}
+  for(const e of document.querySelectorAll('[data-en-aria]')){e.setAttribute('aria-label',e.dataset.enAria);if(e.title)e.title=e.dataset.enAria}}
 for(const b of document.querySelectorAll('[data-lang]')){b.setAttribute('aria-pressed',String((b.dataset.lang==='en')===EN));
   b.onclick=()=>{try{localStorage.setItem('hrc-lang',b.dataset.lang)}catch(e){}location.reload()}}
 const freshCareer=()=>({season:1,total:0,bank:0,signed:0,best:0,earned:0,cl:{}});
@@ -1114,7 +1116,8 @@ function buffChips(){const el=$('buffs');if(!el)return;const left=Math.ceil((GB.
 /* broadcast ticker (12/6, after Cookie Clicker's news line): a TV caption bar in the sky above the stadium. A new line
    about every 10 s from the pool below (each entry only when its condition fits the game: crowd bought, wins, home runs,
    season, fame, grit ...), never one of the last 8 again. Golden ball, wins, a crowd type's debut, max grit and special
-   upgrades get an instant line. Home runs get none (too frequent). Long lines scroll sideways once. */
+   upgrades get an instant line. Home runs get none (too frequent). Long lines scroll sideways once.
+   It sits in the top row, between the BearBall title and the settings (gear) button. */
 const tkOwn=id=>Math.floor(S.own[id]||0),hasAll=n=>PLAYERS.every(p=>tkOwn(p.id)>=n);
 const TK_POOL=[
  [()=>S.wins===0&&S.hits<40,'곰 타자가 배트를 처음 잡아봅니다. 손잡이 방향은 맞게 잡았네요.','The bear picks up a bat for the first time. Right way round, at least.'],
@@ -1179,9 +1182,9 @@ function tkPick(){const ok=TK_POOL.map((e,i)=>[e,i]).filter(([e,i])=>e[0]()&&!TK
   const[e,i]=pool[Math.floor(Math.random()*pool.length)];TK.recent.push(i);if(TK.recent.length>8)TK.recent.shift();const t=EN?e[2]:e[1];return typeof t==='function'?t():t}
 function tkEvent(k,arg){const e=TK_EV[k];if(!e)return;const pair=typeof e==='function'?e(arg):e;if(!pair)return;const text=EN?pair[1]:pair[0],now=performance.now();
   if(now-TK.lastEv<2500){TK.queued=text;return}TK.lastEv=now;TK.next=now+tkShow(text)*1000}
-function tkPlace(){const el=$('ticker');if(!el)return;const f=$('fw').getBoundingClientRect(),c=cv.getBoundingClientRect(),h=el.offsetHeight;
-  let hb=0;for(const q of document.querySelectorAll('.hud-tl,.hud-tr'))hb=Math.max(hb,q.getBoundingClientRect().bottom-f.top);
-  const want=c.top-f.top-24*c.width/W-h-6;el.style.top=Math.round(Math.max(hb+8,want))+'px'}
+function tkPlace(){const el=$('ticker'),br=document.querySelector('.hud-tl .brand'),sb=$('setb');if(!el||!br||!sb)return;
+  const f=$('fw').getBoundingClientRect(),b=br.getBoundingClientRect(),g=sb.getBoundingClientRect();
+  el.style.left=Math.round(b.right-f.left+12)+'px';el.style.right=Math.round(f.right-g.left+10)+'px';el.style.top=Math.round(Math.max(b.top-f.top-2,b.top-f.top+(b.height-el.offsetHeight)/2))+'px'}
 function tkTick(){const now=performance.now();tkPlace();
   if(TK.queued&&now-TK.lastEv>=2500){const t=TK.queued;TK.queued=null;TK.lastEv=now;TK.next=now+tkShow(t)*1000;return}
   if(now>=TK.next)TK.next=now+tkShow(tkPick())*1000}
