@@ -17,11 +17,14 @@
 ## 파일
 
 ```
-index.html          게임 전체 (HTML · CSS · JS 한 파일)
+index.html          공개판 게임 (HTML · CSS · JS 한 파일)
+dev/index.html      개발판 원본 (테스트 코인 포함, 여기서 고친 뒤 tools/build_public.py로 공개판 생성)
 sprites/            타자 · 투수 · 포수와 심판 · 수비 펭귄 · 경기장
 icons/              훈련 아이콘
 icons/crowd/        관중 아이콘
 icons/contract/     인지도 트리 조항 아이콘
+tools/              그림 변환 · 쇼츠 제작 · 밸런스 시뮬레이션 · 확인 스크립트
+CLAUDE.md           작업 인수인계 문서
 ```
 
 빌드 과정 없이 `index.html`을 웹 서버로 열면 바로 실행돼요. 그림 파일을 못 불러오면 코드에 들어 있는 예전 그림으로 대신 그려요.

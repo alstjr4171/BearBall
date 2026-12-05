@@ -1,0 +1,9 @@
+fontpkg/
+node_modules/
+__pycache__/
+_t.html
+index_rec.html
+shorts2/
+out*/
+*.mp4
+*.wav
