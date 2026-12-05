@@ -139,8 +139,9 @@ canvas{display:block;width:100%;height:100%;object-fit:cover;object-position:50%
 /* layout v2: full-height field with HUD on top, shop as a resizable bottom drawer on phones, side panel on wide screens */
 body{grid-template-rows:minmax(0,1fr);height:100dvh}
 .game{grid-template-rows:minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr)}
-.fieldwrap{container-type:size;background:linear-gradient(#04050c,#090b1c 60%)}
-.zone canvas{position:absolute;left:0;bottom:0;width:100%;height:min(100cqh,92cqw)}
+.fieldwrap{container-type:size;background:#081736}
+.zone #cv{position:absolute;left:0;bottom:0;width:100%;height:min(100cqh,62.5cqw);object-fit:contain}
+.zone #sky{position:absolute;left:0;top:0;width:100%;height:calc(100% - min(100cqh,62.5cqw));object-fit:fill;pointer-events:none}
 .hud{position:absolute;z-index:4}
 .hud-tl{top:10px;left:12px;display:grid;justify-items:start;gap:3px;pointer-events:none}
 .hud-tl .brand{font-size:17px;margin:0}
@@ -170,7 +171,6 @@ body{grid-template-rows:minmax(0,1fr);height:100dvh}
   .game{grid-template-columns:minmax(0,1fr) clamp(360px,32vw,440px);grid-template-rows:minmax(0,1fr)}
   .shop{height:auto;border-top:0;border-left:4px solid var(--line);transition:none}
   .handle{display:none}
-  .zone canvas{height:min(100cqh,72cqw)}
   .hud-tl{top:18px;left:22px;gap:5px}.hud-tr{top:18px;right:22px}
   .hud-tl .brand{font-size:26px}
   .shop .gauge{min-height:54px;padding:10px 16px;font-size:15px;border-bottom:2px solid #000}
@@ -397,7 +397,7 @@ html[lang="en"] .stamp{font-size:12px}
 <main class="game">
   <section class="left">
     <div class="fieldwrap" id="fw">
-      <button class="zone" id="zone" aria-label="탭해서 치기" data-en-aria="Tap to swing"><canvas id="cv" width="320" height="200"></canvas></button>
+      <button class="zone" id="zone" aria-label="탭해서 치기" data-en-aria="Tap to swing"><canvas id="sky" width="320" height="1" aria-hidden="true"></canvas><canvas id="cv" width="320" height="200"></canvas></button>
       <div class="hud hud-tl">
         <div class="brand" data-en="Bear<i>Ball</i>">베어<i>볼</i></div>
         <div class="coins"><b id="coins">0</b><span data-en="coins">코인</span></div>
@@ -857,16 +857,19 @@ const FAN_SPR={kid:['.R.','.s.','WRW','WWW'],student:['.k.','.s.','WNW','NNN'],w
 const genSpr=x=>{const hx=(x*2654435761>>>0),hair='khl'[hx%3],body='WgNSm'[(hx>>>3)%5];return['.'+hair+'.','.s.',body.repeat(3),body.repeat(3)]};
 function crowdSeats(img){const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.drawImage(img,0,0);
   const d=g.getImageData(0,0,W,H).data,rows=[59,62,66,69,72],out=[];
-  rows.forEach((yb,ri)=>{for(let x=1+(ri%2?2:0);x<318;x+=4){let ok=true;for(let yy=yb-3;yy<=yb&&ok;yy++)for(let xx=x;xx<x+3;xx++)if(d[(yy*W+xx)*4]>100){ok=false;break}if(ok)out.push([x,yb-3,ri])}});
-  const w=q=>Math.abs(q[0]+1.5-160)+(rows.length-1-q[2])*9;out.sort((a,b)=>w(a)-w(b));CROWD.seats=out;CROWD.key=''}
+  // the 2nd tier (12/6) is the same five rows 31px higher, only beside the big screen; it fills after the 1st tier
+  for(const[dy,t]of[[0,0],[-31,5]])rows.forEach((yb0,ri)=>{const yb=yb0+dy;for(let x=1+(ri%2?2:0);x<318;x+=4){if(t&&x+3>110&&x<210)continue;
+    let ok=true;for(let yy=yb-3;yy<=yb&&ok;yy++)for(let xx=x;xx<x+3;xx++)if(d[(yy*W+xx)*4]>100){ok=false;break}if(ok)out.push([x,yb-3,ri+t])}});
+  const w=q=>(q[2]>=5?1000:0)+Math.abs(q[0]+1.5-160)+(4-q[2]%5)*9;out.sort((a,b)=>w(a)-w(b));CROWD.seats=out;CROWD.key=''}
 /* how many seats are filled: grows with the log of all fans owned (every crowd type counts), matched to the 1.15x
-   price curve: 1 fan ~ 8 seats, 10 ~ 60, 100 ~ 206, 300 ~ 295, 600+ = full */
-const crowdFill=(tot,n)=>Math.min(n,Math.round(n*Math.log(1+tot/10)/Math.log(1+300/10)));
+   price curve. With both tiers (~590 seats): 1 fan ~ 14 seats, 10 ~ 100, 100 ~ 345 (1st tier about full), 300 ~ 490,
+   600+ = full */
+const crowdFill=(tot,n)=>Math.min(n,Math.round(n*Math.log(1+tot/10)/Math.log(1+600/10)));
 const STAIRS=[53,113,207,267],FAN_RGB={};for(const k in FAN_PAL)FAN_RGB[k]='rgb('+FAN_PAL[k].join(',')+')';
 CROWD.state=null;CROWD.walk=[];CROWD.next=0;CROWD.spawnAt=0;CROWD.tier=-1;
 /* cheer tiers: once the stands are full, more fans make the stands livelier instead of fuller */
-const CHEER_TIERS=[[150,T('관중 150명! 관중석에서 박수가 터지기 시작해요','150 fans! The stands start clapping')],[300,T('관중 300명! 만원 관중의 응원봉 불빛이 반짝여요','300 fans! A full house waves light sticks')],
-  [450,T('관중 450명! 파도타기가 시작됐어요','450 fans! The wave has started')],[600,T('관중 600명! 파도타기가 더 자주, 홈런엔 꽃가루가 날려요','600 fans! More waves, and confetti on home runs')]];
+const CHEER_TIERS=[[150,T('관중 150명! 관중석에서 박수가 터지기 시작해요','150 fans! The stands start clapping')],[300,T('관중 300명! 2층까지 응원봉 불빛이 반짝여요','300 fans! Light sticks shine up to the upper deck')],
+  [450,T('관중 450명! 파도타기가 시작됐어요','450 fans! The wave has started')],[600,T('관중 600명! 만원 관중! 파도타기가 더 자주, 홈런엔 꽃가루가 날려요','600 fans! A full house! More waves, and confetti on home runs')]];
 const fanHash=(a,b)=>((a*73856093)^(b*19349663))>>>0;
 /* space fan club: dot UFOs (no outline, like the seat fans) at 1, 25 and 100, bobbing in the night sky inside the part a
    phone shows (game x 52..268); they shine a beam on home runs, and a new one appears with a small sparkle */
@@ -874,7 +877,7 @@ const DOTC={k:'#23233a',Y:'#ffcf3a',P:'#b98cff',G:'#78d26e',g:'#c8cfdc',d:'#6a74
 function dots(rows,x0,y0){x0=Math.round(x0);y0=Math.round(y0);for(let j=0;j<rows.length;j++)for(let i=0;i<rows[j].length;i++){const c=rows[j][i];if(c!=='.')R(M,x0+i,y0+j,1,1,DOTC[c])}}
 const UFO_SPR=[['....PPP....','...PGGGP...','..PGkGkGP..','.ggggggggg.','ddddddddddd','..Y..B..Y..'],
   ['....PPP....','...PGGGP...','..PGkGkGP..','.ggggggggg.','ddddddddddd','..B..Y..B..']];
-const UFO_AT=[[84,14],[238,18],[68,30]],UFX={n:-1,spark:[]};
+const UFO_AT=[[75,4],[250,6],[100,2]],UFX={n:-1,spark:[]};
 function ufos(now){const n=[1,25,100].filter(t=>Math.max(0,Math.floor(S.own.ufo||0))>=t).length;
   for(let i=0;i<n;i++){const x=UFO_AT[i][0]+Math.sin(now/2300+i*2)*3-5,y=UFO_AT[i][1]+Math.sin(now/600+i)*1.2;
     if(now<hrUntil){M.globalAlpha=.22;M.fillStyle='#9ff7ff';M.beginPath();M.moveTo(x+3,y+6);M.lineTo(x+8,y+6);M.lineTo(x+17,y+46);M.lineTo(x-6,y+46);M.fill();M.globalAlpha=1}
@@ -898,8 +901,8 @@ function crowdUpdate(now,cheer){if(!CROWD.seats)return;const n=CROWD.seats.lengt
   if(!CROWD.ready){for(let i=0;i<N;i++)ST[i]=2;CROWD.next=N;CROWD.ready=true}
   // new fans: appear at the top of the nearest stairs, walk down, then along the row to their seat
   while(CROWD.next<N&&CROWD.walk.length<24&&now>=CROWD.spawnAt){const i=CROWD.next++;const[sx,sy]=CROWD.seats[i];
-    let st=STAIRS[0];for(const x of STAIRS)if(Math.abs(x-sx)<Math.abs(st-sx))st=x;
-    ST[i]=1;CROWD.walk.push({i,x:st,y:50,tx:sx,ty:sy,t:A[i],last:now});CROWD.spawnAt=now+90}
+    const up=sy<45,SX=up?[53,267]:STAIRS;let st=SX[0];for(const x of SX)if(Math.abs(x-sx)<Math.abs(st-sx))st=x;
+    ST[i]=1;CROWD.walk.push({i,x:st,y:up?19:50,tx:sx,ty:sy,t:A[i],last:now});CROWD.spawnAt=now+90}
   for(const w of CROWD.walk){const steps=Math.floor((now-w.last)/55);if(steps<=0)continue;w.last+=steps*55;
     for(let k=0;k<steps;k++){if(w.y<w.ty)w.y++;else if(w.x!==w.tx)w.x+=w.x<w.tx?1:-1;else{w.done=1;break}}}
   for(const w of CROWD.walk)if(w.done)ST[w.i]=2;CROWD.walk=CROWD.walk.filter(w=>!w.done);
@@ -981,6 +984,7 @@ function bear(now){if(BAT_SPR.ok){batterSprite(now);return}
   if(q>.45&&q<.72){for(let t=0;t<1;t+=.03){const a=-1+2*t,X=Math.round(ox+20+Math.cos(a)*19),Y=Math.round(oy+28+Math.sin(a)*9);if(X>=0&&Y>=0&&X<W&&Y<H&&!C32[Y*W+X])C32[Y*W+X]=PU.X}}
 }
 function frame(now){
+  skyResize();skyDraw(now);
   M.drawImage(bg,0,0);
   {const dtg=Math.min(100,now-(lastG||now))/1000;lastG=now;if(now-lastTap>600)grit=Math.max(0,grit-gDecay()*dtg);renderGrit()}
   const st=gS(),fv=st>=4;Object.assign(PU,fv?(Math.floor(now/120)%2?BATG:{...BATG,Z:u32('#ffffff')}):st>=3?BATG:BAT0);
@@ -1062,13 +1066,23 @@ function dust(x,y){for(let i=0;i<8;i++)parts.push({x:x+Math.random()*3-1.5,y,vx:
 
 /* ---------- hitting ---------- */
 function call(text,hr){const c=$('call');c.textContent=text;c.className='call'+(hr?' hr':'');void c.offsetWidth;c.classList.add('on')}
+/* a game pixel (320x200) as a point inside the play area, for effects that are not placed by a tap */
+function gamePt(gx,gy){const f=$('fw').getBoundingClientRect(),c=cv.getBoundingClientRect();return[c.left-f.left+gx*c.width/W,c.top-f.top+gy*c.height/H]}
+/* extra night sky above the stadium (the canvas is shown whole at full width, so taller screens get more sky):
+   same colour as the art's sky, scattered stars that twinkle, at the same pixel size as the game */
+const SKY={el:null,stars:[],h:0,tick:-1};
+function skyResize(){const el=SKY.el||(SKY.el=$('sky'));if(!el)return;const r=el.getBoundingClientRect(),sc=cv.getBoundingClientRect().width/W||1,h=Math.max(1,Math.ceil(r.height/sc));
+  if(h===SKY.h)return;SKY.h=h;el.width=W;el.height=h;let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;SKY.stars=[];
+  for(let i=0;i<Math.round(W*h/260);i++)SKY.stars.push([Math.floor(rnd()*W),Math.floor(rnd()*h),['#ffffff','#fff2a8','#9fc3ff','#c9d3ff'][Math.floor(rnd()*4)],rnd()*6.28,rnd()<.25]);SKY.tick=-1}
+function skyDraw(now){if(!SKY.el||!SKY.h)return;const t=Math.floor(now/300);if(t===SKY.tick)return;SKY.tick=t;const g=SKY.el.getContext('2d');g.fillStyle='#081736';g.fillRect(0,0,W,SKY.h);
+  for(const[x,y,c,ph,tw]of SKY.stars){if(tw&&Math.sin(now*.002+ph)<-.3)continue;g.fillStyle=c;g.fillRect(x,y,1,1)}}
 function floatAt(x,y,text,hr){const d=document.createElement('div');d.className='fl'+(hr?' hr':'');d.textContent=text;d.style.left=Math.max(6,x-30)+'px';d.style.top=(y-20)+'px';$('fw').appendChild(d);setTimeout(()=>d.remove(),850)}
 function roll(){const r=Math.random(),h=hrChance();return r<h?'hr':r<h+dblChance()?'double':'single'}
 function autoSwing(){hit(ballsPer(),true)}
 function swing(ev){hit(1,false,ev)}
 function hit(n,auto,ev){
   const fw=$('fw').getBoundingClientRect();
-  let x=auto?fw.width*.4:fw.width/2,y=fw.height*(auto?.74:.6);
+  let[x,y]=auto?gamePt(138,134):gamePt(160,98);
   if(ev&&ev.clientX){x=ev.clientX-fw.left;y=ev.clientY-fw.top}
   const p=auto?autoPow():clickPow();let amt=0,type='single';
   for(let i=0;i<n;i++){const t=roll();if(t==='hr'){S.hrs++;amt+=p*hrMult();type='hr'}else if(t==='double'){S.doubles++;amt+=p*2;if(type==='single')type='double'}else amt+=p;if(!reduce&&i<12)launch(t)}
@@ -1093,7 +1107,7 @@ function tapGrit(ev){
   const s0=gS();grit=Math.min(GRIT_MAX,grit+2*gFill());lastTap=performance.now();const s1=gS();
   if(lastTap-lastTapHit>=110){lastTapHit=lastTap;hit(1,false,ev)}else SFX.tap(s1);
   gritSpark(2);
-  const fw=$('fw').getBoundingClientRect();let x=fw.width/2,y=fw.height*.6;if(ev&&ev.clientX){x=ev.clientX-fw.left;y=ev.clientY-fw.top}
+  const fw=$('fw').getBoundingClientRect();let[x,y]=gamePt(160,98);if(ev&&ev.clientX){x=ev.clientX-fw.left;y=ev.clientY-fw.top}
   if(s1>s0){gritPop();if(s1>=4){S.golden++;SFX.gold();const n=performance.now();flash=n+120;cheerUntil=n+1500}else if(s1>=2)SFX.goldOn()}
   if(!hinted){hinted=true;$('hint')?.remove()}
   renderGrit();
