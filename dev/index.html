@@ -454,7 +454,7 @@ function getAC(){
     master=AC.createGain();master.gain.value=.5;master.connect(AC.destination);
     sfxG=AC.createGain();sfxG.gain.value=sfxVol/100;sfxG.connect(master);
     musG=AC.createGain();musG.gain.value=musVol/100;musG.connect(master);
-    const dl=AC.createDelay(1),fb=AC.createGain(),wet=AC.createGain();dl.delayTime.value=60/138*.75;fb.gain.value=.28;wet.gain.value=.3;
+    const dl=AC.createDelay(1),fb=AC.createGain(),wet=AC.createGain();dl.delayTime.value=60/BPM*.75;fb.gain.value=.4;wet.gain.value=.35;
     dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(musG);echo=dl;
     const N=32,re=new Float32Array(N),im=new Float32Array(N);for(let n=1;n<N;n++)re[n]=2/(n*Math.PI)*Math.sin(n*Math.PI*.25);pulse=AC.createPeriodicWave(re,im);
   }catch(e){AC=null;return null}}
@@ -486,27 +486,30 @@ const SFX={
   tap(s){if(!sfx())return;tone(sfxG,520+s*140,AC.currentTime,.05,'square',.035)},
   gold(){if(!sfx())return;const t=AC.currentTime;[523,659,784,1047,1319,1568,2093].forEach((f,i)=>tone(sfxG,f,t+i*.045,.12,'square',.06))}
 };
-/* original 16-bar stadium chiptune, eighth-note grid, 0 = rest */
-const BPM=138;
-const LEAD=[
- [67,72,76,72,79,0,76,0],[69,72,76,72,81,0,79,76],[77,0,76,74,72,0,69,72],[74,0,71,74,79,0,0,0],
- [67,72,76,72,79,0,84,0],[81,79,76,79,81,0,76,0],[77,76,74,72,74,76,79,0],[84,0,79,0,72,0,0,0],
- [72,0,77,0,81,0,77,76],[74,0,79,0,83,0,79,77],[76,0,79,0,83,81,79,76],[81,0,0,79,76,0,72,0],
- [77,77,0,77,81,0,77,0],[79,79,0,79,83,0,86,0],[84,0,79,76,72,76,79,84],[83,0,79,0,74,0,71,0]];
+/* calm ambient loop (replaced the 138 BPM chiptune): soft pad chords, a slow sine bass and a sparse sine melody
+   through a long echo, no drums. 16 bars on an eighth-note grid, 0 = rest. Grit nudges the tempo only a little,
+   and fever adds a faint octave shimmer to the melody. */
+const BPM=72;
+const CALM=[
+ [79,0,0,76,0,0,74,76],[72,0,0,0,0,0,69,72],[77,0,0,76,0,0,72,0],[74,0,0,0,71,0,74,0],
+ [79,0,0,76,0,0,79,81],[84,0,0,81,0,0,79,0],[77,0,76,0,74,0,71,0],[72,0,0,0,0,0,0,0],
+ [69,0,72,0,77,0,0,76],[74,0,71,0,74,0,0,79],[76,0,0,0,71,0,0,0],[72,0,0,76,0,0,74,72],
+ [69,0,72,0,77,0,76,74],[74,0,0,79,0,0,77,76],[76,0,0,72,0,0,79,0],[74,0,0,0,0,0,0,0]];
 const ROOTS=[36,33,41,43,36,33,[41,43],36,41,43,40,33,41,43,36,43];
-const BASSPAT=[0,12,0,12,0,12,7,12];
+const CHORD={0:[0,4,7,11],9:[0,3,7,10],5:[0,4,7,11],7:[0,4,7,9],4:[0,3,7,10]};
 const mtof=m=>440*2**((m-69)/12);
+const chordOf=r=>{let b=r+24;while(b>62)b-=12;return CHORD[r%12].map(x=>b+x)};
+function stone(dest,f,t0,dur,type,vol,att){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,t0);g.gain.linearRampToValueAtTime(vol,t0+att);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(g);g.connect(dest);o.start(t0);o.stop(t0+dur+.05);return g}
+function padTone(dest,f,t0,dur,vol){const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t0);g.gain.linearRampToValueAtTime(vol,t0+Math.min(.4,dur*.3));g.gain.setTargetAtTime(.0001,t0+dur*.7,dur*.12);o.connect(g);g.connect(dest);o.start(t0);o.stop(t0+dur+.8)}
 let musTimer=null,nextT=0,stepI=0;
 function playStep(i,t,e){
-  const bar=i>>3,pos=i&7,n=LEAD[bar][pos];
-  if(n){const nx=pos<7?LEAD[bar][pos+1]:1;const g=tone(musG,mtof(n+(feverOn()?12:0)),t,e*(nx?0.9:1.8),'pulse',.06);g.connect(echo)}
-  let r=ROOTS[bar];if(Array.isArray(r))r=pos<4?r[0]:r[1];
-  tone(musG,mtof(r+BASSPAT[pos]),t,e*.85,'triangle',.17);
-  if(pos===0||pos===4||(bar===15&&pos===7))tone(musG,150,t,.13,'sine',.4,45);
-  if(pos===2||pos===6){noise(musG,t,.11,.16,'highpass',1500);tone(musG,190,t,.06,'triangle',.08,120)}
-  noise(musG,t,.03,pos%2?.03:.05,'highpass',7000);
+  const bar=i>>3,pos=i&7,n=CALM[bar][pos],r0=ROOTS[bar],split=Array.isArray(r0);
+  if(n&&(pos===0||pos===3||pos===4)){stone(musG,mtof(n),t,e*3,'sine',.06,.06).connect(echo);
+    if(feverOn())stone(musG,mtof(n+12),t,e*2.5,'sine',.018,.06).connect(echo)}
+  if(pos===0||(split&&pos===4)){const r=split?(pos<4?r0[0]:r0[1]):r0,d=e*(split?4:8);
+    chordOf(r).forEach(m=>padTone(musG,mtof(m),t,d+e*.5,.03));stone(musG,mtof(r+12),t,d,'sine',.1,.08)}
 }
-function sched(){const e=60/(BPM+gS()*8)/2;while(nextT<AC.currentTime+.15){playStep(stepI,nextT,e);nextT+=e;stepI=(stepI+1)%128}}
+function sched(){const e=60/(BPM+gS()*2)/2;while(nextT<AC.currentTime+.15){playStep(stepI,nextT,e);nextT+=e;stepI=(stepI+1)%128}}
 function startMusic(){if(!musicOn||musTimer||document.hidden||!getAC())return;nextT=AC.currentTime+.08;musTimer=setInterval(sched,25)}
 function stopMusic(){clearInterval(musTimer);musTimer=null}
 function wake(){if(getAC())startMusic()}
