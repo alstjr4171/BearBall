@@ -71,15 +71,15 @@ canvas{display:block;width:100%;height:100%;object-fit:cover;object-position:50%
 .tabs button:focus-visible,.row:focus-visible,.btn:focus-visible,.snd:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
 .list{flex:1;overflow-y:auto;background:var(--panel2);padding:10px 12px 16px;display:flex;flex-direction:column;gap:10px}
 .row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 12px;align-items:center;text-align:left;width:100%;min-height:62px;padding:10px 14px;border:3px solid #000;background:var(--panel);color:var(--ink);font:inherit;cursor:pointer;box-shadow:inset 0 3px 0 #4a3d86,4px 4px 0 #000}
-.row:hover:not(:disabled){background:#3a2e6a}
-.row:active:not(:disabled){transform:translate(3px,3px);box-shadow:inset 0 3px 0 #4a3d86,1px 1px 0 #000}
-.row:disabled{cursor:default;opacity:.5}
+.row:hover:not(.off){background:#3a2e6a}
+.row:active:not(.off){transform:translate(3px,3px);box-shadow:inset 0 3px 0 #4a3d86,1px 1px 0 #000}
+.row.off{cursor:default;opacity:.5}
 .row .ico{grid-row:1/3;width:44px;height:44px;image-rendering:pixelated;background:#1d1740;border:2px solid #000;box-shadow:inset 0 0 0 2px #4a3d86}
 .row .nm{font-weight:700}
 .row .nm small{font:10px var(--px);color:var(--mute);margin-left:8px}
 .row .ds{grid-column:2;color:var(--mute);font-size:13px}
 .row .cost{grid-row:1/3;grid-column:3;font:13px var(--px);white-space:nowrap;color:var(--gold)}
-.row:disabled .cost{color:var(--mute)}
+.row.off .cost{color:var(--mute)}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px}
 .stat{background:var(--panel);border:3px solid #000;padding:10px 14px;box-shadow:4px 4px 0 #000}
 .stat span{display:block;color:var(--mute);font-size:13px;margin-bottom:4px}
@@ -209,16 +209,23 @@ body{grid-template-rows:minmax(0,1fr);height:100dvh}
 .qty button:active{transform:translateY(2px);box-shadow:none}
 /* shop rows */
 .row{border:0;background:var(--panel);box-shadow:inset 0 2px 0 #22375c,inset 0 -3px 0 var(--deep);padding:10px 12px;min-height:60px}
-.row:hover:not(:disabled){background:#1b2d4c}
-.row:active:not(:disabled){transform:translateY(2px);box-shadow:inset 0 2px 0 #22375c,inset 0 -1px 0 var(--deep)}
-.row:disabled{opacity:1}
-.row:disabled .nm,.row:disabled .ds,.row:disabled .ico{opacity:.55}
+.row:hover:not(.off){background:#1b2d4c}
+.row:active:not(.off){transform:translateY(2px);box-shadow:inset 0 2px 0 #22375c,inset 0 -1px 0 var(--deep)}
+.row.off{opacity:1}
+.row.off .nm,.row.off .ds,.row.off .ico{opacity:.55}
 .row .ico{width:40px;height:40px;border:0;background:#0c1730;box-shadow:none}
 .row[data-k^="p:"] .ico,.row[data-k^="t:"] .ico{width:48px;height:48px}
 .row .nm{font-weight:700}
 .row .ds{color:var(--mute)}
 .row .cost{font-size:11px;padding:7px 9px;background:var(--gold);color:#1d0f00;box-shadow:inset 0 -3px 0 var(--gold-d)}
-.row:disabled .cost{background:var(--line);color:var(--mute);box-shadow:inset 0 -3px 0 var(--panel)}
+.row.off .cost{background:var(--line);color:var(--mute);box-shadow:inset 0 -3px 0 var(--panel)}
+.row{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.stip{position:fixed;z-index:50;left:0;top:0;width:min(290px,calc(100vw - 16px));background:#0f1a2e;border:2px solid #22375c;box-shadow:4px 4px 0 #000;padding:10px 12px;pointer-events:none;font-size:13px;line-height:1.5;color:var(--mute)}
+.stip[hidden]{display:none}
+.stip h4{margin:0 0 6px;display:flex;align-items:baseline;justify-content:space-between;gap:8px;font:17px/1.2 "Black Han Sans",sans-serif;font-weight:400;color:var(--ink)}
+.stip h4 small{font:10px var(--px);color:var(--mute)}
+.stip p{margin:2px 0}.stip b{color:var(--ink)}.stip .g{color:var(--gold)}.stip .up{color:#b6e35a}
+.stip .sep{border-top:2px solid #22375c;margin:7px 0 5px}
 /* milestone + record cards */
 .msg,.stat{border:0;background:#0c1730;box-shadow:inset 0 0 0 2px var(--line)}
 .msb{background:var(--well);border:0;padding:2px}
@@ -562,7 +569,7 @@ if(EN){document.documentElement.lang='en';document.title='BearBall';
 for(const b of document.querySelectorAll('[data-lang]')){b.setAttribute('aria-pressed',String((b.dataset.lang==='en')===EN));
   b.onclick=()=>{try{localStorage.setItem('hrc-lang',b.dataset.lang)}catch(e){}location.reload()}}
 const freshCareer=()=>({season:1,total:0,bank:0,signed:0,best:0,earned:0,cl:{}});
-const fresh=()=>({coins:0,total:0,hits:0,hrs:0,doubles:0,wins:0,inning:1,prog:0,golden:0,gauge:0,offered:0,career:freshCareer(),lv:{bat:0,speed:0,eye:0,coach:0,power:0,focus:0,multi:0,routine:0,analyst:0},own:{},t:Date.now()});
+const fresh=()=>({coins:0,total:0,hits:0,hrs:0,doubles:0,wins:0,inning:1,prog:0,golden:0,gauge:0,offered:0,career:freshCareer(),lv:{bat:0,speed:0,eye:0,coach:0,power:0,focus:0,multi:0,routine:0,analyst:0},own:{},pe:{},t:Date.now()});
 let S=fresh(),fever=0,tab='train',hinted=false,gTimer=null,gHide=null;
 const KEY='homerun-clicker-v1';
 /* career (kept across seasons): every 억 of contract money ever signed adds +10% to all income; clauses are bought with
@@ -676,7 +683,7 @@ function load(data){
   for(const k in OWN_MIG)if(S.own[k]!=null){S.own[OWN_MIG[k]]=(S.own[OWN_MIG[k]]||0)+S.own[k];delete S.own[k]}
   const away=Math.min((Date.now()-(d.t||Date.now()))/1000,(4+2*CL('idle'))*3600);
   const gain=(cps()+autoCps())*away*(.5+.1*CL('idle'));
-  if(away>30&&gain>=1){earn(gain,true);setTimeout(()=>toast(T(`자리 비운 사이 곰과 관중이 ${fmt(gain)} 코인을 벌었어요`,`While you were away, the bear and the crowd earned ${fmt(gain)} coins`)),400)}
+  if(away>30&&gain>=1){trackPE(away*(.5+.1*CL('idle')));earn(gain,true);setTimeout(()=>toast(T(`자리 비운 사이 곰과 관중이 ${fmt(gain)} 코인을 벌었어요`,`While you were away, the bear and the crowd earned ${fmt(gain)} coins`)),400)}
   if(S.hits>0)hinted=true;
   seasonCheck();
 }
@@ -1581,7 +1588,7 @@ addEventListener('resize',()=>{if(!$('tmodal').hidden)treeLayout()});
 /* ---------- shop ---------- */
 function rowHTML(k,name,desc,extra){return `<button class="row" data-k="${k}"><img class="ico" alt="" src="${ICONS[k.split(':')[1]]}"><span class="nm">${name}<small></small></span><span class="ds">${desc}</span>${extra||''}<span class="cost"></span></button>`}
 function renderList(){
-  const L=$('list');
+  hideTip();const L=$('list');
   if(tab==='train')L.innerHTML=qtyHTML()+TRAIN.map(it=>rowHTML('t:'+it.id,it.name,it.desc)).join('');
   else if(tab==='play')L.innerHTML=qtyHTML()+'<div class="msg" id="msg"><div class="msh"><span id="msg-t"></span><b id="msg-x"></b></div><div class="msb"><i id="msg-bar"></i></div><p class="note" id="msg-n"></p></div>'+PLAYERS.map(p=>rowHTML('p:'+p.id,p.name,'','<span class="msw"><span class="msb"><i></i></span><span class="mst"></span></span>')).join('');
   else if(tab==='con'){L.innerHTML=conHTML();$('cs-open').onclick=openContract;$('cs-tree').onclick=treeOpen}
@@ -1600,6 +1607,53 @@ function renderList(){
     $('reset').onclick=()=>{$('rc').innerHTML=`<span class="note">${T('인지도와 트리까지 모든 기록이 지워져요. 정말 할까요?','Everything, including fame and the tree, will be erased. Are you sure?')}</span><button class="btn solid" id="yes">${T('초기화','Reset')}</button><button class="btn" id="no">${T('취소','Cancel')}</button>`;$('yes').onclick=()=>{S=fresh();fever=0;save();renderList();update();toast(T('새 시즌을 시작합니다','Starting fresh'))};$('no').onclick=renderList};
   }
   update();
+}
+/* ---------- shop tooltip: hover a row (mouse), long-press it (touch) or focus it (keyboard) for its numbers ---------- */
+function trackPE(dt){const pe=S.pe||(S.pe={});for(const p of PLAYERS){const n=S.own[p.id]||0;if(n)pe[p.id]=(pe[p.id]||0)+n*pEach(p)*dt}}
+const STIP=document.createElement('div');STIP.className='stip';STIP.setAttribute('role','tooltip');STIP.hidden=true;document.body.appendChild(STIP);
+const TSTAT={bat:[T('타격력','Batting power'),()=>fmt1(basePow())],speed:[T('스윙 간격','Swing interval'),()=>effInt().toFixed(2)+T('초','s')],
+  eye:[T('2루타 확률','Double chance'),()=>Math.round(dblChance()*100)+'%'],coach:[T('홈런 확률','HR chance'),()=>(hrChance()*100).toFixed(1)+'%'],
+  power:[T('홈런 배율','HR multiplier'),()=>'×'+hrMult()],multi:[T('한 번에 치는 공','Balls per swing'),()=>ballsPer()+T('개','')],
+  analyst:[T('분석관 보너스','Analyst bonus'),()=>T('타격마다 +','+')+fmt1(anB())+T('',' per hit')]};
+const pct=x=>{const v=x*100;return(v<10?v.toFixed(1):Math.round(v))+'%'};
+function tipHTML(k){
+  const[kind,id]=k.split(':'),tot=cps()+autoCps(true)||1,o=bulk(kind,id);
+  if(kind==='p'){
+    const p=PLAYERS.find(x=>x.id===id),n=S.own[id]||0,each=pEach(p),mine=n*each,t=tier(n),nx=MS[t];
+    let h=`<h4>${p.name}<small>x${n}</small></h4><p>${T(`1명당 초당 <b>${fmt1(each)}</b>`,`Each makes <b>${fmt1(each)}</b>/sec`)}</p>`;
+    h+=n?`<p>${T(`${n}명이 초당 <b>${fmt1(mine)}</b> · 전체 수입의 <b class="g">${pct(mine/tot)}</b>`,`${n} make <b>${fmt1(mine)}</b>/sec · <b class="g">${pct(mine/tot)}</b> of all income`)}</p>
+      <p>${T(`이번 시즌에 번 코인 <b>${fmt((S.pe||{})[id]||0)}</b>`,`Earned this season: <b>${fmt((S.pe||{})[id]||0)}</b>`)}</p>`:`<p>${T('아직 한 명도 없어요','None yet')}</p>`;
+    const c0=cps(),sv=S.own[id];S.own[id]=n+o.n;const c1=cps();if(sv===undefined)delete S.own[id];else S.own[id]=sv;
+    h+=`<div class="sep"></div><p>${T(`${o.n}명 더 사면 초당 <b class="up">+${fmt1(c1-c0)}</b>`,`${o.n} more: <b class="up">+${fmt1(c1-c0)}</b>/sec`)}</p>`;
+    if(nx)h+=`<p>${T(`${nx}명이 되면 이 관중 수입 ×${xMB(t+1)}`,`At ${nx}: their income ×${xMB(t+1)}`)}</p>`;
+    return h}
+  const it=TRAIN.find(x=>x.id===id),lv=S.lv[id],[lab,val]=TSTAT[id],a0=autoCps(true),v0=val();
+  let h=`<h4>${it.name}<small>Lv${lv}${it.max<999?'/'+it.max:''}</small></h4>`;
+  if(o.maxed)h+=`<p>${lab} <b>${v0}</b> · ${T('최대 단계','max level')}</p>`;
+  else{S.lv[id]=lv+o.n;const v1=val(),a1=autoCps(true);S.lv[id]=lv;
+    h+=`<p>${lab} <b>${v0}</b> → <b class="up">${v1}</b>${o.n>1?T(` (+${o.n}단계)`,` (+${o.n} levels)`):''}</p>
+      <p>${T(`자동 타격 초당 <b>${fmt1(a0)}</b> → <b class="up">${fmt1(a1)}</b>`,`Auto batting <b>${fmt1(a0)}</b> → <b class="up">${fmt1(a1)}</b>/sec`)}</p>`}
+  return h+`<div class="sep"></div><p>${T(`타격 수입은 전체 수입의 <b class="g">${pct(a0/tot)}</b>`,`Batting is <b class="g">${pct(a0/tot)}</b> of all income`)}</p>`}
+let tipRow=null,lpT=null,lpXY=null,lpFired=false;
+function placeTip(r){const b=r.getBoundingClientRect(),w=STIP.offsetWidth,h=STIP.offsetHeight,vw=innerWidth,vh=innerHeight;let x,y;
+  if(b.left-w-12>=8){x=b.left-w-12;y=Math.min(Math.max(8,b.top+b.height/2-h/2),vh-h-8)}
+  else{x=Math.min(Math.max(8,b.left+b.width/2-w/2),vw-w-8);y=b.top-h-8;if(y<8)y=Math.min(b.bottom+8,vh-h-8)}
+  STIP.style.left=Math.round(x)+'px';STIP.style.top=Math.round(y)+'px'}
+function showTip(r){tipRow=r;STIP.innerHTML=tipHTML(r.dataset.k);STIP.hidden=false;placeTip(r)}
+function hideTip(){tipRow=null;STIP.hidden=true}
+function tipRefresh(){if(!tipRow)return;if(!tipRow.isConnected){hideTip();return}STIP.innerHTML=tipHTML(tipRow.dataset.k);placeTip(tipRow)}
+const tipTarget=e=>e.target.closest&&e.target.closest('.row[data-k^="p:"],.row[data-k^="t:"]');
+{const L=$('list');
+  L.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const r=tipTarget(e);if(r&&r!==tipRow)showTip(r)});
+  L.addEventListener('pointerout',e=>{if(e.pointerType!=='mouse'||!tipRow)return;const to=e.relatedTarget&&e.relatedTarget.closest?e.relatedTarget.closest('.row'):null;if(to!==tipRow)hideTip()});
+  L.addEventListener('pointerdown',e=>{lpFired=false;if(e.pointerType==='mouse')return;const r=tipTarget(e);if(!r)return;clearTimeout(lpT);lpXY=[e.clientX,e.clientY];lpT=setTimeout(()=>{lpT=null;lpFired=true;showTip(r)},450)});
+  L.addEventListener('pointermove',e=>{if(lpT&&lpXY&&Math.hypot(e.clientX-lpXY[0],e.clientY-lpXY[1])>10){clearTimeout(lpT);lpT=null}});
+  const lpEnd=()=>{clearTimeout(lpT);lpT=null;if(lpFired)hideTip()};
+  L.addEventListener('pointerup',lpEnd);L.addEventListener('pointercancel',lpEnd);
+  L.addEventListener('click',e=>{if(lpFired){lpFired=false;e.stopImmediatePropagation();e.preventDefault()}},true);
+  L.addEventListener('contextmenu',e=>{if(tipTarget(e))e.preventDefault()});
+  L.addEventListener('focusin',e=>{const r=tipTarget(e);if(r&&r.matches(':focus-visible'))showTip(r)});
+  L.addEventListener('focusout',e=>{if(tipRow&&e.target===tipRow)hideTip()});
 }
 $('list').addEventListener('click',e=>{
   const q=e.target.closest('.qb');
@@ -1660,13 +1714,13 @@ function update(){
       const pr=nx?(lv-pv)/(nx-pv):1,bar=bt.querySelector('.msb');bar.firstChild.style.width=pr*100+'%';bar.classList.toggle('near',!!nx&&pr>=.8);
       bt.querySelector('.mst').textContent=nx?`${lv}/${nx} ▶ ×${xMB(t+1)}`:'MAX'}
     bt.querySelector('.cost').textContent=o.maxed?'MAX':(o.n>1?'+'+o.n+'\n':'')+fmt(o.cost);
-    bt.disabled=o.maxed||!o.ok;
+    const off=!!o.maxed||!o.ok;bt.classList.toggle('off',off);bt.setAttribute('aria-disabled',String(off));
   }
   if($('msg')){const t=gTier(),nx=MS[t];$('msg-x').textContent=T(`현재 ×${xMB(t)}`,`Now ×${xMB(t)}`);
     if(nx){const own=PLAYERS.map(p=>S.own[p.id]||0),left=own.filter(n=>n<nx).length,pr=own.reduce((a,n)=>a+Math.min(n,nx),0)/(nx*own.length);
       $('msg-t').textContent=T(`모든 관중 ${nx}명 → 전체 수입 ${MB()}배`,`Every crowd type at ${nx} → total income ×${MB()}`);$('msg-bar').style.width=pr*100+'%';$('msg-bar').parentNode.classList.toggle('near',pr>=.8);$('msg-n').textContent=T(`아직 ${nx}명이 안 된 관중 ${left}종`,`${left} type${left>1?'s':''} still below ${nx}`)}
     else{$('msg-t').textContent=T('전체 마일스톤 완료!','All milestones complete!');$('msg-bar').style.width='100%';$('msg-n').textContent=''}}
-  conUpdate();contractFill();markTab();
+  conUpdate();contractFill();markTab();tipRefresh();
   if(tab==='rec'&&$('r-cur')){const st=(l,v)=>`<div class="stat"><span>${l}</span><b>${v}</b></div>`;
     $('r-cur').innerHTML=st(T('타격력','Batting power'),fmt1(basePow()))+st(T('스윙 간격','Swing interval'),effInt().toFixed(2)+T('초','s'))+st(T('한 번에 치는 공','Balls per swing'),ballsPer()+T('개',''))+st(T('홈런 확률','HR chance'),(hrChance()*100).toFixed(1)+'%')
       +st(T('홈런 배율','HR multiplier'),T(hrMult()+'배','×'+hrMult()))+st(T('2루타 확률','Double chance'),Math.round(dblChance()*100)+'%')+st(T('자동 타격 수입','Batting income'),fmt1(autoCps(true))+T('/초','/s'))+st(T('관중 수입','Crowd income'),fmt1(cps())+T('/초','/s'))
@@ -1677,7 +1731,7 @@ function update(){
 function start(data){
   load(data);renderList();requestAnimationFrame(frame);
   let last=performance.now();
-  setInterval(()=>{const now=performance.now(),dt=(now-last)/1000;last=now;const c=cps()+(document.hidden?autoCps():0);if(c>0)earn(c*dt,document.hidden);update()},200);
+  setInterval(()=>{const now=performance.now(),dt=(now-last)/1000;last=now;trackPE(dt);const c=cps()+(document.hidden?autoCps():0);if(c>0)earn(c*dt,document.hidden);update()},200);
   setInterval(save,5000);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
   window.claude?.hot?.snapshot?.(()=>S);
