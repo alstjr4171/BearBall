@@ -1029,7 +1029,7 @@ function hit(n,auto,ev){
   SFX[type]();
   earn(amt);
   floatAt(x,y,'+'+fmt1(amt),type==='hr');
-  if(type==='hr'){hrAmt=amt;const n=performance.now();flash=n+90;hrUntil=Math.max(hrUntil,n+2600);cheerUntil=n+2600}else if(!auto){if(type==='double')call(T('2루타!','DOUBLE!'));else if(Math.random()<.25)call(T('안타!','HIT!'))}
+  if(type==='hr'){hrAmt=amt;const n=performance.now();flash=n+90;hrUntil=Math.max(hrUntil,n+2600);cheerUntil=n+2600}
   swingAt=performance.now();sparkAt=swingAt;if(type==='hr')shakeUntil=swingAt+260;else if(feverOn())shakeUntil=swingAt+90;
   if(!auto&&!hinted){hinted=true;$('hint')?.remove()}
   update();
