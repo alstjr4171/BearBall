@@ -195,3 +195,56 @@ def hits(clip):
     return json.load(open(f'{HERE}/cap/{clip}/events.json'))['hits']
 def C(clip, f): return f'{HERE}/cap/{clip}/c_{f:04d}.png'
 def P(clip, f): return f'{HERE}/cap/{clip}/p_{f:04d}.jpg'
+
+# ---------------- 12/6 game sounds (used from dev-log #5 on) ----------------
+def _tone(kind, f, dur, vol, f2=None):
+    """The game's tone(): instant attack, exponential fall to silence over dur."""
+    n = int(dur * SR); return osc(kind, f, dur, f2) * vol * np.exp(-np.arange(n) / SR / (dur / 7))
+def _bnoise(dur, vol, lo, hi):
+    n = int(dur * SR); return band(noise(dur), lo, hi) * vol * 3 * np.exp(-np.arange(n) / SR / (dur / 7))
+def tok(mx, t, v=.8):
+    """New hit sound: soft wooden 'tok' (two falling sines + a tiny click)."""
+    mx.add(_tone('sine', 900, .05, .18 * v, 600), t); mx.add(_tone('sine', 330, .07, .2 * v, 220), t)
+    mx.add(_bnoise(.015, .12 * v, 1200, 2400), t)
+def tok_hr(mx, t):
+    tok(mx, t, 1.1); mx.add(_tone('sine', 170, .2, .3, 40), t); mx.add(_bnoise(.09, .18, 600, 1100), t)
+    mx.add(_tone('tri', 659, .35, .04), t + .18); mx.add(_tone('tri', 988, .5, .035), t + .3)
+def old_tick(mx, t, v=.4):
+    """The old hit sound (before 12/6) for before/after: highpass hiss + square drop."""
+    n = int(.06 * SR); mx.add(hp(hp(noise(.06))) * .6 * v * np.exp(-np.arange(n) / SR / .009), t)
+    mx.add(_tone('square', 240, .09, .14 * v, 80), t)
+def gold_chime(mx, t):
+    for q, f in enumerate([523, 659, 784, 1047, 1319, 1568, 2093]): mx.add(_tone('square', f, .12, .06), t + q * .045)
+def gold_on(mx, t):
+    mx.add(_tone('tri', 1568, .12, .12), t); mx.add(_tone('tri', 1568, .2, .12), t + .18)
+
+CALM = [[79,0,0,76,0,0,74,76],[72,0,0,0,0,0,69,72],[77,0,0,76,0,0,72,0],[74,0,0,0,71,0,74,0],
+ [79,0,0,76,0,0,79,81],[84,0,0,81,0,0,79,0],[77,0,76,0,74,0,71,0],[72,0,0,0,0,0,0,0],
+ [69,0,72,0,77,0,0,76],[74,0,71,0,74,0,0,79],[76,0,0,0,71,0,0,0],[72,0,0,76,0,0,74,72],
+ [69,0,72,0,77,0,76,74],[74,0,0,79,0,0,77,76],[76,0,0,72,0,0,79,0],[74,0,0,0,0,0,0,0]]
+CHORD = {0: [0, 4, 7, 11], 9: [0, 3, 7, 10], 5: [0, 4, 7, 11], 7: [0, 4, 7, 9], 4: [0, 3, 7, 10]}
+def _chord(r):
+    b = r + 24
+    while b > 62: b -= 12
+    return [b + x for x in CHORD[r % 12]]
+def _soft(kind, f, dur, vol, att):
+    n = int(dur * SR); t = np.arange(n) / SR
+    return osc(kind, f, dur) * vol * np.minimum(1, t / att) * np.exp(-np.maximum(0, t - att) / (dur / 6))
+def _pad(f, dur, vol):
+    n = int((dur + .8) * SR); t = np.arange(n) / SR; a = min(.4, dur * .3)
+    e = np.where(t < a, t / a, np.where(t < dur * .7, 1, np.exp(-(t - dur * .7) / (dur * .12))))
+    return osc('tri', f, dur + .8) * vol * e
+def pad_music(mx, t0, t1, gain=1.0, bpm=72):
+    """New background music: calm pad chords, slow sine bass, sparse sine melody with a long echo, no drums."""
+    e = 60 / bpm / 2; t = t0; i = 0; dl = 60 / bpm * .75
+    while t < t1:
+        bar, pos = (i // 8) % 16, i % 8; r0 = ROOTS[bar]; split = isinstance(r0, list)
+        n = CALM[bar][pos]
+        if n and pos in (0, 3, 4):
+            s = _soft('sine', mtof(n), e * 3, .06, .06)
+            for k in range(4): mx.add(s * (1 if k == 0 else .35 * .4 ** (k - 1)), t + k * dl, gain, (-.2, .2)[k % 2] if k else 0)
+        if pos == 0 or (split and pos == 4):
+            r = (r0[0] if pos < 4 else r0[1]) if split else r0; d = e * (4 if split else 8)
+            for m in _chord(r): mx.add(_pad(mtof(m), d + e * .5, .03), t, gain)
+            mx.add(_soft('sine', mtof(r + 12), d, .1, .08), t, gain)
+        t += e; i += 1

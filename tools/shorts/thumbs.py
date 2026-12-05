@@ -1,4 +1,4 @@
-"""YouTube Shorts thumbnails (1080x1920) for dev-log #1-#4, one shared layout."""
+"""YouTube Shorts thumbnails (1080x1920) for dev-log #1-#5, one shared layout. usage: python3 thumbs.py [n ...]"""
 import os
 from common import *
 
@@ -88,10 +88,32 @@ def t4():
     rich(d, 860, 1520, [('+14', YELLOW)], 150, stroke=16)
     logo(im, 1745); return im
 
+# #5 the two-deck stadium, whole field in view, and the golden ball
+def t5():
+    ph = Image.open(P('full', 40)).convert('RGB')
+    st = ph.crop((0, 363, 1080, 1038))                      # the whole 320x200 canvas as shown on the phone
+    im = bg(); im.paste(st.resize((1080, 675), Image.LANCZOS), (0, 560))
+    d = ImageDraw.Draw(im)
+    for x0, x1 in [(6, 372), (708, 1074)]: d.rectangle((x0, 560 + int(14 * 3.375) - 6, x1, 560 + int(46 * 3.375) + 6), outline=ORANGE, width=10)
+    im = shade(im, top=.0, bot=.7, h0=1)
+    gb = Image.open(f'{ROOT}/sprites/golden_ball.png').convert('RGBA'); cw = gb.width // 4
+    ball = gb.crop((0, 0, cw, gb.height)).resize((cw * 22, gb.height * 22), Image.NEAREST)
+    bb = ball.getbbox(); cx, cy = 110 + (bb[0] + bb[2]) // 2, 1270 + (bb[1] + bb[3]) // 2; r = (bb[2] - bb[0]) // 2 + 26
+    glow = Image.new('RGB', im.size, (255, 210, 63)); m = Image.new('L', im.size, 0); ImageDraw.Draw(m).ellipse((cx - r, cy - r, cx + r, cy + r), fill=70)
+    im = Image.composite(glow, im, m)
+    im.paste(ball, (110, 1270), ball)
+    d = ImageDraw.Draw(im)
+    rich(d, 700, 1330, [('황금 공', YELLOW)], 110, stroke=12); rich(d, 700, 1460, [('수입 ', WHITE), ('×3', YELLOW)], 110, stroke=12)
+    title(im, 5, [[('경기장이', WHITE)], [('2층', ORANGE), ('으로!', WHITE)]], y=170, size=150)
+    logo(im, 1745); return im
+
 if __name__ == '__main__':
+    import sys
+    want = [int(a) for a in sys.argv[1:]] or [1, 2, 3, 4, 5]
     ims = []
-    for n, fn in enumerate([t1, t2, t3, t4], 1):
+    for n, fn in enumerate([t1, t2, t3, t4, t5], 1):
+        if n not in want: continue
         im = fn(); im.save(f'{OUT}/bearball-devlog-{n:02d}-thumb.png'); ims.append(im)
-    sheet = Image.new('RGB', (4 * 360 + 50, 640 + 20), (20, 20, 20))
+    sheet = Image.new('RGB', (len(ims) * 370 + 10, 640 + 20), (20, 20, 20))
     for i, im in enumerate(ims): sheet.paste(im.resize((360, 640), Image.LANCZOS), (10 + i * 370, 10))
     sheet.save('/tmp/thumbs.jpg', quality=90); print('ok')
