@@ -17,5 +17,5 @@ def run(G=1.5, seasons=60, label=''):
     for r in out:
         s,w,t,o,T,cum,crowd,tl,ra=r
         if s in (1,2,3,4,5,6,8,10,12,15,20,25,30,40,50,60): print(f'  S{s:2d} {w:2d}승 {fmt(t)} +{o:3d} 통산{T:5d} 누적{fmt(cum)} 관중{crowd:4d} 트리Lv{tl:3d}/113 몸값{ra}')
-run(1.5,label='탭 적당히 (G=1.5)')
-run(1.0,seasons=30,label='방치 (G=1.0)')
+if __name__=="__main__": run(1.5,label="탭 적당히 (G=1.5)")
+if __name__=="__main__": run(1.0,seasons=30,label="방치 (G=1.0)")
