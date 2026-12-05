@@ -840,7 +840,8 @@ function blitPx(a,w,h,x0,y0){for(let j=0;j<h;j++){const Y=y0+j;if(Y<0||Y>=H)cont
 /* crowd v2: every ordinary fan bought takes a seat in the stands (3x4 sprite, colours after the shop icons).
    Seats come from the stadium art itself (5 seat rows, stairs/rails skipped) and fill from behind home plate outward.
    Seats keep their fan as more are bought (types are appended by largest shortfall), so nobody hops seats.
-   Specials (mascot, band, VIP, UFO) are not drawn yet. */
+   Of the specials only the space fan club shows up outside the seats (UFOs, see ufos()); band, mascot and VIP
+   displays were tried and dropped (12/6). */
 const CROWD={seats:null,assign:[],c:document.createElement('canvas'),key:''};CROWD.c.width=W;CROWD.c.height=H;
 const FAN_TYPES=['kid','student','worker','family','leader','season'];
 const FAN_PAL=(()=>{const P={R:'#e0453a',r:'#a32a26',W:'#f6f2ea',Y:'#ffcf3a',s:'#ffd0a6',k:'#23233a',h:'#7a4422',l:'#a8703c',
@@ -867,6 +868,21 @@ CROWD.state=null;CROWD.walk=[];CROWD.next=0;CROWD.spawnAt=0;CROWD.tier=-1;
 const CHEER_TIERS=[[150,T('관중 150명! 관중석에서 박수가 터지기 시작해요','150 fans! The stands start clapping')],[300,T('관중 300명! 만원 관중의 응원봉 불빛이 반짝여요','300 fans! A full house waves light sticks')],
   [450,T('관중 450명! 파도타기가 시작됐어요','450 fans! The wave has started')],[600,T('관중 600명! 파도타기가 더 자주, 홈런엔 꽃가루가 날려요','600 fans! More waves, and confetti on home runs')]];
 const fanHash=(a,b)=>((a*73856093)^(b*19349663))>>>0;
+/* space fan club: dot UFOs (no outline, like the seat fans) at 1, 25 and 100, bobbing in the night sky inside the part a
+   phone shows (game x 52..268); they shine a beam on home runs, and a new one appears with a small sparkle */
+const DOTC={k:'#23233a',Y:'#ffcf3a',P:'#b98cff',G:'#78d26e',g:'#c8cfdc',d:'#6a7488',B:'#4f9bff'};
+function dots(rows,x0,y0){x0=Math.round(x0);y0=Math.round(y0);for(let j=0;j<rows.length;j++)for(let i=0;i<rows[j].length;i++){const c=rows[j][i];if(c!=='.')R(M,x0+i,y0+j,1,1,DOTC[c])}}
+const UFO_SPR=[['....PPP....','...PGGGP...','..PGkGkGP..','.ggggggggg.','ddddddddddd','..Y..B..Y..'],
+  ['....PPP....','...PGGGP...','..PGkGkGP..','.ggggggggg.','ddddddddddd','..B..Y..B..']];
+const UFO_AT=[[84,14],[238,18],[68,30]],UFX={n:-1,spark:[]};
+function ufos(now){const n=[1,25,100].filter(t=>Math.max(0,Math.floor(S.own.ufo||0))>=t).length;
+  for(let i=0;i<n;i++){const x=UFO_AT[i][0]+Math.sin(now/2300+i*2)*3-5,y=UFO_AT[i][1]+Math.sin(now/600+i)*1.2;
+    if(now<hrUntil){M.globalAlpha=.22;M.fillStyle='#9ff7ff';M.beginPath();M.moveTo(x+3,y+6);M.lineTo(x+8,y+6);M.lineTo(x+17,y+46);M.lineTo(x-6,y+46);M.fill();M.globalAlpha=1}
+    dots(UFO_SPR[Math.floor(now/400+i)%2],x,y);if(UFX.n>=0&&i>=UFX.n)UFX.spark.push({x:x+5,y:y+3,t0:now})}
+  UFX.n=n;
+  for(const sp of UFX.spark){const k=(now-sp.t0)/600,d=2+k*6,c=k<.5?'#ffffff':'#ffd27a';
+    for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1],[.7,.7],[-.7,.7],[.7,-.7],[-.7,-.7]])R(M,sp.x+dx*d,sp.y+dy*d,1,1,c)}
+  UFX.spark=UFX.spark.filter(sp=>now-sp.t0<600)}
 function crowdUpdate(now,cheer){if(!CROWD.seats)return;const n=CROWD.seats.length;
   if(!CROWD.state)CROWD.state=new Uint8Array(n);const ST=CROWD.state;
   const own=FAN_TYPES.map(t=>Math.max(0,Math.floor(S.own[t]||0))),o6=own.reduce((a,b)=>a+b,0);
@@ -980,6 +996,7 @@ function frame(now){
   // crowd lights twinkle, burst when cheering
   for(const[x,y,c,ph]of LIGHTS)if(Math.sin(now*.002+ph)>-.2)R(M,x,y,1,1,c);
   if(cheer){const big=CROWD.tier>=3,cc=['#ffffff','#ffd27a','#ff6a6a','#78b4ff'];for(let i=0;i<(big?30:14);i++){const x=Math.floor(Math.random()*W),wy=wallY(x),y=wy-34+Math.floor(Math.random()*32);R(M,x,y,1,1,cc[Math.floor(Math.random()*(big?4:2))])}}
+  ufos(now);
   // pitcher cycle and pitches
   // the pitcher's rhythm is the bear's auto-swing rhythm: faster swing speed = faster pitches
   const P=effInt()*1000,dtp=Math.min(100,now-(lastNow||now));lastNow=now;let ph=pPhase+dtp/P;
