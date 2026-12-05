@@ -2,7 +2,8 @@
 
 곰 타자가 펭귄 수비팀을 상대로 공을 치는 픽셀 아트 야구 방치형 게임이에요.
 
-**플레이:** https://alstjr4171.github.io/BearBall/
+**플레이:** https://alstjr4171.github.io/BearBall/  
+**itch.io:** https://mseok02.itch.io/bearball (댓글로 피드백 받는 곳)
 
 ## 어떤 게임인가요
 

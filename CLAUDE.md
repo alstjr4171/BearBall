@@ -9,6 +9,7 @@
 |---|---|
 | 공개 플레이 (GitHub Pages) | https://alstjr4171.github.io/BearBall/ |
 | 저장소 | https://github.com/alstjr4171/BearBall |
+| itch.io 페이지 (공개, 무료+후원, 댓글로 피드백) | https://mseok02.itch.io/bearball · 업로드는 공개판 index.html + icons/ + sprites/를 zip으로 (Kind of project: HTML, played in browser) |
 | Claude 아티팩트 (개발판, 테스트 코인 있음) | https://claude.ai/artifact/FgEhEx8gvhKvuK6gckmNYf · slug `76da632b-06de-44a7-a7b3-f80b3a7d66d0` |
 | 노션 상위 페이지 “⚾ 베어볼” | id `42a2f2df-4c6d-8178-b0a1-f2a6455fecd2` |
 | 노션 개발 일지 12/4 · 12/5 | `42b2f2df-4c6d-81ad-9027-d01cee79370c` · `42d2f2df-4c6d-8192-9d36-cd16b1aa5c70` |
