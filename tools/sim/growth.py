@@ -161,9 +161,15 @@ def main():
             else: fame = newbal.reward(c['best'], w, g.CL('media'))
             r = fame / (g.t + SIGN_GAP)
             snaps[w] = (g.t, fame, len(g.log), c['tapE'], c['gb'], set(c['ul']), g.total)
+            if fame < 1: continue                      # no contract without fame: keep playing
             if best is None or r > best[0]: best = (r, w)
             elif r < .7 * best[0]: break
             if g.t > 2 * 3600: break
+        if best is None:                                   # never earned fame within 30 wins: stop the run here
+            for tt, held, er in g.log:
+                if tt > END: break
+                T.append(tt / 3600); HELD.append(max(held, 1)); EARN.append(max(er, 1)); FAME.append(c['total']); SEASON.append(season)
+            print(f'  no fame by 30 wins in season {season}'); break
         w = best[1]; tw, fame, n, c['tapE'], c['gb'], c['ul'], total = snaps[w]
         for tt, held, er in g.log[:n]:
             if tt > END: break
