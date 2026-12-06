@@ -33,7 +33,7 @@ tools/test/         Playwright 확인 스크립트 (계약서·트리·서명)
 
 1. `dev/index.html`을 고친다. 한 파일짜리 HTML/CSS/JS (캔버스 320×200).
 2. Playwright로 확인한다. file:// 은 캔버스 오염 문제가 있어서 `page.route('http://bearball.test/**')`로 로컬 파일을 서빙한다 (tools/test 참고). 스크립트 문법은 `<script>`를 떼서 `node --check`.
-3. 아티팩트에 개발판을 올린다: `index.html` ← `dev/index.html`, 그리고 바뀐 PNG.
+3. 아티팩트에 개발판을 올린다: `index.html` ← `dev/index.html`, 그리고 바뀐 PNG. **사용자 결정(12/6): 수정사항이 있으면 묻지 말고 항상 아티팩트에도 올린다.**
 4. `python3 tools/build_public.py`로 공개판을 만들고 commit/push → 1~2분 뒤 Pages 반영.
 5. 사용자가 요청하면 노션 일지에 기록한다 (아래 규칙).
 
