@@ -617,10 +617,10 @@ const NODES=[
  {id:'batking',br:'실력',name:T('타격왕','Batting Champ'),x:195,y:55,par:['spring','clutch'],star:1,max:1,base:30,g:1,ico:'coach',eff:l=>T(`홈런 확률 +${10*l}%p`,`HR chance +${10*l} pts`)},
  {id:'raise',br:'브랜드',name:T('몸값 상승','Pay Raise'),x:110,y:395,par:['c'],max:20,base:1,g:1.5,ico:'raise',eff:l=>T(`모든 수입 +${25*l}%`,`All income +${25*l}%`)},
  {id:'camp',br:'브랜드',name:T('스폰서 계약','Sponsor Deal'),x:40,y:340,par:['raise'],max:5,base:2,g:2.5,ico:'camp',eff:l=>l?T(`시작 코인 ${fmt(10**(2+l))}`,`Start with ${fmt(10**(2+l))} coins`):T('시작 코인 없음','No starting coins')},
- {id:'idle',br:'브랜드',name:T('굿즈 판매','Merch Sales'),x:45,y:470,par:['raise'],max:5,base:2,g:2,ico:'idle',eff:l=>T(`자리 비운 사이 수입 ${50+10*l}% · 최대 ${4+2*l}시간`,`Offline income ${50+10*l}% · up to ${4+2*l}h`)},
+ {id:'idle',br:'브랜드',name:T('굿즈 판매','Merch Sales'),x:45,y:470,par:['raise'],max:5,base:2,g:2,ico:'idle',eff:l=>T(`자리 비운 사이 수입 ${25+5*l}% · 최대 ${2+l}시간`,`Offline income ${25+5*l}% · up to ${2+l}h`)},
  {id:'media',br:'브랜드',name:T('미디어 인터뷰','Media Interviews'),x:150,y:480,par:['raise'],max:10,base:3,g:1.6,ico:'analyst',eff:l=>T(`받는 인지도 +${10*l}%`,`Fame gained +${10*l}%`)},
- {id:'trust',br:'브랜드',name:T('구단 신뢰','Club Trust'),x:120,y:565,par:['media'],max:6,base:4,g:1.8,ico:'vip',eff:l=>T(`1승 보너스 +${30+5*l}%`,`Bonus per win +${30+5*l}%`)},
- {id:'fs',br:'브랜드',name:T('프랜차이즈 스타','Franchise Star'),x:50,y:605,par:['trust','idle'],star:1,max:1,base:40,g:1,ico:'mascot',eff:l=>T(`인지도 1당 모든 수입 +${l?8:5}%`,`All income +${l?8:5}% per fame`)},
+ {id:'trust',br:'브랜드',name:T('구단 신뢰','Club Trust'),x:120,y:565,par:['media'],max:6,base:4,g:1.8,ico:'vip',eff:l=>T(`1승 보너스 +${10+2*l}%`,`Bonus per win +${10+2*l}%`)},
+ {id:'fs',br:'브랜드',name:T('프랜차이즈 스타','Franchise Star'),x:50,y:605,par:['trust','idle'],star:1,max:1,base:40,g:1,ico:'mascot',eff:l=>T(`인지도 1당 모든 수입 +${l?3:2}%`,`All income +${l?3:2}% per fame`)},
  {id:'scout',br:'팬덤',name:T('입소문','Word of Mouth'),x:280,y:395,par:['c'],max:10,base:1,g:1.6,ico:'scout',eff:l=>T(`관중 가격 -${100-Math.round(100*.95**l)}%`,`Crowd cost -${100-Math.round(100*.95**l)}%`)},
  {id:'fanclub',br:'팬덤',name:T('팬클럽 창단','Fan Club'),x:350,y:340,par:['scout'],max:10,base:2,g:1.6,ico:'leader',eff:l=>T(`관중 수입 +${25*l}%`,`Crowd income +${25*l}%`)},
  {id:'regular',br:'팬덤',name:T('단골 관중','Regulars'),x:345,y:470,par:['scout'],max:5,base:3,g:2,ico:'kid',eff:l=>l?T(`꼬마 팬 ${10*l}명 · 대학생 ${5*l}명으로 시작`,`Start with ${10*l} kids · ${5*l} students`):T('관중 0명으로 시작','Start with no crowd')},
@@ -636,22 +636,25 @@ const nBuyable=n=>nOpen(n)&&CL(n.id)<n.max&&S.career.bank>=nCost(n);
 const cheerN=()=>{let t=0;for(const k in S.own)t+=S.own[k]||0;return[150,300,450,600].filter(v=>t>=v).length};
 const MB=()=>CL('nation')?2.5:2;
 const xMB=t=>{const v=MB()**t;return Number.isInteger(v)?v:+v.toFixed(1)};
-const winB=()=>.3+.05*CL('trust');
-const PER_I=()=>CL('fs')?.08:.05;
+const winB=()=>.1+.02*CL('trust');
+const PER_I=()=>CL('fs')?.03:.02;
 const cMult=()=>(1+PER_I()*S.career.total)*(1+.25*CL('raise'))*(1+.05*CL('fullhouse')*cheerN());
 /* 인지도 for signing: a small base for finishing the season (5승 1, then +1 every 2 wins) plus a record bonus for every
    win beyond the best season so far (the k-th win is worth 2*(k-4): 5승째 2, 6승째 4, 7승째 6 ...) */
 const bestW=()=>Math.max(4,S.career.bestW||4);
-const offerAt=w=>{if(w<SEASON_WINS)return{base:0,rec:0,all:0};const base=Math.max(1,Math.floor((w-3)/2));let rec=0;
-  for(let k=bestW()+1;k<=w;k++)rec+=2*(k-4);return{base,rec,all:Math.floor((base+rec)*(1+.1*CL('media')))}};
-const offer=()=>offerAt(S.wins).all;
+/* fame (12/6 evening, after Cookie Clicker's prestige): total fame ever = cube root of all coins ever earned / FAME_K
+   (x media bonus). Signing pays the part not paid out yet, so long seasons are worth more and short ones next to nothing */
+const FAME_K=1e9;
+const allCoins=()=>(S.career.earned||0)+S.total;
+const fameFor=c=>Math.floor((1+.1*CL('media'))*Math.cbrt(c/FAME_K));
+const offer=()=>S.wins<SEASON_WINS?0:Math.max(0,fameFor(allCoins())-S.career.total);
+const nextFameCoins=()=>{const want=Math.max(S.career.total,fameFor(allCoins()))+1;return Math.max(0,FAME_K*(want/(1+.1*CL('media')))**3-allCoins())};
 const tDisc=()=>.95**CL('trainer'),pDisc=()=>.95**CL('scout');
 const campCoins=()=>CL('camp')?10**(2+CL('camp')):0;
 const mult=()=>(1+winB()*S.wins)*cMult()*(performance.now()<GB.frenzy?gbX():1)*snackMul();
 /* ownership milestones: each threshold doubles that player's income; when every player reaches it, all income doubles too */
 const MS=[25,50,100,200,300,400];
 const tier=n=>MS.filter(m=>n>=m).length;
-const gTier=()=>tier(Math.min(...PLAYERS.map(p=>S.own[p.id]||0)));
 /* (12/6 evening) the per-type x2 at 25/50/100/200/300/400 is automatic again. The special shop sells the upgrades below.
    SPECIAL SHOP, after Cookie Clicker's upgrade shop: five kinds, each opened by its own condition. A met condition stays
    met for good (S.career.ul), so later seasons see the tile from the start; purchases (S.sb) reset with the season.
@@ -719,7 +722,7 @@ const allDisc=()=>has('sc_disc')?.99:1;
 function shopScan(){if(!S.career.ul)S.career.ul={};const nw=SHOP.filter(it=>!S.career.ul[it.id]&&it.ok());if(!nw.length)return;
   for(const it of nw)S.career.ul[it.id]=1;upKey='';
   const it=nw[0];toast(T(`특별 상점에 새 업그레이드: ${it.name}${nw.length>1?` 외 ${nw.length-1}개`:''}`,`New in the special shop: ${it.name}${nw.length>1?` +${nw.length-1} more`:''}`),true);tkEvent('shopnew',it)}
-const pEach=p=>p.cps*MB()**tier(S.own[p.id]||0)*MB()**gTier()*mult()*(1+.25*CL('fanclub'))*pairMul(p.id)*(has('sc_'+p.id)?1.07:1);
+const pEach=p=>p.cps*MB()**tier(S.own[p.id]||0)*mult()*(1+.25*CL('fanclub'))*pairMul(p.id)*(has('sc_'+p.id)?1.07:1);
 const cps=()=>PLAYERS.reduce((a,p)=>a+(S.own[p.id]||0)*pEach(p),0);
 const hrChance=()=>.03+.012*S.lv.coach+.1*CL('batking');
 const hrMult=()=>10+2*S.lv.power+4*CL('hrb');
@@ -786,9 +789,9 @@ function load(data){
   for(const n of NODES)if(S.career.cl[n.id]>n.max)S.career.cl[n.id]=n.max;
   for(const k in OWN_MIG)if(S.own[k]!=null){S.own[OWN_MIG[k]]=(S.own[OWN_MIG[k]]||0)+S.own[k];delete S.own[k]}
   if(!(d.career&&d.career.gb!=null))S.career.gb=d.gballs||0;if(!S.sb)S.sb={};if(!S.career.ul)S.career.ul={};
-  const away=Math.min((Date.now()-(d.t||Date.now()))/1000,(4+2*CL('idle'))*3600);
-  const gain=(cps()+autoCps())*away*(.5+.1*CL('idle'));
-  if(away>30&&gain>=1){trackPE(away*(.5+.1*CL('idle')));earn(gain,true);setTimeout(()=>toast(T(`자리 비운 사이 곰과 관중이 ${fmt(gain)} 코인을 벌었어요`,`While you were away, the bear and the crowd earned ${fmt(gain)} coins`)),400)}
+  const away=Math.min((Date.now()-(d.t||Date.now()))/1000,(2+CL('idle'))*3600);
+  const gain=(cps()+autoCps())*away*(.25+.05*CL('idle'));
+  if(away>30&&gain>=1){trackPE(away*(.25+.05*CL('idle')));earn(gain,true);setTimeout(()=>toast(T(`자리 비운 사이 곰과 관중이 ${fmt(gain)} 코인을 벌었어요`,`While you were away, the bear and the crowd earned ${fmt(gain)} coins`)),400)}
   if(S.hits>0)hinted=true;
   seasonCheck();
 }
@@ -1769,7 +1772,7 @@ for(const n of NODES)if(TREE_GPT.includes(n.id)){ICON_FALLBACK[n.id]=ICONS[n.ico
   for(const cat in ids)for(const id of ids[cat]){ICON_FALLBACK[id]=ph(SH_CAT[cat][1],dot);ICONS[id]='icons/shop/'+id+'.png'}
   ICON_FALLBACK.scoop=ph('#f6f2ea','<rect x="3" y="4" width="6" height="1" fill="#4f9bff"/><rect x="3" y="6" width="6" height="1" fill="#9aa4b8"/><rect x="3" y="8" width="4" height="1" fill="#9aa4b8"/>');ICONS.scoop='icons/shop/scoop.png'}
 const fmtI=n=>Math.floor(n).toLocaleString('ko-KR');
-function seasonCheck(){if(S.wins>=SEASON_WINS&&!S.offered){S.offered=1;toast(T(`시즌 종료! ${SEASON_WINS}승 달성 · 계약서가 도착했어요`,`Season over! ${SEASON_WINS} wins · your contract has arrived`),true);setTimeout(openContract,1600)}markTab()}
+function seasonCheck(){if(S.wins>=SEASON_WINS&&!S.offered&&offer()>=1){S.offered=1;toast(T(`시즌 종료! ${SEASON_WINS}승 달성 · 계약서가 도착했어요`,`Season over! ${SEASON_WINS} wins · your contract has arrived`),true);setTimeout(openContract,1600)}markTab()}
 function markTab(){const t=$('t-con');if(t)t.classList.toggle('ready',(S.wins>=SEASON_WINS||NODES.some(nBuyable))&&tab!=='con');
   const p=$('t-play');if(p)p.classList.toggle('ready',tab!=='play'&&shopAvail().some(it=>S.coins>=it.cost()))}
 let upKey='';
@@ -1780,9 +1783,8 @@ function upRender(){const g=$('upg');if(!g)return;const av=shopAvail(),key=av.ma
 function contractFill(){if($('cmodal').hidden)return;const f=offer();
   $('c-sec').textContent=T(`${S.career.season}번째 시즌 성적`,`Season ${S.career.season} stats`);$('c-w').textContent=wl(S.wins);$('c-h').textContent=fmt(S.hits);$('c-hr').textContent=fmt(S.hrs);$('c-t').textContent=fmt(S.total);
   $('c-fee').textContent='+'+fmtI(f);
-  const o=offerAt(S.wins),nx=offerAt(S.wins+1).all-f;
-  $('c-break').textContent=EN?`Finish +${o.base} · Record +${o.rec}`+(CL('media')?` · Interviews +${CL('media')*10}%`:'')+(o.rec?` (best ${bestW()} → ${wl(S.wins)})`:` (best ${wl(bestW())})`):`완주 +${o.base} · 기록 경신 +${o.rec}`+(CL('media')?` · 인터뷰 +${CL('media')*10}%`:'')+(o.rec?` (최고 ${bestW()}승 → ${S.wins}승)`:` (최고 ${bestW()}승)`);
-  $('c-next').textContent=T(`1승 더 하면 +${fmtI(nx)} 더`,`One more win: +${fmtI(nx)} more`);
+  $('c-break').textContent=T(`통산 번 코인 ${fmt(allCoins())}`,`Coins earned, all seasons: ${fmt(allCoins())}`)+(CL('media')?T(` · 인터뷰 +${CL('media')*10}%`,` · Interviews +${CL('media')*10}%`):'');
+  $('c-next').textContent=T(`코인 ${fmt(nextFameCoins())} 더 벌면 +1`,`Earn ${fmt(nextFameCoins())} more coins for +1`);
   $('c-term1').innerHTML=T(`인지도 1마다 <b>모든 수입 +${Math.round(PER_I()*100)}%</b>, 다음 시즌에도 계속 유지`,`Each fame point: <b>all income +${Math.round(PER_I()*100)}%</b>, kept in later seasons`);
   $('c-sign').disabled=f<1||S.wins<SEASON_WINS}
 function openContract(){if(S.wins<SEASON_WINS)return;const m=$('cmodal');m.hidden=false;$('c-stamp').classList.remove('on');$('paper').classList.remove('shake');contractFill();$('c-sign').focus()}
@@ -1807,8 +1809,8 @@ function conHTML(){return `<div class="cseason" id="cs"><div class="msh"><span i
 function conUpdate(){if(!$('cs'))return;const done=S.wins>=SEASON_WINS,f=offer();
   $('cs').classList.toggle('done',done);$('cs-t').textContent=T(`${S.career.season}번째 시즌`,`Season ${S.career.season}`);$('cs-x').textContent=done?T('시즌 종료','Season over'):T(`${S.wins}/${SEASON_WINS}승`,`${S.wins}/${SEASON_WINS} wins`);
   $('cs-bar').style.width=Math.min(100,S.wins/SEASON_WINS*100)+'%';
-  $('cs-n').textContent=EN?(done?`Sign now for +${fmtI(f)} fame. Beat your best (${wl(bestW())}) for more.`:`Win ${SEASON_WINS} games to end the season and get a contract. Beat your best (${wl(bestW())}) for extra fame.`):(done?`지금 서명하면 인지도 +${fmtI(f)}. 최고 기록 ${bestW()}승을 넘길수록 많이 받아요.`:`${SEASON_WINS}승하면 시즌이 끝나고 계약서가 와요. 최고 기록 ${bestW()}승을 넘기면 인지도를 더 받아요.`);
-  $('cs-open').disabled=!done;
+  $('cs-n').textContent=done&&f<1?T(`5승 달성! 코인 ${fmt(nextFameCoins())} 더 벌면 첫 인지도를 받고 계약할 수 있어요.`,`5 wins! Earn ${fmt(nextFameCoins())} more coins to earn your first fame and sign.`):EN?(done?`Sign now for +${fmtI(f)} fame. ${fmt(nextFameCoins())} more coins for +1 — the longer you play, the more you get.`:`Win ${SEASON_WINS} games to end the season and get a contract. Fame comes from all the coins you have ever earned.`):(done?`지금 서명하면 인지도 +${fmtI(f)}. 코인 ${fmt(nextFameCoins())} 더 벌면 +1, 오래 할수록 많이 받아요.`:`${SEASON_WINS}승하면 시즌이 끝나고 계약서가 와요. 인지도는 지금까지 번 코인 전체로 정해져요.`);
+  $('cs-open').disabled=!done||f<1;
   $('cs-tot').textContent=fmtI(S.career.total);$('cs-bank').textContent=fmtI(S.career.bank);$('cs-mul').textContent='×'+fmt1(cMult());$('cs-best').textContent=bestW()>4?wl(bestW()):'-';
   const nb=NODES.filter(nBuyable).length,own=NODES.filter(n=>CL(n.id)>0).length;
   $('cs-tn').textContent=T(`조항 ${own}/${NODES.length}개 보유`,`${own}/${NODES.length} clauses owned`)+(nb?T(` · 지금 살 수 있는 조항 ${nb}개`,` · ${nb} ready to buy`):'');$('cs-tree').classList.toggle('hot',nb>0)}
@@ -1859,7 +1861,7 @@ function rowHTML(k,name,desc,extra){return `<button class="row" data-k="${k}"><i
 function renderList(){
   hideTip();const L=$('list');
   if(tab==='train')L.innerHTML=qtyHTML()+TRAIN.map(it=>rowHTML('t:'+it.id,it.name,it.desc)).join('');
-  else if(tab==='play')L.innerHTML=qtyHTML()+`<div class="ups"><h5>${T('특별 상점','Special shop')}</h5><div class="upg" id="upg"></div></div>`+'<div class="msg" id="msg"><div class="msh"><span id="msg-t"></span><b id="msg-x"></b></div><div class="msb"><i id="msg-bar"></i></div><p class="note" id="msg-n"></p></div>'+PLAYERS.map(p=>rowHTML('p:'+p.id,p.name,'','<span class="msw"><span class="msb"><i></i></span><span class="mst"></span></span>')).join('');
+  else if(tab==='play')L.innerHTML=qtyHTML()+`<div class="ups"><h5>${T('특별 상점','Special shop')}</h5><div class="upg" id="upg"></div></div>`+PLAYERS.map(p=>rowHTML('p:'+p.id,p.name,'','<span class="msw"><span class="msb"><i></i></span><span class="mst"></span></span>')).join('');
   else if(tab==='con'){L.innerHTML=conHTML();$('cs-open').onclick=openContract;$('cs-tree').onclick=treeOpen}
   else{
     L.innerHTML=`<p class="sech">${T('현재 능력치','Current stats')}</p><div class="stats" id="r-cur"></div><p class="sech">${T('기록','Records')}</p><div class="stats">
@@ -1931,12 +1933,11 @@ $('list').addEventListener('click',e=>{
   S.coins-=o.cost;
   if(kind==='t')S.lv[id]+=o.n;
   else{
-    const p=PLAYERS.find(x=>x.id===id),before=S.own[id]||0,g0=gTier();
+    const p=PLAYERS.find(x=>x.id===id),before=S.own[id]||0;
     S.own[id]=before+o.n;
     if(before===0){toast(T(`${p.name} 영입!`,`${p.name} joined!`));tkEvent('join',p.id)}
     const t0=tier(before),t1=tier(S.own[id]);
     if(t1>t0)toast(T(`${p.name} ${MS[t1-1]}명 달성! ${p.name} 수입 ×${MB()}`,`${p.name}: ${MS[t1-1]} reached! ${p.name} income ×${MB()}`),true);
-    const g1=gTier();if(g1>g0)toast(T(`모든 관중 ${MS[g1-1]}명 달성! 전체 수입 ×${xMB(g1)}`,`Every crowd type at ${MS[g1-1]}! Total income ×${xMB(g1)}`),true);
   }
   SFX.buy();
   update();
@@ -1983,10 +1984,6 @@ function update(){
     bt.querySelector('.cost').textContent=o.maxed?'MAX':(o.n>1?'+'+o.n+'\n':'')+fmt(o.cost);
     const off=!!o.maxed||!o.ok;bt.classList.toggle('off',off);bt.setAttribute('aria-disabled',String(off));
   }
-  if($('msg')){const t=gTier(),nx=MS[t];$('msg-x').textContent=T(`현재 ×${xMB(t)}`,`Now ×${xMB(t)}`);
-    if(nx){const own=PLAYERS.map(p=>S.own[p.id]||0),left=own.filter(n=>n<nx).length,pr=own.reduce((a,n)=>a+Math.min(n,nx),0)/(nx*own.length);
-      $('msg-t').textContent=T(`모든 관중 ${nx}명 → 전체 수입 ${MB()}배`,`Every crowd type at ${nx} → total income ×${MB()}`);$('msg-bar').style.width=pr*100+'%';$('msg-bar').parentNode.classList.toggle('near',pr>=.8);$('msg-n').textContent=T(`아직 ${nx}명이 안 된 관중 ${left}종`,`${left} type${left>1?'s':''} still below ${nx}`)}
-    else{$('msg-t').textContent=T('전체 마일스톤 완료!','All milestones complete!');$('msg-bar').style.width='100%';$('msg-n').textContent=''}}
   upRender();buffChips();tkTick();
   conUpdate();contractFill();markTab();tipRefresh();
   if(tab==='rec'&&$('r-cur')){const st=(l,v)=>`<div class="stat"><span>${l}</span><b>${v}</b></div>`;
