@@ -731,7 +731,7 @@ const pairMul=id=>{let m=1;for(const[pid,a,b]of PAIRS)if(has(pid)){if(id===a)m*=
 const allDisc=()=>has('sc_disc')?.99:1;
 /* unlock check: a condition met for the first time opens the tile for good */
 function shopScan(){if(!S.career.ul)S.career.ul={};const nw=SHOP.filter(it=>!S.career.ul[it.id]&&it.ok());if(!nw.length)return;
-  for(const it of nw)S.career.ul[it.id]=1;upKey='';
+  for(const it of nw)S.career.ul[it.id]=1;upKey=null;
   const it=nw[0];toast(T(`특별 상점에 새 업그레이드: ${it.name}${nw.length>1?` 외 ${nw.length-1}개`:''}`,`New in the special shop: ${it.name}${nw.length>1?` +${nw.length-1} more`:''}`),true);tkEvent('shopnew',it)}
 const pEach=p=>p.cps*MB()**tierB(p.id)*mult()*(1+.25*CL('fanclub'))*pairMul(p.id)*(has('sc_'+p.id)?1.07:1);
 const cps=()=>PLAYERS.reduce((a,p)=>a+(S.own[p.id]||0)*pEach(p),0);
@@ -1792,7 +1792,7 @@ const fmtI=n=>Math.floor(n).toLocaleString('ko-KR');
 function seasonCheck(){if(S.wins>=SEASON_WINS&&!S.offered&&offer()>=1){S.offered=1;toast(T(`시즌 종료! ${SEASON_WINS}승 달성 · 계약서가 도착했어요`,`Season over! ${SEASON_WINS} wins · your contract has arrived`),true);setTimeout(openContract,1600)}markTab()}
 function markTab(){const t=$('t-con');if(t)t.classList.toggle('ready',(S.wins>=SEASON_WINS||NODES.some(nBuyable))&&tab!=='con');
   const p=$('t-play');if(p)p.classList.toggle('ready',tab!=='play'&&shopAvail().some(it=>S.coins>=it.cost()))}
-let upKey='';
+let upKey=null;
 function upRender(){const g=$('upg');if(!g)return;const av=shopAvail(),key=av.map(it=>it.id).join();
   if(key!==upKey||!g.firstChild){upKey=key;g.innerHTML=av.length?av.map(it=>`<button class="upt${it.cat==='scoop'?' sc':''}" data-k="s:${it.id}" style="--tc:${it.tc||SH_CAT[it.cat][1]}" aria-label="${it.name}"><img src="${ICONS[it.ico]}" data-ik="${it.ico}" alt="">${it.cat==='scoop'?`<img class="bdg" src="${ICONS.scoop}" data-ik="scoop" alt="">`:''}${it.cat==='tap'||it.cat==='tier'?`<em>${ROMAN[it.k]}</em>`:''}</button>`).join('')
     :''}
@@ -1912,7 +1912,7 @@ function tipHTML(k){
     const tb=tierB(id),nx=MS[tb];if(nx)h+=`<p>${n>=nx?T('★ 특별 상점에서 수입 ×'+MB()+' 업그레이드를 살 수 있어요','★ Its ×'+MB()+' upgrade is ready in the special shop'):T(`${nx}명이 되면 특별 상점에 수입 ×${MB()} 업그레이드`,`At ${nx}: a ×${MB()} upgrade in the special shop`)}</p>`;
     return h}
   if(kind==='s'){const it=SHOP_BY[id];if(!it)return'';const c=it.cost();
-    return `<h4>${it.name}<small>${SH_CAT[it.cat][0]}</small></h4><p>${it.eff()}</p><p class="why">${T('열린 조건','Unlocked by')}: ${it.why()}</p>
+    return `<h4>${it.name}<small>${SH_CAT[it.cat][0]}</small></h4><p>${it.eff()}</p>
       <div class="sep"></div><p>${T('가격','Price')} <b class="g">${fmt(c)}</b>${S.coins<c?T(` · ${fmt(c-S.coins)} 더 필요`,` · ${fmt(c-S.coins)} more needed`):''}</p>`}
   return ''}
 let tipRow=null,lpT=null,lpXY=null,lpFired=false;
@@ -1942,7 +1942,7 @@ $('list').addEventListener('click',e=>{
   const ut=e.target.closest('.upt');
   if(ut){const it=SHOP_BY[ut.dataset.k.slice(2)];if(!it||has(it.id)||S.coins<it.cost()){SFX.nope();return}
     S.coins-=it.cost();S.sb[it.id]=1;SFX.buy();tkEvent('shop',it);toast(T(`${it.name} 구매! ${it.eff().replace(/<[^>]+>/g,' ').replace(/\s+/g,' ')}`,`${it.name} bought! ${it.eff().replace(/<[^>]+>/g,' ').replace(/\s+/g,' ')}`),true);hideTip();
-    upKey='';update();return}
+    upKey=null;update();return}
   const bt=e.target.closest('.row');if(!bt)return;
   const[kind,id]=bt.dataset.k.split(':');
   const o=bulk(kind,id);
