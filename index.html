@@ -1902,8 +1902,6 @@ function tipHTML(k){
     let h=`<h4>${p.name}<small>x${n}</small></h4><p>${T(`1명당 초당 <b>${fmt1(each)}</b>`,`Each makes <b>${fmt1(each)}</b>/sec`)}</p>`;
     h+=n?`<p>${T(`${n}명이 초당 <b>${fmt1(mine)}</b> · 전체 수입의 <b class="g">${pct(mine/tot)}</b>`,`${n} make <b>${fmt1(mine)}</b>/sec · <b class="g">${pct(mine/tot)}</b> of all income`)}</p>
       <p>${T(`이번 시즌에 번 코인 <b>${fmt((S.pe||{})[id]||0)}</b>`,`Earned this season: <b>${fmt((S.pe||{})[id]||0)}</b>`)}</p>`:`<p>${T('아직 한 명도 없어요','None yet')}</p>`;
-    const c0=cps(),sv=S.own[id];S.own[id]=n+o.n;const c1=cps();if(sv===undefined)delete S.own[id];else S.own[id]=sv;
-    h+=`<div class="sep"></div><p>${T(`${o.n}명 더 사면 초당 <b class="up">+${fmt1(c1-c0)}</b>`,`${o.n} more: <b class="up">+${fmt1(c1-c0)}</b>/sec`)}</p>`;
     return h}
   if(kind==='s'){const it=SHOP_BY[id];if(!it)return'';const c=it.cost();
     return `<h4>${it.name}<small>${SH_CAT[it.cat][0]}</small></h4><p>${it.eff()}</p>
