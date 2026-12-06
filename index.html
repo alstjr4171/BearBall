@@ -1237,7 +1237,6 @@ const TK_EV={
  gcatch:['잡았습니다! 관중석 전체가 금색 응원봉을 꺼냈습니다!','Caught it! The whole stadium lifts golden light sticks!'],
  gmiss:['아쉽습니다, 황금 공이 그대로 떨어졌습니다. 다음 기회를 노려보죠.','So close! The golden ball dropped. Next time.'],
  win:['경기 끝! 펭귄들이 고개를 숙이고 퇴장합니다.','Game over! The penguins shuffle off, heads down.'],
- grit:['투지 MAX! 곰 타자가 포효합니다. 펭귄 내야진이 움찔합니다.','Max grit! The bear roars. The penguin infield flinches.'],
  shop:it=>[`${it.name} 도입! 구단 분위기가 한층 달라졌습니다.`,`${it.name} is in! The whole club feels different.`],
  shopnew:it=>[`특별 상점에 ${it.name} 입고! 팬들의 관심이 쏠립니다.`,`${it.name} just hit the special shop!`],
  join:id=>({kid:['동네 꼬마 팬 입장! 오늘 처음 야구장에 왔다고 합니다.','The first neighborhood kid arrives. First ballgame ever!'],
@@ -1324,7 +1323,7 @@ function tapGrit(ev){
   if(lastTap-lastTapHit>=110){lastTapHit=lastTap;hit(1,false,ev)}else SFX.tap(s1);
   gritSpark(2);
   const fw=$('fw').getBoundingClientRect();let[x,y]=gamePt(160,98);if(ev&&ev.clientX){x=ev.clientX-fw.left;y=ev.clientY-fw.top}
-  if(s1>s0){gritPop();if(s1>=4){S.golden++;SFX.gold();tkEvent('grit');const n=performance.now();flash=n+120;cheerUntil=n+1500}else if(s1>=2)SFX.goldOn()}
+  if(s1>s0){gritPop();if(s1>=4){S.golden++;SFX.gold();const n=performance.now();flash=n+120;cheerUntil=n+1500}else if(s1>=2)SFX.goldOn()}
   if(!hinted){hinted=true;$('hint')?.remove()}
   renderGrit();
 }
