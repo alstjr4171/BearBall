@@ -83,6 +83,7 @@ import bisect
 import os
 FAMEB = float(os.environ.get('FAME', .05)); WINB = float(os.environ.get('WINB', .3)); GLOBAL = os.environ.get('GLOBAL', '1') == '1'
 CBRT = float(os.environ.get('CBRT', 0))
+ANA_NEW = os.environ.get('ANA', '1') == '1'
 _MS = [int(x) for x in os.environ.get('MS', '1,5,25,50,100,200').split(',')]
 TIER_ID = {p: [f't_{p}_{k}' for k in range(6)] for p, c in _PL}
 
@@ -124,11 +125,16 @@ def _income(s, lv=None, own=None, sb=None):
     an = cps * econ.AN_K * min(10, lv['analyst']) * ei / balls
     h = .03 + .012 * lv['coach'] + .1 * k['batking']; d = .15 + .02 * lv['eye'] + .03 * k['dbl']; hm = 10 + 2 * lv['power'] + 4 * k['hrb']
     avg = h * hm + d * 2 + (1 - h - d)
-    auto = (bp + an) * avg * balls / ei * gb
+    if ANA_NEW:
+        ak = 25 - 2 * min(10, lv['analyst']) if lv['analyst'] else 0
+        avgA = avg + ((hm - avg) / (ak * balls) if ak else 0)
+        auto = (bp * avgA + an) * balls / ei * gb
+    else:
+        auto = (bp + an) * avg * balls / ei * gb; avgA = avg
     tp = 0
     for id in _TAP:
         if id in sb: tp += .01
-    tap = shop2.TAPS * (bp + an + cps * tp) * avg * gb
+    tap = shop2.TAPS * ((bp * avgA + an + cps * tp) if ANA_NEW else (bp + an + cps * tp) * avg) * gb
     f = 2 ** (('lucky7' in sb) + ('charm' in sb)); gm = 1 + 2 * (60 if 'gglove' in sb else 30) / (210 / f)
     s._tap = tap * gm
     return cps * gm, (auto + tap) * gm

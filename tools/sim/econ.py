@@ -1,9 +1,10 @@
 """Rough economy simulation of Bearball (greedy buyer) to check pacing per season."""
-import math, sys
-TRAIN=[('bat',10,1.55,999),('speed',25,1.65,20),('eye',250,2.2,15),('coach',400,2.6,10),('power',600,2.8,999),('multi',8000,6,9),('analyst',8000,5,10)]
+import math, sys, os
+TRAIN=[('bat',10,1.55,999),('speed',25,1.65,20),('eye',250,2.2,15),('coach',400,2.6,10),('power',600,2.8,int(os.environ.get('PMAX',20))),('multi',8000,6,9),('analyst',8000,5,10)]
 PL=[('kid',.2,15),('student',1,100),('worker',8,1100),('family',47,12000),('mascot',120,5e4),('leader',260,1.3e5),('band',700,5e5),('season',1400,1.4e6),('vip',7800,2e7),('ufo',44000,3.3e8)]
 MS=[25,50,100,200,300,400]
-AN_K=.05
+import os
+AN_K=float(os.environ.get('ANK',.05))
 tier=lambda n:sum(n>=m for m in MS)
 NODES={'hrb':(1,1.6,10),'trainer':(1,1.6,10),'dbl':(3,1.8,5),'spring':(4,2,4),'clutch':(5,2,4),'batking':(30,1,1),
  'raise':(1,1.5,20),'camp':(2,2.5,5),'idle':(2,2,5),'media':(3,1.6,10),'trust':(4,1.8,6),'fs':(40,1,1),

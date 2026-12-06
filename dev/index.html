@@ -574,9 +574,9 @@ const TRAIN=[
  {id:'speed',name:T('스윙 스피드','Swing Speed'),base:25,g:1.65,max:20,desc:T('스윙 속도 +8%','Swing speed +8%')},
  {id:'eye',name:T('선구안 훈련','Batting Eye'),base:250,g:2.2,max:15,desc:T('2루타 확률 +2%','Double chance +2%')},
  {id:'coach',name:T('타격 코치','Hitting Coach'),base:400,g:2.6,max:10,desc:T('홈런 확률 +1.2%','Home run chance +1.2%')},
- {id:'power',name:T('웨이트 트레이닝','Weight Training'),base:600,g:2.8,max:999,desc:T('홈런 배율 +2','Home run multiplier +2')},
+ {id:'power',name:T('웨이트 트레이닝','Weight Training'),base:600,g:2.8,max:20,desc:T('홈런 배율 +2','Home run multiplier +2')},
  {id:'multi',name:T('멀티볼','Multi-Ball'),base:8000,g:6,max:9,desc:T('한 번에 치는 공 +1','Balls per swing +1')},
- {id:'analyst',name:T('전력 분석관','Data Analyst'),base:8000,g:5,max:10,desc:T('관중 초당 수입의 5%를 타격으로 추가 (홈런이면 더 크게)','Batting earns 5% of crowd income per sec (more on home runs)')}
+ {id:'analyst',name:T('전력 분석관','Data Analyst'),base:8000,g:5,max:10,desc:T('관중 초당 수입의 20%를 타격에 추가 · 분석 완료 홈런이 더 자주','Batting earns 20% of crowd income per sec · analyzed home runs come sooner')}
 ];
 /* crowd: bought in the 관중 tab, each one earns coins per second (former player slots p0..p7 migrate on load) */
 const PLAYERS=[
@@ -754,12 +754,17 @@ const swingInt=()=>Math.max(.4,2*.92**S.lv.speed);
 const ballsPer=()=>1+S.lv.multi;
 const dblChance=()=>.15+.02*S.lv.eye+.03*CL('dbl');
 const avgMult=()=>{const h=hrChance(),d=dblChance();return h*hrMult()+d*2+(1-h-d)};
-const autoCps=live=>(basePow()+anB())*avgMult()*ballsPer()/(live?effInt():swingInt())*(live?fx():1);
-const autoPow=()=>(basePow()+anB())*fx();
+/* analyst (12/6 evening): its share of crowd income is a flat add per ball (home runs no longer multiply it), and every
+   anaK() swings the analysis is done: the next swing's first ball is a sure home run */
+const anaK=()=>S.lv.analyst?25-2*Math.min(10,S.lv.analyst):0;
+const avgMultA=()=>avgMult()+(anaK()?(hrMult()-avgMult())/(anaK()*ballsPer()):0);
+const autoCps=live=>(basePow()*avgMultA()+anB())*ballsPer()/(live?effInt():swingInt())*(live?fx():1);
+const autoPow=()=>basePow()*fx();
 /* analyst: batting also earns 5% per level of the crowd's per-second income. It is spread over the swings and balls
    of one second, then multiplied by the hit like any other power (a home run pays it many times over) */
-const anB=()=>cps()*.05*Math.min(10,S.lv.analyst)*effInt()/ballsPer();
-const clickPow=()=>(basePow()+anB()+cps()*tapPct())*fx();
+const anB=()=>cps()*.2*Math.min(10,S.lv.analyst)*effInt()/ballsPer();
+const clickPow=()=>basePow()*fx();
+const flatPow=auto=>(anB()+(auto?0:cps()*tapPct()))*fx();
 const target=()=>Math.round(1000*1.23**(S.wins*9+S.inning-1));
 const tCost=it=>Math.ceil(it.base*it.g**S.lv[it.id]*tDisc()*allDisc());
 const pDiscOf=id=>pDisc()*allDisc()*(has('sc_'+id)?.93:1);
@@ -1302,8 +1307,10 @@ function hit(n,auto,ev){
   const fw=$('fw').getBoundingClientRect();
   let[x,y]=auto?gamePt(138,134):gamePt(160,98);
   if(ev&&ev.clientX){x=ev.clientX-fw.left;y=ev.clientY-fw.top}
-  const p=auto?autoPow():clickPow();let amt=0,type='single';
-  for(let i=0;i<n;i++){const t=roll();if(t==='hr'){S.hrs++;amt+=p*hrMult();type='hr'}else if(t==='double'){S.doubles++;amt+=p*2;if(type==='single')type='double'}else amt+=p;if(!reduce&&i<12)launch(t)}
+  const p=auto?autoPow():clickPow(),fl=flatPow(auto);let amt=0,type='single',sure=false;
+  if(anaK()){S.ana=(S.ana||0)+1;if(S.ana>=anaK()){S.ana=0;sure=true}}
+  for(let i=0;i<n;i++){const t=sure&&i===0?'hr':roll();amt+=fl;if(t==='hr'){S.hrs++;amt+=p*hrMult();type='hr'}else if(t==='double'){S.doubles++;amt+=p*2;if(type==='single')type='double'}else amt+=p;if(!reduce&&i<12)launch(t)}
+  if(sure)setTimeout(()=>floatAt(x,y-22,T('분석 완료!','Analyzed!'),false),0);
   S.hits++;
   if(GB.armed){GB.armed=false;const t=performance.now();gbSchedule(t);gbLaunch(t)}
   SFX[type]();
