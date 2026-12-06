@@ -18,7 +18,6 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans KR",system-ui,sans-serif;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr);-webkit-tap-highlight-color:transparent}
-.board{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:10px max(16px,3vw);background:#151029;border-bottom:4px solid var(--line)}
 .brand{font:26px/1.05 "Black Han Sans",sans-serif;margin-right:auto;text-shadow:3px 3px 0 #000}
 .brand i{font-style:normal;color:var(--red)}
 .coins{display:flex;align-items:baseline;gap:8px}
@@ -123,18 +122,12 @@ canvas{display:block;width:100%;height:100%;object-fit:cover;object-position:50%
 .gauge.s4{background:var(--red);color:#fff;animation:gpulse .6s steps(2) infinite}.gauge.s4 .gb{border-color:#fff}.gauge.s4 .gb i{background:repeating-linear-gradient(90deg,var(--gold) 0 6px,#fff2a8 6px 8px)}.gauge.s4 b{color:var(--gold)}
 @media(prefers-reduced-motion:reduce){.gauge.s4{animation:none}}
 .row .ico,.row .cost{grid-row:1/span 3}
-.msw{grid-column:2;display:flex;align-items:center;gap:8px;margin-top:5px}
 .msb{flex:1;height:12px;background:#000;border:2px solid var(--line);padding:1px}
 .msb i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--gold) 0 6px,#c98f00 6px 8px)}
-.msb.near i{animation:blink .6s steps(2) infinite}
-.mst{font:9px var(--px);color:var(--gold);white-space:nowrap}
-.msg{display:grid;gap:6px;padding:10px 14px;background:#151029;border:3px solid #000;box-shadow:4px 4px 0 #000}
 .msh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font:15px "Black Han Sans",sans-serif}
 .msh b{font:11px var(--px);color:var(--gold);white-space:nowrap}
-.msg .msb{height:14px}
-.msg .note{margin:0}
 @media(min-width:860px){.game{grid-template-columns:minmax(0,1.35fr) minmax(320px,1fr);grid-template-rows:minmax(0,1fr)}.shop{border-top:0;border-left:4px solid var(--line)}}
-@media(max-width:600px){.brand{font-size:21px}.bar{width:64px}.board{gap:6px 12px}}
+@media(max-width:600px){.brand{font-size:21px}.bar{width:64px}}
 @media(prefers-reduced-motion:reduce){.call.on,.fl,.golden,.hint,.chips .fever{animation-duration:.01s;animation-iteration-count:1}}
 /* layout v2: full-height field with HUD on top, shop as a resizable bottom drawer on phones, side panel on wide screens */
 body{grid-template-rows:minmax(0,1fr);height:100dvh}
@@ -181,7 +174,7 @@ body{grid-template-rows:minmax(0,1fr);height:100dvh}
 /* theme v3 "night navy + light-tower orange", with a light pixel touch: 2px stepped corners, segmented bars, inset bevels */
 :root{--bg:#0f1a2e;--panel:#16253f;--panel2:#122038;--line:#22375c;--ink:#eef4ff;--mute:#93a7c9;--gold:#ff9a3c;--gold-d:#c9701c;--deep:#0a1222;--well:#060c18;
   --notch:polygon(4px 0,calc(100% - 4px) 0,calc(100% - 4px) 2px,calc(100% - 2px) 2px,calc(100% - 2px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 2px) calc(100% - 4px),calc(100% - 2px) calc(100% - 2px),calc(100% - 4px) calc(100% - 2px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 2px),2px calc(100% - 2px),2px calc(100% - 4px),0 calc(100% - 4px),0 4px,2px 4px,2px 2px,4px 2px)}
-.row,.row .ico,.row .cost,.tabs button,.qty button,.snd,.btn,.setp,.stat,.msg,.msb,.bar,.gauge .gb,.hud-tl .inn,.toast div{clip-path:var(--notch)}
+.row,.row .ico,.row .cost,.tabs button,.qty button,.snd,.btn,.setp,.stat,.msb,.bar,.gauge .gb,.hud-tl .inn,.toast div{clip-path:var(--notch)}
 .tabs button,.qty button,.snd,.btn,.gauge,.setp label,.msh{font-family:"Noto Sans KR",system-ui,sans-serif;font-weight:700}
 /* HUD */
 .hud-tl .coins b{color:var(--gold);text-shadow:2px 2px 0 var(--well)}
@@ -246,16 +239,14 @@ body{grid-template-rows:minmax(0,1fr);height:100dvh}
 .upt:hover:not(.off){background:#1b2d4c}.upt:active:not(.off){transform:translateY(2px)}.upt.off{cursor:default}.upt.off img{opacity:.45}
 .upt:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .upt img.bdg{position:absolute;left:1px;top:1px;width:20px;height:20px;margin:0}.upt.off img.bdg{opacity:.8}
-.stip .why{color:var(--mute);font-size:12px;margin-top:4px}
 .ticker.scoop{pointer-events:auto;cursor:pointer;box-shadow:inset 0 0 0 2px var(--gold),2px 2px 0 #000}
 .ticker.scoop .tag{background:var(--gold);color:#1d0f00}.ticker.scoop .tkx{color:var(--gold)}
 .ticker.scoop:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.mst.rd{color:var(--gold)}
 /* milestone + record cards */
-.msg,.stat{border:0;background:#0c1730;box-shadow:inset 0 0 0 2px var(--line)}
+.stat{border:0;background:#0c1730;box-shadow:inset 0 0 0 2px var(--line)}
 .msb{background:var(--well);border:0;padding:2px}
 .msb i{background:repeating-linear-gradient(90deg,var(--gold) 0 8px,#e07a20 8px 10px)}
-.mst,.msh b{color:var(--gold)}
+.msh b{color:var(--gold)}
 .btn{border:0;background:var(--line);box-shadow:inset 0 -3px 0 var(--panel)}
 .btn.solid{background:#c8303a;box-shadow:inset 0 -3px 0 #8a1a22}
 /* grit gauge: segmented well, colour per stage */
@@ -652,13 +643,11 @@ const nextFameCoins=()=>{const want=Math.max(S.career.total,fameFor(allCoins()))
 const tDisc=()=>.95**CL('trainer'),pDisc=()=>.95**CL('scout');
 const campCoins=()=>CL('camp')?10**(2+CL('camp')):0;
 const mult=()=>(1+winB()*S.wins)*cMult()*(performance.now()<GB.frenzy?gbX():1)*snackMul();
-/* ownership milestones: each threshold doubles that player's income; when every player reaches it, all income doubles too */
-const MS=[1,50,100,200,300,400];   // crowd tier x2 thresholds (12/6 evening: tier I at 1 so the shop has something from the start)
-const tier=n=>MS.filter(m=>n>=m).length;
-/* (12/6 evening) the per-type x2 at 25/50/100/200/300/400 is automatic again. The special shop sells the upgrades below.
-   SPECIAL SHOP, after Cookie Clicker's upgrade shop: five kinds, each opened by its own condition. A met condition stays
+/* crowd tiers: owning 1/50/100/200/300/400 of a type opens its next x2 in the special shop (bought in order, see below) */
+const MS=[1,50,100,200,300,400];
+/* SPECIAL SHOP, after Cookie Clicker's upgrade shop: six kinds, each opened by its own condition. A met condition stays
    met for good (S.career.ul), so later seasons see the tile from the start; purchases (S.sb) reset with the season.
-   tap gear: coins earned by tapping (career) · luck: golden balls caught (career) · combos: two crowd types at 15 each ·
+   crowd tiers: own 1/50/100… · tap gear: coins earned by tapping (career) · luck: golden balls caught (career) · combos: two crowd types at 15 each ·
    snacks: coins earned this season · scoops: tap a gold "scoop" line in the ticker (from the 2nd season on) */
 const ROMAN=['I','II','III','IV','V','VI'];
 const CAR=k=>(S.career&&S.career[k])||0;
@@ -689,22 +678,17 @@ const SCOOPS=[
 const SCOOP_P=.02,SCOOP_SEC=900;
 const SHOP=[];
 TAPG.forEach(([id,ko,en],k)=>{const need=k?10**(3+2*k):0;SHOP.push({id,ico:id,cat:'tap',k,name:T(ko,en),cost:()=>k?5*10**(4+2*k):100,ok:()=>CAR('tapE')>=need,
-  why:()=>need?T(`직접 탭해서 번 코인 ${fmt(need)}`,`${fmt(need)} coins earned by tapping`):T('처음부터','From the start'),
   eff:()=>T('탭할 때마다 관중 초당 수입의 <b class="up">1%</b>를 더 벌어요','Every tap also earns <b class="up">1%</b> of the crowd\'s income per sec')})});
 LUCK.forEach(([id,ko,en,n,c],k)=>SHOP.push({id,ico:id,cat:'luck',k,name:T(ko,en),cost:()=>c,ok:()=>CAR('gb')>=n,
-  why:()=>T(`황금 공 ${n}개 잡기`,`Catch ${n} golden balls`),
   eff:()=>id==='gglove'?T('황금 공 효과 시간 <b class="up">30초 → 60초</b>','Golden ball boost lasts <b class="up">60 s</b> instead of 30 s')
     :T('황금 공이 <b class="up">2배 자주</b> 나오고 <b class="up">2배 천천히</b> 날아가요','Golden balls show up <b class="up">twice as often</b> and fly <b class="up">twice as slowly</b>')}));
 PAIRS.forEach(([id,a,b,ko,en],k)=>SHOP.push({id,ico:id,cat:'pair',k,name:T(ko,en),cost:()=>Math.ceil(PAIR_F*PL_(b).base),ok:()=>(S.own[a]||0)>=PAIR_N&&(S.own[b]||0)>=PAIR_N,
-  why:()=>T(`${PL_(a).name}와 ${PL_(b).name}를 각각 ${PAIR_N}명 모으기`,`${PAIR_N} each of ${PL_(a).name} and ${PL_(b).name}`),
   eff:()=>T(`${PL_(a).name} 수입 <b class="up">×2</b><br>${PL_(b).name}는 ${PL_(a).name} 1명당 <b class="up">+1%</b> (지금 ${S.own[a]||0}명 → +${S.own[a]||0}%)`,
     `${PL_(a).name} income <b class="up">×2</b><br>${PL_(b).name} gets <b class="up">+1%</b> per ${PL_(a).name} (now ${S.own[a]||0} → +${S.own[a]||0}%)`)}));
 SNACKS.forEach(([id,ko,en,pc],k)=>{const need=5*10**(4+k);SHOP.push({id,ico:id,cat:'snack',k,name:T(ko,en),cost:()=>need*20,ok:()=>S.total>=need,
-  why:()=>T(`한 시즌에 코인 ${fmt(need)} 벌기`,`Earn ${fmt(need)} coins in one season`),
   eff:()=>T(`모든 수입 <b class="up">+${pc}%</b>`,`All income <b class="up">+${pc}%</b>`)})});
 SCOOPS.forEach(([t,ko,en],k)=>SHOP.push({id:'sc_'+t,ico:t==='disc'?'discount':t==='gold'?'goldplus':t,cat:'scoop',k,name:T(ko,en),
   cost:()=>Math.max(1e4,Math.ceil((cps()+autoCps())*SCOOP_SEC)),ok:()=>CAR('scoop')>k,
-  why:()=>T('중계 자막에 뜬 특종을 잡아서','Caught a scoop in the broadcast ticker'),
   eff:()=>t==='disc'?T('모든 구매 가격 <b class="up">−1%</b>','Everything you buy costs <b class="up">1% less</b>')
     :t==='gold'?T('황금 공 효과 <b class="up">×3 → ×3.3</b>','Golden ball boost <b class="up">×3 → ×3.3</b>')
     :T(`${PL_(t).name} 수입 <b class="up">+7%</b>, 가격 <b class="up">7% 할인</b>`,`${PL_(t).name} income <b class="up">+7%</b> and <b class="up">7% cheaper</b>`)}));
@@ -716,7 +700,6 @@ const UPN=[[T('응원 도구','Cheer Kit'),'#c98a4b'],[T('단체 티셔츠','Tea
 SH_CAT.tier=[T('관중 단계','Crowd tier'),'#c98a4b'];
 for(const p of PLAYERS)MS.forEach((n,k)=>SHOP.push({id:`t_${p.id}_${k}`,ico:p.id,cat:'tier',k,tc:UPN[k][1],prev:k?`t_${p.id}_${k-1}`:null,
   name:T(`${p.name}의 ${UPN[k][0]}`,`${p.name}: ${UPN[k][0]}`),cost:()=>Math.ceil(UPF*p.base*1.15**n*pDisc()),ok:()=>(S.own[p.id]||0)>=n,
-  why:()=>T(`${p.name} ${n}명 모으기`,`${n} ${p.name}`),
   eff:()=>T(`${p.name} 수입 <b class="up">×${MB()}</b> (지금 ×${xMB(tierB(p.id))} → ×${xMB(tierB(p.id)+1)})`,`${p.name} income <b class="up">×${MB()}</b> (now ×${xMB(tierB(p.id))} → ×${xMB(tierB(p.id)+1)})`)}));
 const tierB=id=>{let k=0;while(k<MS.length&&has(`t_${id}_${k}`))k++;return k};
 const SHOP_BY=Object.fromEntries(SHOP.map(it=>[it.id,it]));
@@ -766,9 +749,7 @@ const anB=()=>cps()*.2*Math.min(10,S.lv.analyst)*effInt()/ballsPer();
 const clickPow=()=>basePow()*fx();
 const flatPow=auto=>(anB()+(auto?0:cps()*tapPct()))*fx();
 const target=()=>Math.round(1000*1.23**(S.wins*9+S.inning-1));
-const tCost=it=>Math.ceil(it.base*it.g**S.lv[it.id]*tDisc()*allDisc());
 const pDiscOf=id=>pDisc()*allDisc()*(has('sc_'+id)?.93:1);
-const pCost=p=>Math.ceil(p.base*1.15**(S.own[p.id]||0)*pDiscOf(p.id));
 let buyN='1';try{buyN=localStorage.getItem('hrc-qty')||'1'}catch(e){}if(!['1','10','100','max'].includes(buyN))buyN='1';
 function bulk(kind,id){
   let lv,cap,unit;
@@ -813,7 +794,7 @@ function load(data){
 }
 
 /* ---------- 320x200 night ballpark with hand-pixelled sprites ---------- */
-const W=320,H=200,cv=$('cv'),M=cv.getContext('2d');M.imageSmoothingEnabled=false;let cx=M;
+const W=320,H=200,cv=$('cv'),M=cv.getContext('2d');M.imageSmoothingEnabled=false;
 const SPR={"pal":{"k":"#1a1220","B":"#4a2a16","b":"#7a4a26","h":"#a8703c","H":"#cf9a62","C":"#c9a67a","c":"#ecd2a6","x":"#fff0d6","R":"#7a1a22","r":"#c8303a","p":"#ee5a5a","P":"#ff9c8c","V":"#9a94b4","W":"#cfc9dc","w":"#f6f2ea","X":"#ffffff","s":"#e7b6bb","t":"#b9c4ee","n":"#1b2558","N":"#2c3d8c","u":"#4d66c4","Y":"#a07038","y":"#dcae6a","Z":"#f6dca8","m":"#ff9aa8","g":"#ffd23f","K":"#14141e","q":"#2a2a3c","Q":"#44445c","o":"#f29a2e","O":"#b85e10","L":"#ffc46a","G":"#6a3a18","j":"#9a5a28","J":"#c98a4c","l":"#f0c48a","f":"#e8b48a","F":"#c08a62"},"bearIdle":["kkkkkkk...........................","kkZyYkk...........................",".kkZyYkk..........................",".kkZyYkk..........................",".kkZyYkk........kkkkkkk...........","..kkZyYkk.kk..kkkkkkkkkkk.........","..kkZyYkkkkkkkkkpPprrrrkkk........","..kkZyYkkkhBkkpPpprrrrrrrkk.......","..kkZyYkkkcBkpPpprXXXrrrrrkk......","...kkyYkkkkkprpprrrrXWrrrrRkk.....","...kkyYkk.kkprrrrrrrXWrrrrRkkk....","...kkyYkk.kkrrrrrrrrrrrrrRRRkkk...","...kkyYkkkkRRRRRRRRRRRRRRRRRRRkk..","....kkyYkkrrRkkBBBBBBBBkkkkkkkk...","....kkyYkkrkkRkhbbkkbbbbkkbkkk....",".kkkkkyYkkrkkRkhbbXkbbbbXkcckkk...","kkkkkkyYkkrrrRkhbbkkbbbccccckKkk..","kpprrkkkkkkRRkkhmbbbbbcccccxkkk...","kprrkwXwWVkkkkbbbbbbbbccckcckk....","kRrrkwwwWVkkkkBbbbbbbBCcccCkk.....","kkRRkrrkkkkkkkkBBBBBBkkCCCkk......",".kkkkwXwWVkkkkkkkkkkkkkkkkkk......","..kkkwwWWVkrkkkkkkkwwWkpprrkk.....","....kkkkkkRrrpprrrrkkkkprrRkk.....",".....kkkkkkRRRrrrrrrrrkRRRRkk.....","........kkwkkkkRRRRRRRkkkkkk......","........kkwwwswkkkkkkkVVkkk.......","........kkWwwswwswwsWVVVkk........",".........kkWWsWWsWWsVVVkk.........",".........kkVVsWWsWWVVVVkk.........",".........kknnnnnnnnngnnkk.........","........kkknnnnnnnnnnnnkkk........",".......kkwwwwwwwwwwwwwwWVkk.......","......kkwwwwwwwwwwwwwwwWWVkk......","......kkwwwwwwwWWWWwwwwwWVkk......",".....kkwwwwwwWVkkkkkwwwwWWVkk.....",".....kkrwwwwWVkkkkkkkwwwwWVrkk....","....kkrwwwwWVkk.....kkwwwwWVrkk...","....kkrwwwwWVkk.....kkwwwwWVrkk...","....kkwwwwwWVkk.....kkwwwwWVVkk...","....kkWwwwWVVkk.....kkWwwwWVVkk...","....kkkVVVVVkkk.....kkkVVVVVkkk...","....kkprrrrRRkk.....kkprrrrRRkk...","....kkprrrrRRkk.....kkprrrrRRkk...","...kkkRRRRRRRkk.....kkRRRRRRRkk...","..kkkkkkkkkkkk......kkkkkkkkkkkk..",".kkpprrrrrRRkk.....kkpprrrrrrRRkk.",".kkRRRRRRRRRkk.....kkRRRRRRRRRRkk.",".kkwwwwwwwwwkk.....kkwwwwwwwwwwkk.","..kkkkkkkkkkk.......kkkkkkkkkkkk.."],"bearBody":["..................................","..................................","..................................","..................................","................kkkkkkk...........","..........kk..kkkkkkkkkkk.........",".........kkkkkkkpPprrrrkkk........","........kkhBkkpPpprrrrrrrkk.......","........kkcBkpPpprXXXrrrrrkk......",".........kkkprpprrrrXWrrrrRkk.....","..........kkprrrrrrrXWrrrrRkkk....","..........kkrrrrrrrrrrrrrRRRkkk...",".........kkRRRRRRRRRRRRRRRRRRRkk..","........kkrrRkkBBBBBBBBkkkkkkkk...","........kkrkkRkhbbkkbbbbkkbkkk....","........kkrkkRkhbbXkbbbbXkcckkk...","........kkrrrRkhbbkkbbbccccckKkk..",".........kkRRkkhmbbbbbcccccxkkk...",".........kkkkkbbbbbbbbccckcckk....","..........kkkkBbbbbbbBCcccCkk.....","............kkkBBBBBBkkCCCkk......","..........kkkkkkkkkkkkkkkkkk......",".........kkkwwwwwwwwwWkpprrkk.....","........kkwwwswwswwsWWkprrRkk.....","........kkwwwswwswwsWWkRRRRkk.....","........kkwwwswwswwsWWVkkkkk......","........kkwwwswwswwsWWVVkkk.......","........kkWwwswwswwsWVVVkk........",".........kkWWsWWsWWsVVVkk.........",".........kkVVsWWsWWVVVVkk.........",".........kknnnnnnnnngnnkk.........","........kkknnnnnnnnnnnnkkk........",".......kkwwwwwwwwwwwwwwWVkk.......","......kkwwwwwwwwwwwwwwwWWVkk......","......kkwwwwwwwWWWWwwwwwWVkk......",".....kkwwwwwwWVkkkkkwwwwWWVkk.....",".....kkrwwwwWVkkkkkkkwwwwWVrkk....","....kkrwwwwWVkk.....kkwwwwWVrkk...","....kkrwwwwWVkk.....kkwwwwWVrkk...","....kkwwwwwWVkk.....kkwwwwWVVkk...","....kkWwwwWVVkk.....kkWwwwWVVkk...","....kkkVVVVVkkk.....kkkVVVVVkkk...","....kkprrrrRRkk.....kkprrrrRRkk...","....kkprrrrRRkk.....kkprrrrRRkk...","...kkkRRRRRRRkk.....kkRRRRRRRkk...","..kkkkkkkkkkkk......kkkkkkkkkkkk..",".kkpprrrrrRRkk.....kkpprrrrrrRRkk.",".kkRRRRRRRRRkk.....kkRRRRRRRRRRkk.",".kkwwwwwwwwwkk.....kkwwwwwwwwwwkk.","..kkkkkkkkkkk.......kkkkkkkkkkkk.."],"pengM":[".....kkkkkkkk.....","....kNNuNNNNNk....","...kNuuNNXNNNNk...","...kNNNNXXXNNnk...","..knnnnnnnnnnnnk..","..kKqwwwwwwwwqKk..","..kKwkkwwwwkkwKk..","..kKwXkwwwwXkwKk..","..kKmwwwoowwwmKk..","...kKwwwOOwwwKk...","..kqkkKKKKKKkkqk..",".kqqkwtwtwtwtkqqk.",".kqqkwtwtwtwWkjjjk",".kqkwwtwtwtwWkjJjk","..kkwwtwtwtwWkjjjk","...knnnnngnnnkkkk.","...kwwwwwwwwWWk...","..kwwWkkkkkkwWWk..","..kwWk......kwWk..","..knnk......knnk..",".kooOk......kooOk.",".kkkk........kkkk."],"pengS":["...kkkkkk...","..kNNXNNNk..",".kNNXXXNNnk.",".knnnnnnnnk.",".kKwwwwwwKk.",".kKkwwwwkKk.",".kKmwoowmKk.","..kKwOOwKk..",".kqkKKKKkqk.","kqkwtwtwWkjk","kqkwtwtwWkJk",".kkwtwtwWkjk","..knnnnnnkk.","..kwWkkwWk..",".kook..kook.",".kkk....kkk."],"pitSet":[".........kkkkkkkk.....","........kNNuNNNNNk....",".......kNuuNNXNNNNk...",".......kNNNNXXXNNnk...","......knnnnnnnnnnnnk..","......kKqwwwwwwwwqKk..","......kKwkkwwwwkkwKk..","......kKwXkwwwwXkwKk..","......kKmwwwoowwwmKk..",".......kKwwwOOwwwKk...","......kqkkKKKKKKkkqk..",".....kqqkwtwjjjwtkqqk.",".....kqqkwtjJjjtwWkqqk",".....kqkwwtwjjjwWkqkjk","......kkwwtwtwtwWkjjjk",".......knnnnngnnnkkkk.",".......kwwwwwwwwWWk...","......kwwWkkkkkkwWWk..","......kwWk......kwWk..","......knnk......knnk..",".....kooOk......kooOk.",".....kkkk........kkkk."],"pitThrow":[".........kkkkkkkk.....",".kkk....kNNuNNNNNk....","kXXWk..kNuuNNXNNNNk...","kXWWk..kNNNNXXXNNnk...",".kqk..knnnnnnnnnnnnk..",".kqk..kKqwwwwwwwwqKk..",".kqk..kKwkkwwwwkkwKk..","..kq..kKwXkwwwwXkwKk..","..kq..kKmwwwoowwwmKk..",".......kKwwwOOwwwKk...","......kqkkKKKKKKkkkk..",".....kqqkwtwtwtwtkjjk.",".....kqqkwtwtwtwWkjJkk",".....kqkwwtwtwtwWkjjkk","......kkwwtwtwtwWkjjjk",".......knnnnngnnnkkkk.",".......kwwwwwwwwWWk...","......kwwWkkkkkkwWWk..","......kwWk......kwWk..","......knnk......knnk..",".....kooOk......kooOk.",".....kkkk........kkkk."],"catcher":["..........kkkkkk..........","........kkNNuuNNkk........",".......kNNuuuNNNNnk.......",".......kNNNNNNNNNnk.......",".......knnnnnnnnnnk.......","........kKKKKKKKKk........","....kkkkwwwwwwwwwwkkkk....","...kqqkwwnwwwwwwnwkjjjk...","..kqqqkwwwnwwwwnwwkjJJjk..","..kqqkwwwwwnwwnwwWkjjjjk..","...kkwwwwwwwnnwwWWkjjjk...","....kwwwwwwnwwnwWWkkkk....","....kWWWWWnWWWWnVVk.......","..kkkkkkkkkkkkkkkkkkkk....",".kwwwwWVk.....kwwwwWVk....",".kwwwwWVk.....kwwwwWVk....","kNNNNNnk......kNNNNNnk....","kNuNNNnk......kNuNNNnk....","koooOOk........koooOOk....","kkkkkk..........kkkkkk...."],"ump":["..........kkkkkk............","........kkqqqqqqkk..........",".......kqqQQqqqqqqk.........",".......kqQqqqqqqqqk.........","......kkqqqqqqqqqqkk........","......kfkkkkkkkkkkfk........",".......kqqqqqqqqqqk.........","........kFffffffFk..........","....kkkkkKKKKKKKKkkkkk......","..kkKKKKKKKKKKKKKKKKKKkk....",".kKKKKKKKKKKKKKKKKKKKKqqk...","kKKKKKKKKKKKKKKKKKKKKKqqqk..","kKKKKKKKKKKKKKKKKKKKKqqqqk..","kKKKKKKKKKKKKKKKKKKKKqqqqk..","kKKKKKKKKKKKKKKKKKKKKqqqqk..","kKKKKKKKKKKKKKKKKKKKKqqqqk..","kKKKKKKKKKKKKKKKKKKKKqqqqk..","kKKKKKKKKKKKKKKKKKKKKqqqqk..","kKKKKKKKKKKKKKKKKKKKKqqqqk..","kKKKKKKKKKKKKKKKKKKKKqqqqk.."],"pengMS":["....kkkkkkk....","...kNNuNXNNk...","..kNuNNXXXNnk..","..knnnnnnnnnk..","..kKwwwwwwwKk..","..kKkkwwwkkKk..","..kKXkwwwXkKk..","..kKmwwowwmKk..","...kKwwOwwKk...","..kqkKKKKKkqk..",".kqkwtwtwtWkjk.",".kqkwtwtwtWkjJk",".kkkwtwtwtWkjjk","...knnnngnnkkk.","...kwwwwwwWWk..","..kwWkkkkkwWk..","..knnk...knnk..",".kooOk...kooOk.",".kkkk.....kkkk."],"pengXS":["..kkkkk..",".kNNXNNk.",".knnnnnk.",".kKwwwKk.",".kKkwkKk.",".kKwowKk.","kqkKKKkqk","kqkwtWkjk",".kkwtWkjk","..knnnkk.",".kok.kok.",".kk...kk."],"pengMaster":["..................",".....NNuNNNNN.....","....NuuNNXNNNN....","....NNNNXXXNNn....","...nnnnnnnnnnnn...","...KqwwwwwwwwqK...","...KwkkwwwwkkwK...","...KwXkwwwwXkwK...","...KmwwwoowwwmK...","....KwwwOOwwwK....","...qkkKKKKKKkkq...","..qqkwtwtwtwtkqq..","..qqkwtwtwtwWkjjj.","..qkwwtwtwtwWkjJj.","...kwwtwtwtwWkjjj.","....nnnnngnnnkk...","....wwwwwwwwWW....","...wwW......wWW...","...wW........wW...","...nn........nn...","..ooO........ooO..",".................."],"bTorsoF":["...kkkkkkkkkk...",".kkwwwwwwwwwWWk.","kwwwswwswwsWWWVk","kwwwswwswwsWWVVk","kwwwswwswwsWWVVk","kwwwswwswwsWWVVk","kWwwswwswwsWVVVk",".kWWsWWsWWsVVVk.",".kVVsWWsWWVVVVk.",".knnnnnnnnngnnk.",".knnnnnnnnnnnnk."],"bTorsoB":["...kkkkkkkkkk...",".kkwwwwwwwwwWWk.","kwwwswrrrRsWWWVk","kwwwswwswRsWWVVk","kwwwswwsrwsWWVVk","kwwwswwrRwsWWVVk","kWwwswwrRwsWVVVk",".kWWsWWsWWsVVVk.",".kVVsWWsWWVVVVk.",".knnnnnnnnngnnk.",".knnnnnnnnnnnnk."],"bHead":[".......kkkkkkk........",".kk..kkpPprrrrkk......","khBkkpPpprrrrrrrk.....","kcBkpPpprXXXrrrrrk....",".kkprpprrrrXWrrrrRk...","..kprrrrrrrXWrrrrRk...","..krrrrrrrrrrrrrRRRkk.",".kRRRRRRRRRRRRRRRRRRRk","krrRkkBBBBBBBBkkkkkkk.","krkkRkhbbkkbbbbkkbk...","krkkRkhbbXkbbbbXkcck..","krrrRkhbbkkbbbccccckKk",".kRRkkhmbbbbbcccccxkk.",".kkkkbbbbbbbbccckcck..","....kBbbbbbbBCcccCk...","....kkBBBBBBkkCCCk....","......kkkkkk..kkk....."],"bSh":[".kkkk.","kpprrk","kprrRk","kRRRRk",".kkkk."],"bHips":["........kwwwwwwwwwwwwwwWVk........",".......kwwwwwwwwwwwwwwwWWVk.......",".......kwwwwwwwWWWWwwwwwWVk.......","......kwwwwwwWVkkkkkwwwwWWVk......"],"bLegB":["......krwwwwWVk..",".....krwwwwWVk...",".....krwwwwWVk...",".....kwwwwwWVk...",".....kWwwwWVVk...",".....kkVVVVVkk...",".....kprrrrRRk...",".....kprrrrRRk...",".....kRRRRRRRk...","...kkkkkkkkk.....","..kpprrrrrRRk....","..kRRRRRRRRRk....","..kwwwwwwwwwk....","...kkkkkkkkk....."],"bLegF":["...kwwwwWVrk.....","....kwwwwWVrk....","....kwwwwWVrk....","....kwwwwWVVk....","....kWwwwWVVk....","....kkVVVVVkk....","....kprrrrRRk....","....kprrrrRRk....","....kRRRRRRRk....","....kkkkkkkkkk...","...kpprrrrrrRRk..","...kRRRRRRRRRRk..","...kwwwwwwwwwwk..","....kkkkkkkkkk..."],"bLegLift":["kwwwwwWVk...","kwwwwwwWVk..",".kwwwwwwWVk.","..kkwwwwwWVk","....kwwwwWVk","...kwwwwWVk.","..kWwwwWVk..","..kkVVVVkk..","..kprrrRRk..",".kpprrrrRRk.",".kRRRRRRRRk.",".kwwwwwwwwk.","..kkkkkkkk.."],"bLegPivot":["..kwwwwWVk...","...kwwwwWVk..","...krwwwwWVk.","....krwwwwWVk","....kwwwwWVVk","...kwwwwWVVk.","..kWwwwWVVk..","..kkVVVVVkk..","..kprrrRRk...","..kprrrRk....",".kprrRRk.....","kpprrRk......","kRRRRk.......","kwwwk........",".kkk........."]};
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const shadeHex=(h,k)=>'#'+hex(h).map(v=>Math.min(255,Math.round(v*k)).toString(16).padStart(2,'0')).join('');
@@ -1950,7 +1931,6 @@ $('list').addEventListener('click',e=>{
     const p=PLAYERS.find(x=>x.id===id),before=S.own[id]||0;
     S.own[id]=before+o.n;
     if(before===0){toast(T(`${p.name} 영입!`,`${p.name} joined!`));tkEvent('join',p.id)}
-    const t0=tier(before),t1=tier(S.own[id]);
   }
   SFX.buy();
   update();
