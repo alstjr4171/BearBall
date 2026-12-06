@@ -653,7 +653,7 @@ const tDisc=()=>.95**CL('trainer'),pDisc=()=>.95**CL('scout');
 const campCoins=()=>CL('camp')?10**(2+CL('camp')):0;
 const mult=()=>(1+winB()*S.wins)*cMult()*(performance.now()<GB.frenzy?gbX():1)*snackMul();
 /* ownership milestones: each threshold doubles that player's income; when every player reaches it, all income doubles too */
-const MS=[25,50,100,200,300,400];
+const MS=[1,50,100,200,300,400];   // crowd tier x2 thresholds (12/6 evening: tier I at 1 so the shop has something from the start)
 const tier=n=>MS.filter(m=>n>=m).length;
 /* (12/6 evening) the per-type x2 at 25/50/100/200/300/400 is automatic again. The special shop sells the upgrades below.
    SPECIAL SHOP, after Cookie Clicker's upgrade shop: five kinds, each opened by its own condition. A met condition stays
@@ -688,8 +688,8 @@ const SCOOPS=[
   ['ufo','외계 팬클럽 회보','Alien Fan Newsletter','특종! 우주 팬클럽이 곰 타자 특집 회보를 발간했습니다.','Scoop! The space fan club put out a special issue on the bear.']];
 const SCOOP_P=.02,SCOOP_SEC=900;
 const SHOP=[];
-TAPG.forEach(([id,ko,en],k)=>{const need=10**(3+2*k);SHOP.push({id,ico:id,cat:'tap',k,name:T(ko,en),cost:()=>5*10**(4+2*k),ok:()=>CAR('tapE')>=need,
-  why:()=>T(`직접 탭해서 번 코인 ${fmt(need)}`,`${fmt(need)} coins earned by tapping`),
+TAPG.forEach(([id,ko,en],k)=>{const need=k?10**(3+2*k):0;SHOP.push({id,ico:id,cat:'tap',k,name:T(ko,en),cost:()=>k?5*10**(4+2*k):100,ok:()=>CAR('tapE')>=need,
+  why:()=>need?T(`직접 탭해서 번 코인 ${fmt(need)}`,`${fmt(need)} coins earned by tapping`):T('처음부터','From the start'),
   eff:()=>T('탭할 때마다 관중 초당 수입의 <b class="up">1%</b>를 더 벌어요','Every tap also earns <b class="up">1%</b> of the crowd\'s income per sec')})});
 LUCK.forEach(([id,ko,en,n,c],k)=>SHOP.push({id,ico:id,cat:'luck',k,name:T(ko,en),cost:()=>c,ok:()=>CAR('gb')>=n,
   why:()=>T(`황금 공 ${n}개 잡기`,`Catch ${n} golden balls`),
@@ -1788,7 +1788,7 @@ function markTab(){const t=$('t-con');if(t)t.classList.toggle('ready',(S.wins>=S
 let upKey='';
 function upRender(){const g=$('upg');if(!g)return;const av=shopAvail(),key=av.map(it=>it.id).join();
   if(key!==upKey||!g.firstChild){upKey=key;g.innerHTML=av.length?av.map(it=>`<button class="upt${it.cat==='scoop'?' sc':''}" data-k="s:${it.id}" style="--tc:${it.tc||SH_CAT[it.cat][1]}" aria-label="${it.name}"><img src="${ICONS[it.ico]}" data-ik="${it.ico}" alt="">${it.cat==='scoop'?`<img class="bdg" src="${ICONS.scoop}" data-ik="scoop" alt="">`:''}${it.cat==='tap'||it.cat==='tier'?`<em>${ROMAN[it.k]}</em>`:''}</button>`).join('')
-    :`<p class="none">${T('조건을 채우면 업그레이드가 여기 나타나요. 직접 탭해서 코인 벌기, 황금 공 잡기, 관중 두 종류 15명씩 모으기 …','Upgrades show up here as you meet their conditions: earn coins by tapping, catch golden balls, get two crowd types to 15 each …')}</p>`}
+    :''}
   for(const b of g.querySelectorAll('.upt')){const it=SHOP_BY[b.dataset.k.slice(2)];const off=!it||S.coins<it.cost();b.classList.toggle('off',off);b.setAttribute('aria-disabled',String(off))}}
 function contractFill(){if($('cmodal').hidden)return;const f=offer();
   $('c-sec').textContent=T(`${S.career.season}번째 시즌 성적`,`Season ${S.career.season} stats`);$('c-w').textContent=wl(S.wins);$('c-h').textContent=fmt(S.hits);$('c-hr').textContent=fmt(S.hrs);$('c-t').textContent=fmt(S.total);
@@ -1871,7 +1871,7 @@ function rowHTML(k,name,desc,extra){return `<button class="row" data-k="${k}"><i
 function renderList(){
   hideTip();const L=$('list');
   if(tab==='train')L.innerHTML=qtyHTML()+TRAIN.map(it=>rowHTML('t:'+it.id,it.name,it.desc)).join('');
-  else if(tab==='play')L.innerHTML=qtyHTML()+`<div class="ups"><h5>${T('특별 상점','Special shop')}</h5><div class="upg" id="upg"></div></div>`+PLAYERS.map(p=>rowHTML('p:'+p.id,p.name,'','<span class="msw"><span class="msb"><i></i></span><span class="mst"></span></span>')).join('');
+  else if(tab==='play')L.innerHTML=qtyHTML()+`<div class="ups"><h5>${T('특별 상점','Special shop')}</h5><div class="upg" id="upg"></div></div>`+PLAYERS.map(p=>rowHTML('p:'+p.id,p.name,'')).join('');
   else if(tab==='con'){L.innerHTML=conHTML();$('cs-open').onclick=openContract;$('cs-tree').onclick=treeOpen}
   else{
     L.innerHTML=`<p class="sech">${T('현재 능력치','Current stats')}</p><div class="stats" id="r-cur"></div><p class="sech">${T('기록','Records')}</p><div class="stats">
@@ -1986,10 +1986,9 @@ function update(){
     const[kind,id]=bt.dataset.k.split(':');let c,lv,maxed=false;
     const o=bulk(kind,id);
     if(kind==='t'){lv=S.lv[id];bt.querySelector('small').textContent='Lv'+lv}
-    else{const p=PLAYERS.find(x=>x.id===id);lv=S.own[id]||0;bt.querySelector('small').textContent='x'+lv;const t=tierB(id),nx=MS[t],pv=MS[t-1]||0,rd=!!nx&&lv>=nx;
+    else{const p=PLAYERS.find(x=>x.id===id);lv=S.own[id]||0;bt.querySelector('small').textContent='x'+lv;const t=tierB(id);
       bt.querySelector('.ds').textContent=T(`1명당 초당 ${fmt1(pEach(p))}`,`${fmt1(pEach(p))}/sec each`)+(t?T(` · 수입 ×${xMB(t)}`,` · income ×${xMB(t)}`):'');
-      const pr=nx?Math.min(1,Math.max(0,(lv-pv)/(nx-pv))):1,bar=bt.querySelector('.msb');bar.firstChild.style.width=pr*100+'%';bar.classList.toggle('near',!!nx&&pr>=.8);
-      const mt=bt.querySelector('.mst');mt.textContent=!nx?'MAX':rd?`★ ×${xMB(t+1)}`:`${lv}/${nx} ▶ ×${xMB(t+1)}`;mt.classList.toggle('rd',rd)}
+}
     bt.querySelector('.cost').textContent=o.maxed?'MAX':(o.n>1?'+'+o.n+'\n':'')+fmt(o.cost);
     const off=!!o.maxed||!o.ok;bt.classList.toggle('off',off);bt.setAttribute('aria-disabled',String(off));
   }

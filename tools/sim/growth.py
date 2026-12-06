@@ -44,6 +44,17 @@ class Rec(G2):
                 s.bulk(kind, k)
         return s
 
+    def items(s):
+        out = shop2.G2.items(s)
+        for p, c in _PL:
+            b = BASEP[p]
+            for k, n in enumerate(_MS):
+                id = TIER_ID[p][k]
+                if id in s.sb: continue
+                if s.own[p] >= n: out.append((id, math.ceil(float(os.environ.get('UPF', 8)) * b * 1.15 ** n * .95 ** s.CL('scout')), True))
+                break
+        return out
+
     def bulk(s, kind, k):
         # like the in-game Max button: keep buying the same thing while one more costs under 5% of the coins on hand
         if kind == 'p':
@@ -72,7 +83,8 @@ import bisect
 import os
 FAMEB = float(os.environ.get('FAME', .05)); WINB = float(os.environ.get('WINB', .3)); GLOBAL = os.environ.get('GLOBAL', '1') == '1'
 CBRT = float(os.environ.get('CBRT', 0))
-_MS = econ.MS
+_MS = [int(x) for x in os.environ.get('MS', '1,5,25,50,100,200').split(',')]
+TIER_ID = {p: [f't_{p}_{k}' for k in range(6)] for p, c in _PL}
 
 
 def _prep(s):
@@ -91,7 +103,9 @@ def _income(s, lv=None, own=None, sb=None):
     k = s._k; MB = s._MB
     tot = 0; ts = {}; g = 99
     for p, c in _PL:
-        n = own[p]; tot += n; t = bisect.bisect_right(_MS, n); ts[p] = t
+        n = own[p]; tot += n; t = 0
+        while t < 6 and TIER_ID[p][t] in sb: t += 1
+        ts[p] = t
         if t < g: g = t
     ch = (tot >= 150) + (tot >= 300) + (tot >= 450) + (tot >= 600)
     m = (1 + (WINB + WINB / 6 * k['trust']) * s.wins) * s._cm * (1 + .05 * k['fullhouse'] * ch)

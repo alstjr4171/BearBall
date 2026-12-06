@@ -6,7 +6,7 @@ import math, sys, econ, newbal
 from econ import Game, PL, tier, fmt
 
 TAPS = 3.0
-TAPG = [('grip', 1e3, 5e4), ('wrist', 1e5, 5e6), ('donut', 1e7, 5e8), ('spikes', 1e9, 5e10), ('hof', 1e11, 5e12)]
+TAPG = [('grip', 0, 100), ('wrist', 1e5, 5e6), ('donut', 1e7, 5e8), ('spikes', 1e9, 5e10), ('hof', 1e11, 5e12)]
 LUCK = [('lucky7', 7, 7777777), ('charm', 27, 777777777), ('gglove', 77, 77777777777)]
 PAIRS = [('kidszone', 'kid', 'family'), ('union', 'student', 'leader'), ('company', 'worker', 'season'),
          ('mascotdance', 'mascot', 'band'), ('vipufo', 'vip', 'ufo')]
