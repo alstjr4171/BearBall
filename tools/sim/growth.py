@@ -84,6 +84,7 @@ import os
 FAMEB = float(os.environ.get('FAME', .05)); WINB = float(os.environ.get('WINB', .3)); GLOBAL = os.environ.get('GLOBAL', '1') == '1'
 CBRT = float(os.environ.get('CBRT', 0))
 ANA_NEW = os.environ.get('ANA', '1') == '1'
+BK = float(os.environ.get('BK', 1)); IDLE = os.environ.get('IDLE', '0') == '1'; BEXP = os.environ.get('BEXP', '0') == '1'
 _MS = [int(x) for x in os.environ.get('MS', '1,5,25,50,100,200').split(',')]
 TIER_ID = {p: [f't_{p}_{k}' for k in range(6)] for p, c in _PL}
 
@@ -120,7 +121,7 @@ def _income(s, lv=None, own=None, sb=None):
     for p, c in _PL:
         n = own[p]
         if n: cps += n * c * MB ** ts[p] * fan * pm.get(p, 1)
-    bp = 2 * (1 + lv['bat']) * 2 ** (lv['bat'] // 10) * m
+    bp = BK * (1 + lv['bat']) * (2 ** (lv['bat'] // 10) if BEXP else 1) * m
     si = max(.4, 2 * .92 ** lv['speed']); ei = max(.25, si / s.G); gb = max(1, .25 / (si / s.G)); balls = 1 + lv['multi']
     an = cps * econ.AN_K * min(10, lv['analyst']) * ei / balls
     h = .03 + .012 * lv['coach'] + .1 * k['batking']; d = .15 + .02 * lv['eye'] + .03 * k['dbl']; hm = 10 + 2 * lv['power'] + 4 * k['hrb']
@@ -136,6 +137,7 @@ def _income(s, lv=None, own=None, sb=None):
         if id in sb: tp += .01
     tap = shop2.TAPS * ((bp * avgA + an + cps * tp) if ANA_NEW else (bp + an + cps * tp) * avg) * gb
     f = 2 ** (('lucky7' in sb) + ('charm' in sb)); gm = 1 + 2 * (60 if 'gglove' in sb else 30) / (210 / f)
+    if IDLE: gm = 1; tap = 0
     s._tap = tap * gm
     return cps * gm, (auto + tap) * gm
 

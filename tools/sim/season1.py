@@ -1,6 +1,6 @@
 """First-season pacing with the current settings: python3 season1.py (MS, ANK, UPF, CBRT … env vars as in growth.py)."""
 import os,sys
-os.environ.update(GLOBAL='0',WINB='.1',FAME='.02',CBRT=os.environ.get('CBRT','1e9'),MS=os.environ.get('MS','1,50,100,200,300,400'),ANK=os.environ.get('ANK','.2'))
+os.environ.update(GLOBAL='0',WINB='.1',FAME='.02',CBRT=os.environ.get('CBRT','1e9'),MS=os.environ.get('MS','1,50,100,200,300,400'),ANK=os.environ.get('ANK','.05'))
 sys.path.insert(0,'.')
 import growth
 from growth import Rec

@@ -567,7 +567,7 @@ const TRAIN=[
  {id:'coach',name:T('타격 코치','Hitting Coach'),base:400,g:2.6,max:10,desc:T('홈런 확률 +1.2%','Home run chance +1.2%')},
  {id:'power',name:T('웨이트 트레이닝','Weight Training'),base:600,g:2.8,max:20,desc:T('홈런 배율 +2','Home run multiplier +2')},
  {id:'multi',name:T('멀티볼','Multi-Ball'),base:8000,g:6,max:9,desc:T('한 번에 치는 공 +1','Balls per swing +1')},
- {id:'analyst',name:T('전력 분석관','Data Analyst'),base:8000,g:5,max:10,desc:T('관중 초당 수입의 20%를 타격에 추가 · 분석 완료 홈런이 더 자주','Batting earns 20% of crowd income per sec · analyzed home runs come sooner')}
+ {id:'analyst',name:T('전력 분석관','Data Analyst'),base:8000,g:5,max:10,desc:T('관중 초당 수입의 5%를 타격에 추가 · 분석 완료 홈런이 더 자주','Batting earns 5% of crowd income per sec · analyzed home runs come sooner')}
 ];
 /* crowd: bought in the 관중 tab, each one earns coins per second (former player slots p0..p7 migrate on load) */
 const PLAYERS=[
@@ -728,7 +728,8 @@ const gDecay=()=>20*(1-.1*CL('cheer'));
 const gS=()=>grit>=GRIT_MAX?4:grit>=70?3:grit>=45?2:grit>=20?1:0;
 const feverOn=()=>gS()>=4;
 /* auto batting: the bear swings on his own; clicks add extra swings on top */
-const basePow=()=>2*(1+S.lv.bat)*2**Math.floor(S.lv.bat/10)*mult();
+/* batting is the 'click' of this game: kept small next to the crowd, like Cookie Clicker (12/6 evening) */
+const basePow=()=>(1+S.lv.bat)*mult();
 const gMul=()=>1+grit/GRIT_MAX;
 const effInt=()=>Math.max(.25,swingInt()/gMul());
 const gritBonus=()=>Math.max(1,.25/(swingInt()/gMul()));
@@ -745,7 +746,7 @@ const autoCps=live=>(basePow()*avgMultA()+anB())*ballsPer()/(live?effInt():swing
 const autoPow=()=>basePow()*fx();
 /* analyst: batting also earns 5% per level of the crowd's per-second income. It is spread over the swings and balls
    of one second, then multiplied by the hit like any other power (a home run pays it many times over) */
-const anB=()=>cps()*.2*Math.min(10,S.lv.analyst)*effInt()/ballsPer();
+const anB=()=>cps()*.05*Math.min(10,S.lv.analyst)*effInt()/ballsPer();
 const clickPow=()=>basePow()*fx();
 const flatPow=auto=>(anB()+(auto?0:cps()*tapPct()))*fx();
 const target=()=>Math.round(1000*1.23**(S.wins*9+S.inning-1));
