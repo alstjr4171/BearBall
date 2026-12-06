@@ -245,6 +245,11 @@ body{grid-template-rows:minmax(0,1fr);height:100dvh}
 .upt em{position:absolute;right:3px;bottom:1px;font:9px var(--px);font-style:normal;color:var(--tc);text-shadow:1px 1px 0 #000}
 .upt:hover:not(.off){background:#1b2d4c}.upt:active:not(.off){transform:translateY(2px)}.upt.off{cursor:default}.upt.off img{opacity:.45}
 .upt:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.upt img.bdg{position:absolute;left:1px;top:1px;width:20px;height:20px;margin:0}.upt.off img.bdg{opacity:.8}
+.stip .why{color:var(--mute);font-size:12px;margin-top:4px}
+.ticker.scoop{pointer-events:auto;cursor:pointer;box-shadow:inset 0 0 0 2px var(--gold),2px 2px 0 #000}
+.ticker.scoop .tag{background:var(--gold);color:#1d0f00}.ticker.scoop .tkx{color:var(--gold)}
+.ticker.scoop:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .mst.rd{color:var(--gold)}
 /* milestone + record cards */
 .msg,.stat{border:0;background:#0c1730;box-shadow:inset 0 0 0 2px var(--line)}
@@ -594,8 +599,8 @@ const shakeBtns=document.querySelectorAll('[data-shake]');const shakeSync=()=>{f
 for(const b of shakeBtns)b.onclick=()=>{shakeOn=b.dataset.shake==='1';try{localStorage.setItem('hrc-shake',shakeOn?'1':'0')}catch(e){}shakeSync();SFX.buy&&SFX.buy()};
 for(const b of document.querySelectorAll('[data-lang]')){b.setAttribute('aria-pressed',String((b.dataset.lang==='en')===EN));
   b.onclick=()=>{try{localStorage.setItem('hrc-lang',b.dataset.lang)}catch(e){}location.reload()}}
-const freshCareer=()=>({season:1,total:0,bank:0,signed:0,best:0,earned:0,cl:{}});
-const fresh=()=>({coins:0,total:0,hits:0,hrs:0,doubles:0,wins:0,inning:1,prog:0,golden:0,gauge:0,offered:0,career:freshCareer(),lv:{bat:0,speed:0,eye:0,coach:0,power:0,focus:0,multi:0,routine:0,analyst:0},own:{},pe:{},up:{},t:Date.now()});
+const freshCareer=()=>({season:1,total:0,bank:0,signed:0,best:0,earned:0,cl:{},ul:{},tapE:0,gb:0,scoop:0});
+const fresh=()=>({coins:0,total:0,hits:0,hrs:0,doubles:0,wins:0,inning:1,prog:0,golden:0,gauge:0,offered:0,sb:{},career:freshCareer(),lv:{bat:0,speed:0,eye:0,coach:0,power:0,focus:0,multi:0,routine:0,analyst:0},own:{},pe:{},up:{},t:Date.now()});
 let S=fresh(),fever=0,tab='train',hinted=false,gTimer=null,gHide=null;
 const KEY='homerun-clicker-v1';
 /* career (kept across seasons): every 억 of contract money ever signed adds +10% to all income; clauses are bought with
@@ -642,22 +647,79 @@ const offerAt=w=>{if(w<SEASON_WINS)return{base:0,rec:0,all:0};const base=Math.ma
 const offer=()=>offerAt(S.wins).all;
 const tDisc=()=>.95**CL('trainer'),pDisc=()=>.95**CL('scout');
 const campCoins=()=>CL('camp')?10**(2+CL('camp')):0;
-const mult=()=>(1+winB()*S.wins)*cMult()*(performance.now()<GB.frenzy?GB_X:1);
+const mult=()=>(1+winB()*S.wins)*cMult()*(performance.now()<GB.frenzy?gbX():1)*snackMul();
 /* ownership milestones: each threshold doubles that player's income; when every player reaches it, all income doubles too */
 const MS=[25,50,100,200,300,400];
 const tier=n=>MS.filter(m=>n>=m).length;
 const gTier=()=>tier(Math.min(...PLAYERS.map(p=>S.own[p.id]||0)));
-/* special shop: each crowd type's x2 at 25/50/100/200/300/400 owned is no longer automatic. Reaching the count unlocks
-   an upgrade (bought in order) that costs UPF x the price of that unit; the all-types milestone above stays automatic */
-const UPF=8;
-const UPN=[[T('응원 도구','Cheer Kit'),'#c98a4b'],[T('단체 티셔츠','Team Tees'),'#c9d3e0'],[T('응원가 합창','Chant Choir'),'#ffd23f'],
-  [T('카드섹션','Card Stunt'),'#e2445c'],[T('대형 현수막','Giant Banner'),'#4f9bff'],[T('전설의 응원단','Legendary Squad'),'#b98cff']];
+/* (12/6 evening) the per-type x2 at 25/50/100/200/300/400 is automatic again. The special shop sells the upgrades below.
+   SPECIAL SHOP, after Cookie Clicker's upgrade shop: five kinds, each opened by its own condition. A met condition stays
+   met for good (S.career.ul), so later seasons see the tile from the start; purchases (S.sb) reset with the season.
+   tap gear: coins earned by tapping (career) · luck: golden balls caught (career) · combos: two crowd types at 15 each ·
+   snacks: coins earned this season · scoops: tap a gold "scoop" line in the ticker (from the 2nd season on) */
 const ROMAN=['I','II','III','IV','V','VI'];
-const upN=id=>(S.up&&S.up[id])||0;
-const upNext=p=>{const k=upN(p.id);return k<MS.length?{p,k,need:MS[k],cost:Math.ceil(UPF*p.base*1.15**MS[k]*pDisc()),open:(S.own[p.id]||0)>=MS[k]}:null};
-const upAvail=()=>PLAYERS.map(upNext).filter(u=>u&&u.open).sort((a,b)=>a.cost-b.cost);
-const upName=u=>T(`${u.p.name}의 ${UPN[u.k][0]}`,`${u.p.name}: ${UPN[u.k][0]}`);
-const pEach=p=>p.cps*MB()**upN(p.id)*MB()**gTier()*mult()*(1+.25*CL('fanclub'));
+const CAR=k=>(S.career&&S.career[k])||0;
+const has=id=>!!(S.sb&&S.sb[id]);
+const SH_CAT={tap:[T('손맛 장비','Tap gear'),'#ff8f3a'],luck:[T('행운','Luck'),'#ffd23f'],pair:[T('관중 조합','Crowd combo'),'#b98cff'],
+  snack:[T('구장 간식','Ballpark snack'),'#ff6b8a'],scoop:[T('특종','Scoop'),'#4f9bff']};
+const PL_=id=>PLAYERS.find(x=>x.id===id);
+const TAPG=[['grip','미끄럼 방지 장갑','Grip Gloves'],['wrist','손목 보호대','Wrist Guard'],['donut','연습용 도넛 배트','Donut Bat'],['spikes','맞춤 스파이크','Custom Spikes'],['hof','명예의 전당 배트','Hall of Fame Bat']];
+const LUCK=[['lucky7','럭키 세븐','Lucky Seven',7,7777777],['charm','행운의 부적','Lucky Charm',27,777777777],['gglove','황금 장갑','Golden Glove',77,77777777777]];
+const PAIRS=[['kidszone','kid','family','키즈존','Kids Zone'],['union','student','leader','연합 응원단','United Cheer'],['company','worker','season','회사 단체관람','Company Outing'],
+  ['mascotdance','mascot','band','마스코트 댄스타임','Mascot Dance Time'],['vipufo','vip','ufo','우주 VIP 라운지','Space VIP Lounge']];
+const PAIR_N=15,PAIR_F=50;
+const SNACKS=[['popcorn','팝콘','Popcorn',1],['hotdog','핫도그','Hot Dog',2],['slush','슬러시','Slushie',3],['helmetice','헬멧 아이스크림','Helmet Sundae',3],
+  ['tteok','떡볶이','Tteokbokki',4],['squid','구운 오징어','Grilled Squid',4],['chicken','치킨','Fried Chicken',5],['cake','우승 기념 케이크','Pennant Cake',5]];
+const SCOOPS=[
+  ['kid','꼬마 팬 사인회',"Kids' Signing Day",'특종! 동네 꼬마 팬들이 곰 타자 사인회에 줄을 섰습니다.','Scoop! The neighborhood kids are lining up for a signing with the bear.'],
+  ['student','밤샘 응원 연습','All-Night Practice','특종! 대학생 응원단이 밤샘 응원 연습에 들어갔습니다.','Scoop! The college cheer squad is rehearsing all night long.'],
+  ['worker','경기 날 칼퇴','Game-Day Clock-Out','특종! 직장인들 사이에 "경기 날은 칼퇴" 운동이 번지고 있습니다.','Scoop! "Leave on time on game day" is spreading through offices.'],
+  ['disc','구단 공동구매','Club Bulk Deal','특종! 구단이 장비와 좌석 공동구매 계약을 맺었습니다.','Scoop! The club just signed a bulk deal for gear and seats.'],
+  ['family','가족 할인의 날','Family Day','특종! 구단이 주말 가족 할인의 날을 만든다는 소식입니다.','Scoop! Word is the club is adding a weekend family discount day.'],
+  ['mascot','마스코트 새 탈','New Mascot Suit','특종! 마스코트가 몰래 새 탈을 맞췄다는 제보입니다.','Scoop! Sources say the mascot secretly ordered a brand-new suit.'],
+  ['leader','응원단장 방송 출연','Captain on TV','특종! 열혈 응원단장이 아침 방송에 출연합니다.','Scoop! The cheer captain will be on morning TV.'],
+  ['gold','황금 공의 비밀','Golden Ball Secret','특종! 황금 공에 숨겨진 제작 비밀이 밝혀졌습니다.','Scoop! The secret behind the golden ball has been revealed.'],
+  ['band','응원가 음원 발매','Chant Single','특종! 응원 밴드의 응원가가 음원 차트에 올랐습니다.','Scoop! The cheer band\'s chant just hit the music charts.'],
+  ['season','시즌권 매진','Sold-Out Passes','특종! 내년 시즌권이 하루 만에 매진됐습니다.','Scoop! Next year\'s season tickets sold out in a single day.'],
+  ['vip','스카이박스 증축','Skybox Expansion','특종! VIP 스카이박스 증축 공사가 시작된다고 합니다.','Scoop! Construction on a bigger VIP skybox starts soon.'],
+  ['ufo','외계 팬클럽 회보','Alien Fan Newsletter','특종! 우주 팬클럽이 곰 타자 특집 회보를 발간했습니다.','Scoop! The space fan club put out a special issue on the bear.']];
+const SCOOP_P=.02,SCOOP_SEC=900;
+const SHOP=[];
+TAPG.forEach(([id,ko,en],k)=>{const need=10**(3+2*k);SHOP.push({id,ico:id,cat:'tap',k,name:T(ko,en),cost:()=>5*10**(4+2*k),ok:()=>CAR('tapE')>=need,
+  why:()=>T(`직접 탭해서 번 코인 ${fmt(need)}`,`${fmt(need)} coins earned by tapping`),
+  eff:()=>T('탭할 때마다 관중 초당 수입의 <b class="up">1%</b>를 더 벌어요','Every tap also earns <b class="up">1%</b> of the crowd\'s income per sec')})});
+LUCK.forEach(([id,ko,en,n,c],k)=>SHOP.push({id,ico:id,cat:'luck',k,name:T(ko,en),cost:()=>c,ok:()=>CAR('gb')>=n,
+  why:()=>T(`황금 공 ${n}개 잡기`,`Catch ${n} golden balls`),
+  eff:()=>id==='gglove'?T('황금 공 효과 시간 <b class="up">30초 → 60초</b>','Golden ball boost lasts <b class="up">60 s</b> instead of 30 s')
+    :T('황금 공이 <b class="up">2배 자주</b> 나오고 <b class="up">2배 천천히</b> 날아가요','Golden balls show up <b class="up">twice as often</b> and fly <b class="up">twice as slowly</b>')}));
+PAIRS.forEach(([id,a,b,ko,en],k)=>SHOP.push({id,ico:id,cat:'pair',k,name:T(ko,en),cost:()=>Math.ceil(PAIR_F*PL_(b).base),ok:()=>(S.own[a]||0)>=PAIR_N&&(S.own[b]||0)>=PAIR_N,
+  why:()=>T(`${PL_(a).name}와 ${PL_(b).name}를 각각 ${PAIR_N}명 모으기`,`${PAIR_N} each of ${PL_(a).name} and ${PL_(b).name}`),
+  eff:()=>T(`${PL_(a).name} 수입 <b class="up">×2</b><br>${PL_(b).name}는 ${PL_(a).name} 1명당 <b class="up">+1%</b> (지금 ${S.own[a]||0}명 → +${S.own[a]||0}%)`,
+    `${PL_(a).name} income <b class="up">×2</b><br>${PL_(b).name} gets <b class="up">+1%</b> per ${PL_(a).name} (now ${S.own[a]||0} → +${S.own[a]||0}%)`)}));
+SNACKS.forEach(([id,ko,en,pc],k)=>{const need=5*10**(4+k);SHOP.push({id,ico:id,cat:'snack',k,name:T(ko,en),cost:()=>need*20,ok:()=>S.total>=need,
+  why:()=>T(`한 시즌에 코인 ${fmt(need)} 벌기`,`Earn ${fmt(need)} coins in one season`),
+  eff:()=>T(`모든 수입 <b class="up">+${pc}%</b>`,`All income <b class="up">+${pc}%</b>`)})});
+SCOOPS.forEach(([t,ko,en],k)=>SHOP.push({id:'sc_'+t,ico:t==='disc'?'discount':t==='gold'?'goldplus':t,cat:'scoop',k,name:T(ko,en),
+  cost:()=>Math.max(1e4,Math.ceil((cps()+autoCps())*SCOOP_SEC)),ok:()=>CAR('scoop')>k,
+  why:()=>T('중계 자막에 뜬 특종을 잡아서','Caught a scoop in the broadcast ticker'),
+  eff:()=>t==='disc'?T('모든 구매 가격 <b class="up">−1%</b>','Everything you buy costs <b class="up">1% less</b>')
+    :t==='gold'?T('황금 공 효과 <b class="up">×3 → ×3.3</b>','Golden ball boost <b class="up">×3 → ×3.3</b>')
+    :T(`${PL_(t).name} 수입 <b class="up">+7%</b>, 가격 <b class="up">7% 할인</b>`,`${PL_(t).name} income <b class="up">+7%</b> and <b class="up">7% cheaper</b>`)}));
+const SHOP_BY=Object.fromEntries(SHOP.map(it=>[it.id,it]));
+const shopAvail=()=>SHOP.filter(it=>S.career.ul&&S.career.ul[it.id]&&!has(it.id)).sort((a,b)=>a.cost()-b.cost());
+/* effects */
+const tapPct=()=>TAPG.filter(([id])=>has(id)).length*.01;
+const gbFreq=()=>2**(has('lucky7')+has('charm'));
+const gbSec=()=>has('gglove')?60:GB_SEC;
+const gbX=()=>has('sc_gold')?3.3:GB_X;
+const snackMul=()=>SNACKS.reduce((m,[id,,,pc])=>has(id)?m*(1+pc/100):m,1);
+const pairMul=id=>{let m=1;for(const[pid,a,b]of PAIRS)if(has(pid)){if(id===a)m*=2;else if(id===b)m*=1+.01*(S.own[a]||0)}return m};
+const allDisc=()=>has('sc_disc')?.99:1;
+/* unlock check: a condition met for the first time opens the tile for good */
+function shopScan(){if(!S.career.ul)S.career.ul={};const nw=SHOP.filter(it=>!S.career.ul[it.id]&&it.ok());if(!nw.length)return;
+  for(const it of nw)S.career.ul[it.id]=1;upKey='';
+  const it=nw[0];toast(T(`특별 상점에 새 업그레이드: ${it.name}${nw.length>1?` 외 ${nw.length-1}개`:''}`,`New in the special shop: ${it.name}${nw.length>1?` +${nw.length-1} more`:''}`),true);tkEvent('shopnew',it)}
+const pEach=p=>p.cps*MB()**tier(S.own[p.id]||0)*MB()**gTier()*mult()*(1+.25*CL('fanclub'))*pairMul(p.id)*(has('sc_'+p.id)?1.07:1);
 const cps=()=>PLAYERS.reduce((a,p)=>a+(S.own[p.id]||0)*pEach(p),0);
 const hrChance=()=>.03+.012*S.lv.coach+.1*CL('batking');
 const hrMult=()=>10+2*S.lv.power+4*CL('hrb');
@@ -683,15 +745,16 @@ const autoPow=()=>(basePow()+anB())*fx();
 /* analyst: batting also earns 5% per level of the crowd's per-second income. It is spread over the swings and balls
    of one second, then multiplied by the hit like any other power (a home run pays it many times over) */
 const anB=()=>cps()*.05*Math.min(10,S.lv.analyst)*effInt()/ballsPer();
-const clickPow=()=>(basePow()+anB())*fx();
+const clickPow=()=>(basePow()+anB()+cps()*tapPct())*fx();
 const target=()=>Math.round(1000*1.23**(S.wins*9+S.inning-1));
-const tCost=it=>Math.ceil(it.base*it.g**S.lv[it.id]*tDisc());
-const pCost=p=>Math.ceil(p.base*1.15**(S.own[p.id]||0)*pDisc());
+const tCost=it=>Math.ceil(it.base*it.g**S.lv[it.id]*tDisc()*allDisc());
+const pDiscOf=id=>pDisc()*allDisc()*(has('sc_'+id)?.93:1);
+const pCost=p=>Math.ceil(p.base*1.15**(S.own[p.id]||0)*pDiscOf(p.id));
 let buyN='1';try{buyN=localStorage.getItem('hrc-qty')||'1'}catch(e){}if(!['1','10','100','max'].includes(buyN))buyN='1';
 function bulk(kind,id){
   let lv,cap,unit;
-  if(kind==='t'){const it=TRAIN.find(x=>x.id===id);lv=S.lv[id];cap=it.max-lv;unit=k=>Math.ceil(it.base*it.g**(lv+k)*tDisc())}
-  else{const p=PLAYERS.find(x=>x.id===id);lv=S.own[id]||0;cap=1e9;unit=k=>Math.ceil(p.base*1.15**(lv+k)*pDisc())}
+  if(kind==='t'){const it=TRAIN.find(x=>x.id===id);lv=S.lv[id];cap=it.max-lv;unit=k=>Math.ceil(it.base*it.g**(lv+k)*tDisc()*allDisc())}
+  else{const p=PLAYERS.find(x=>x.id===id);lv=S.own[id]||0;cap=1e9;unit=k=>Math.ceil(p.base*1.15**(lv+k)*pDiscOf(id))}
   if(cap<=0)return{maxed:true,n:0,cost:0,ok:false};
   let n=0,c=0;
   if(buyN==='max'){while(n<cap&&n<5000){const u=unit(n);if(c+u>S.coins)break;c+=u;n++}return n?{n,cost:c,ok:true}:{n:1,cost:unit(0),ok:false}}
@@ -717,7 +780,7 @@ function load(data){
   S.career=Object.assign(freshCareer(),d.career||{});S.career.cl=Object.assign(freshCareer().cl,(d.career||{}).cl||{});
   for(const n of NODES)if(S.career.cl[n.id]>n.max)S.career.cl[n.id]=n.max;
   for(const k in OWN_MIG)if(S.own[k]!=null){S.own[OWN_MIG[k]]=(S.own[OWN_MIG[k]]||0)+S.own[k];delete S.own[k]}
-  if(!d.up){S.up={};for(const p of PLAYERS)S.up[p.id]=tier(S.own[p.id]||0)}
+  if(!(d.career&&d.career.gb!=null))S.career.gb=d.gballs||0;if(!S.sb)S.sb={};if(!S.career.ul)S.career.ul={};
   const away=Math.min((Date.now()-(d.t||Date.now()))/1000,(4+2*CL('idle'))*3600);
   const gain=(cps()+autoCps())*away*(.5+.1*CL('idle'));
   if(away>30&&gain>=1){trackPE(away*(.5+.1*CL('idle')));earn(gain,true);setTimeout(()=>toast(T(`자리 비운 사이 곰과 관중이 ${fmt(gain)} 코인을 벌었어요`,`While you were away, the bear and the crowd earned ${fmt(gain)} coins`)),400)}
@@ -1093,8 +1156,8 @@ function call(text,hr){const c=$('call');c.textContent=text;c.className='call'+(
    gold. Missing it costs nothing. */
 const GB_X=3,GB_SEC=30,GB={next:0,armed:false,ball:null,frenzy:0,img:new Image(),ok:false};
 GB.img.onload=()=>{GB.ok=true};GB.img.src='sprites/golden_ball.png';
-function gbSchedule(now){GB.next=now+(2+Math.random()*3)*60000}
-function gbLaunch(now){tkEvent('gfly');GB.ball={t0:now,dur:6500,sx:152,sy:178,tx:60+Math.random()*200,ty:78+Math.random()*10,h:100+Math.random()*8,trail:[]};SFX.goldOn&&SFX.goldOn()}
+function gbSchedule(now){GB.next=now+(2+Math.random()*3)*60000/gbFreq()}
+function gbLaunch(now){tkEvent('gfly');GB.ball={t0:now,dur:6500*gbFreq(),sx:152,sy:178,tx:60+Math.random()*200,ty:78+Math.random()*10,h:100+Math.random()*8,trail:[]};SFX.goldOn&&SFX.goldOn()}
 function gbPos(b,now){const k=Math.min(1,(now-b.t0)/b.dur);return[lerp(b.sx,b.tx,k),lerp(b.sy,b.ty,k)-b.h*Math.sin(Math.PI*k),k]}
 function goldenBall(now){
   if(!GB.next)gbSchedule(now);
@@ -1108,10 +1171,10 @@ function goldenBall(now){
 function gbCatch(ev){const b=GB.ball;if(!b)return false;const now=performance.now(),[x,y]=gbPos(b,now);
   if(ev&&ev.clientX!=null){const[sx,sy]=gamePt(x,y),f=$('fw').getBoundingClientRect(),r=Math.max(34,14*cv.getBoundingClientRect().width/W);
     if(Math.hypot(ev.clientX-f.left-sx,ev.clientY-f.top-sy)>r)return false}
-  GB.ball=null;GB.frenzy=now+GB_SEC*1000;tkEvent('gcatch');S.gballs=(S.gballs||0)+1;burst(x,y,18,false);SFX.gold();
-  toast(T(`황금 공! ${GB_SEC}초 동안 모든 수입 ×${GB_X}`,`Golden ball! All income ×${GB_X} for ${GB_SEC} s`),true);update();return true}
+  GB.ball=null;GB.frenzy=now+gbSec()*1000;tkEvent('gcatch');S.gballs=(S.gballs||0)+1;S.career.gb=CAR('gb')+1;burst(x,y,18,false);SFX.gold();
+  toast(T(`황금 공! ${gbSec()}초 동안 모든 수입 ×${gbX()}`,`Golden ball! All income ×${gbX()} for ${gbSec()} s`),true);update();return true}
 function buffChips(){const el=$('buffs');if(!el)return;const left=Math.ceil((GB.frenzy-performance.now())/1000);
-  const h=left>0?`<span>${T('황금 공','Golden ball')} ×${GB_X}<b>${left}${T('초','s')}</b></span>`:'';if(el.innerHTML!==h)el.innerHTML=h}
+  const h=left>0?`<span>${T('황금 공','Golden ball')} ×${gbX()}<b>${left}${T('초','s')}</b></span>`:'';if(el.innerHTML!==h)el.innerHTML=h}
 /* broadcast ticker (12/6, after Cookie Clicker's news line): a TV caption bar in the sky above the stadium. A new line
    about every 10 s from the pool below (each entry only when its condition fits the game: crowd bought, wins, home runs,
    season, fame, grit ...), never one of the last 8 again. Golden ball, wins, a crowd type's debut, max grit and special
@@ -1161,7 +1224,8 @@ const TK_EV={
  gmiss:['아쉽습니다, 황금 공이 그대로 떨어졌습니다. 다음 기회를 노려보죠.','So close! The golden ball dropped. Next time.'],
  win:['경기 끝! 펭귄들이 고개를 숙이고 퇴장합니다.','Game over! The penguins shuffle off, heads down.'],
  grit:['투지 MAX! 곰 타자가 포효합니다. 펭귄 내야진이 움찔합니다.','Max grit! The bear roars. The penguin infield flinches.'],
- up:u=>[`${upName(u)} 등장! ${u.p.name} 쪽 응원이 한층 커집니다.`,`${upName(u)}! The ${u.p.name} section gets louder.`],
+ shop:it=>[`${it.name} 도입! 구단 분위기가 한층 달라졌습니다.`,`${it.name} is in! The whole club feels different.`],
+ shopnew:it=>[`특별 상점에 ${it.name} 입고! 팬들의 관심이 쏠립니다.`,`${it.name} just hit the special shop!`],
  join:id=>({kid:['동네 꼬마 팬 입장! 오늘 처음 야구장에 왔다고 합니다.','The first neighborhood kid arrives. First ballgame ever!'],
    student:['대학생 응원단 입장! 과 점퍼를 맞춰 입고 왔습니다.','The college squad arrives in matching jackets!'],
    worker:['퇴근길 직장인 입장! 정장 차림 그대로입니다.','An office worker arrives, still in a suit!'],
@@ -1172,10 +1236,10 @@ const TK_EV={
    season:['첫 시즌권 회원! 지정석에 이름표를 붙였습니다.','The first season-ticket holder labels their seat!'],
    vip:['VIP 스카이박스 오픈! 창문 너머로 박수 소리가 들립니다.','The VIP skybox opens! Applause behind the glass!'],
    ufo:['정체불명의 비행 물체 접근! 우주 팬클럽이 도착했습니다!','Unidentified flying object! The space fan club has landed!']}[id])};
-const TK={recent:[],next:0,lastEv:0,queued:null};
+const TK={recent:[],next:0,lastEv:0,queued:null,scoop:-1};
 /* a long line: drops in, holds its start for 2.5s, scrolls at 30px/s, then holds its end for 2.5s. (12/6 bug: a CSS
    transition set while the drop-in animation was running jumped straight to the end, so the start was never seen.) */
-function tkShow(text){const sp=$('tk'),tx=sp&&sp.parentNode;if(!sp)return 0;
+function tkShow(text,scoop){const sp=$('tk'),tx=sp&&sp.parentNode;if(!sp)return 0;tkScoopMode(!!scoop);
   if(sp.getAnimations)for(const a of sp.getAnimations())a.cancel();sp.textContent=text;sp.style.transition='none';sp.style.transform='';
   sp.classList.remove('in');void sp.offsetWidth;sp.classList.add('in');const over=sp.scrollWidth-tx.clientWidth;
   if(over>0&&!reduce&&sp.animate){const IN=.35,HOLD=2.5,run=(over+6)/30,tot=HOLD+run+HOLD,end=`translateX(${-over-6}px)`;
@@ -1189,9 +1253,18 @@ function tkEvent(k,arg){const e=TK_EV[k];if(!e)return;const pair=typeof e==='fun
 function tkPlace(){const el=$('ticker'),br=document.querySelector('.hud-tl .brand'),sb=$('setb');if(!el||!br||!sb)return;
   const f=$('fw').getBoundingClientRect(),b=br.getBoundingClientRect(),g=sb.getBoundingClientRect();
   el.style.left=Math.round(b.right-f.left+12)+'px';el.style.right=Math.round(f.right-g.left+10)+'px';el.style.top=Math.round(Math.max(b.top-f.top-2,b.top-f.top+(b.height-el.offsetHeight)/2))+'px'}
+/* scoops (12/6 evening, after Cookie Clicker's fortunes): from the 2nd season, a self-changing line has a 2% chance to be a
+   gold "scoop". Tapping the ticker while it shows opens that scoop's upgrade in the special shop (found in SCOOPS order) */
+function tkScoopMode(on){const el=$('ticker');if(!el)return;TK.scoop=on?CAR('scoop'):-1;el.classList.toggle('scoop',on);el.tabIndex=on?0:-1;
+  if(on)el.setAttribute('aria-label',T('특종! 탭해서 잡기','Scoop! Tap to grab it'));else el.removeAttribute('aria-label');const tg=el.querySelector('.tag');if(tg)tg.textContent=on?T('특종','SCOOP'):T('중계','LIVE')}
+function tkScoopReady(){return S.career.season>=2&&CAR('scoop')<SCOOPS.length}
+function tkGrab(){if(TK.scoop==null||TK.scoop<0||TK.scoop!==CAR('scoop'))return;const k=TK.scoop;S.career.scoop=k+1;SFX.gold();
+  const it=SHOP_BY['sc_'+SCOOPS[k][0]];const now=performance.now();TK.lastEv=now;TK.next=now+tkShow(T(`특종 확보! "${it.name}" 업그레이드가 특별 상점에 들어왔습니다.`,`Scoop secured! "${it.name}" is now in the special shop.`))*1000;
+  shopScan();save();update()}
+{const el=$('ticker');if(el){el.addEventListener('click',tkGrab);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tkGrab()}})}}
 function tkTick(){const now=performance.now();tkPlace();
   if(TK.queued&&now-TK.lastEv>=2500){const t=TK.queued;TK.queued=null;TK.lastEv=now;TK.next=now+tkShow(t)*1000;return}
-  if(now>=TK.next)TK.next=now+tkShow(tkPick())*1000}
+  if(now>=TK.next){if(tkScoopReady()&&Math.random()<SCOOP_P){const sc=SCOOPS[CAR('scoop')];TK.next=now+tkShow('⚡ '+(EN?sc[4]:sc[3]),true)*1000}else TK.next=now+tkShow(tkPick())*1000}}
 /* a game pixel (320x200) as a point inside the play area, for effects that are not placed by a tap */
 function gamePt(gx,gy){const f=$('fw').getBoundingClientRect(),c=cv.getBoundingClientRect();return[c.left-f.left+gx*c.width/W,c.top-f.top+gy*c.height/H]}
 /* extra night sky above the stadium (the canvas is shown whole at full width, so taller screens get more sky):
@@ -1216,7 +1289,7 @@ function hit(n,auto,ev){
   S.hits++;
   if(GB.armed){GB.armed=false;const t=performance.now();gbSchedule(t);gbLaunch(t)}
   SFX[type]();
-  earn(amt);
+  earn(amt);if(!auto)S.career.tapE=CAR('tapE')+amt;
   floatAt(x,y,'+'+fmt1(amt),type==='hr');
   if(type==='hr'){hrAmt=amt;const n=performance.now();flash=n+90;hrUntil=Math.max(hrUntil,n+2600);cheerUntil=n+2600}
   swingAt=performance.now();sparkAt=swingAt;if(type==='hr')shakeUntil=swingAt+180;
@@ -1684,15 +1757,21 @@ for(const k of ['raise','camp','scout','trainer','hrb','idle']){ICON_FALLBACK[k]
 /* GPT-drawn icons for the newer tree nodes; until then (or if a file fails) they borrow a shop icon */
 const TREE_GPT=['dbl','spring','clutch','media','trust','fanclub','regular','fullhouse','cheer','batking','fs','nation'];
 for(const n of NODES)if(TREE_GPT.includes(n.id)){ICON_FALLBACK[n.id]=ICONS[n.ico];ICONS[n.id]='icons/contract/'+n.id+'.png';n.ico=n.id}
+/* special shop icons: icons/shop/<id>.png (GPT sheets, 12/6 evening). Until a file exists a plain placeholder tile shows */
+{const ph=(c,g)=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12" shape-rendering="crispEdges"><rect x="1" y="1" width="10" height="10" fill="#0f1a2e"/><rect x="2" y="2" width="8" height="8" fill="${c}"/>${g}</svg>`);
+  const dot='<rect x="5" y="4" width="2" height="4" fill="#0f1a2e"/>';
+  const ids={tap:TAPG.map(a=>a[0]),luck:LUCK.map(a=>a[0]),pair:PAIRS.map(a=>a[0]),snack:SNACKS.map(a=>a[0]),scoop:['discount','goldplus']};
+  for(const cat in ids)for(const id of ids[cat]){ICON_FALLBACK[id]=ph(SH_CAT[cat][1],dot);ICONS[id]='icons/shop/'+id+'.png'}
+  ICON_FALLBACK.scoop=ph('#f6f2ea','<rect x="3" y="4" width="6" height="1" fill="#4f9bff"/><rect x="3" y="6" width="6" height="1" fill="#9aa4b8"/><rect x="3" y="8" width="4" height="1" fill="#9aa4b8"/>');ICONS.scoop='icons/shop/scoop.png'}
 const fmtI=n=>Math.floor(n).toLocaleString('ko-KR');
 function seasonCheck(){if(S.wins>=SEASON_WINS&&!S.offered){S.offered=1;toast(T(`시즌 종료! ${SEASON_WINS}승 달성 · 계약서가 도착했어요`,`Season over! ${SEASON_WINS} wins · your contract has arrived`),true);setTimeout(openContract,1600)}markTab()}
 function markTab(){const t=$('t-con');if(t)t.classList.toggle('ready',(S.wins>=SEASON_WINS||NODES.some(nBuyable))&&tab!=='con');
-  const p=$('t-play');if(p)p.classList.toggle('ready',tab!=='play'&&upAvail().some(u=>S.coins>=u.cost))}
+  const p=$('t-play');if(p)p.classList.toggle('ready',tab!=='play'&&shopAvail().some(it=>S.coins>=it.cost()))}
 let upKey='';
-function upRender(){const g=$('upg');if(!g)return;const av=upAvail(),key=av.map(u=>u.p.id+u.k).join();
-  if(key!==upKey||!g.firstChild){upKey=key;g.innerHTML=av.length?av.map(u=>`<button class="upt" data-k="u:${u.p.id}" style="--tc:${UPN[u.k][1]}" aria-label="${upName(u)}"><img src="${ICONS[u.p.id]}" data-ik="${u.p.id}" alt=""><em>${ROMAN[u.k]}</em></button>`).join('')
-    :`<p class="none">${T(`관중이 ${MS[0]}명이 되면 그 관중의 특별 업그레이드가 여기 나타나요`,`When a crowd type reaches ${MS[0]}, its upgrade shows up here`)}</p>`}
-  for(const b of g.querySelectorAll('.upt')){const u=upNext(PLAYERS.find(x=>x.id===b.dataset.k.slice(2)));const off=!u||S.coins<u.cost;b.classList.toggle('off',off);b.setAttribute('aria-disabled',String(off))}}
+function upRender(){const g=$('upg');if(!g)return;const av=shopAvail(),key=av.map(it=>it.id).join();
+  if(key!==upKey||!g.firstChild){upKey=key;g.innerHTML=av.length?av.map(it=>`<button class="upt${it.cat==='scoop'?' sc':''}" data-k="s:${it.id}" style="--tc:${SH_CAT[it.cat][1]}" aria-label="${it.name}"><img src="${ICONS[it.ico]}" data-ik="${it.ico}" alt="">${it.cat==='scoop'?`<img class="bdg" src="${ICONS.scoop}" data-ik="scoop" alt="">`:''}${it.cat==='tap'?`<em>${ROMAN[it.k]}</em>`:''}</button>`).join('')
+    :`<p class="none">${T('조건을 채우면 업그레이드가 여기 나타나요. 직접 탭해서 코인 벌기, 황금 공 잡기, 관중 두 종류 15명씩 모으기 …','Upgrades show up here as you meet their conditions: earn coins by tapping, catch golden balls, get two crowd types to 15 each …')}</p>`}
+  for(const b of g.querySelectorAll('.upt')){const it=SHOP_BY[b.dataset.k.slice(2)];const off=!it||S.coins<it.cost();b.classList.toggle('off',off);b.setAttribute('aria-disabled',String(off))}}
 function contractFill(){if($('cmodal').hidden)return;const f=offer();
   $('c-sec').textContent=T(`${S.career.season}번째 시즌 성적`,`Season ${S.career.season} stats`);$('c-w').textContent=wl(S.wins);$('c-h').textContent=fmt(S.hits);$('c-hr').textContent=fmt(S.hrs);$('c-t').textContent=fmt(S.total);
   $('c-fee').textContent='+'+fmtI(f);
@@ -1798,7 +1877,7 @@ function trackPE(dt){const pe=S.pe||(S.pe={});for(const p of PLAYERS){const n=S.
 const STIP=document.createElement('div');STIP.className='stip';STIP.setAttribute('role','tooltip');STIP.hidden=true;document.body.appendChild(STIP);
 const pct=x=>{const v=x*100;return(v<10?v.toFixed(1):Math.round(v))+'%'};
 function tipHTML(k){
-  const[kind,id]=k.split(':'),tot=cps()+autoCps(true)||1,o=bulk(kind,id);
+  const[kind,id]=k.split(':'),tot=cps()+autoCps(true)||1,o=kind==='s'?null:bulk(kind,id);
   if(kind==='p'){
     const p=PLAYERS.find(x=>x.id===id),n=S.own[id]||0,each=pEach(p),mine=n*each;
     let h=`<h4>${p.name}<small>x${n}</small></h4><p>${T(`1명당 초당 <b>${fmt1(each)}</b>`,`Each makes <b>${fmt1(each)}</b>/sec`)}</p>`;
@@ -1806,12 +1885,11 @@ function tipHTML(k){
       <p>${T(`이번 시즌에 번 코인 <b>${fmt((S.pe||{})[id]||0)}</b>`,`Earned this season: <b>${fmt((S.pe||{})[id]||0)}</b>`)}</p>`:`<p>${T('아직 한 명도 없어요','None yet')}</p>`;
     const c0=cps(),sv=S.own[id];S.own[id]=n+o.n;const c1=cps();if(sv===undefined)delete S.own[id];else S.own[id]=sv;
     h+=`<div class="sep"></div><p>${T(`${o.n}명 더 사면 초당 <b class="up">+${fmt1(c1-c0)}</b>`,`${o.n} more: <b class="up">+${fmt1(c1-c0)}</b>/sec`)}</p>`;
-    const u=upNext(p);if(u)h+=`<p>${u.open?T('★ 특별 상점에서 업그레이드를 살 수 있어요','★ Its upgrade is ready in the special shop'):T(`${u.need}명이 되면 특별 업그레이드 (수입 ×${MB()})`,`At ${u.need}: special upgrade (income ×${MB()})`)}</p>`;
+    const nx=MS.find(m=>n<m);if(nx)h+=`<p>${T(`${nx}명이 되면 수입 ×${MB()}`,`At ${nx}: income ×${MB()}`)}</p>`;
     return h}
-  if(kind==='u'){const p=PLAYERS.find(x=>x.id===id),u=upNext(p);if(!u)return'';const n=S.own[id]||0,now=n*pEach(p);
-    return `<h4>${upName(u)}<small>${ROMAN[u.k]}</small></h4><p>${T(`${p.name} 수입 <b class="up">×${MB()}</b> (지금 ×${xMB(u.k)} → ×${xMB(u.k+1)})`,`${p.name} income <b class="up">×${MB()}</b> (now ×${xMB(u.k)} → ×${xMB(u.k+1)})`)}</p>
-      <p>${T(`${n}명이 초당 <b>${fmt1(now)}</b> → <b class="up">${fmt1(now*MB())}</b>`,`${n} make <b>${fmt1(now)}</b> → <b class="up">${fmt1(now*MB())}</b>/sec`)}</p>
-      <div class="sep"></div><p>${T('가격','Price')} <b class="g">${fmt(u.cost)}</b>${S.coins<u.cost?T(` · ${fmt(u.cost-S.coins)} 더 필요`,` · ${fmt(u.cost-S.coins)} more needed`):''}</p>`}
+  if(kind==='s'){const it=SHOP_BY[id];if(!it)return'';const c=it.cost();
+    return `<h4>${it.name}<small>${SH_CAT[it.cat][0]}</small></h4><p>${it.eff()}</p><p class="why">${T('열린 조건','Unlocked by')}: ${it.why()}</p>
+      <div class="sep"></div><p>${T('가격','Price')} <b class="g">${fmt(c)}</b>${S.coins<c?T(` · ${fmt(c-S.coins)} 더 필요`,` · ${fmt(c-S.coins)} more needed`):''}</p>`}
   return ''}
 let tipRow=null,lpT=null,lpXY=null,lpFired=false;
 function placeTip(r){const b=r.getBoundingClientRect(),w=STIP.offsetWidth,h=STIP.offsetHeight,vw=innerWidth,vh=innerHeight;let x,y;
@@ -1838,8 +1916,8 @@ $('list').addEventListener('click',e=>{
   const q=e.target.closest('.qb');
   if(q){buyN=q.dataset.q;try{localStorage.setItem('hrc-qty',buyN)}catch(err){}for(const b of document.querySelectorAll('.qb'))b.setAttribute('aria-pressed',b===q);SFX.buy();update();return}
   const ut=e.target.closest('.upt');
-  if(ut){const u=upNext(PLAYERS.find(x=>x.id===ut.dataset.k.slice(2)));if(!u||!u.open||S.coins<u.cost){SFX.nope();return}
-    S.coins-=u.cost;S.up[u.p.id]=u.k+1;SFX.buy();tkEvent('up',u);toast(T(`${upName(u)}! ${u.p.name} 수입 ×${MB()}`,`${upName(u)}! ${u.p.name} income ×${MB()}`),true);
+  if(ut){const it=SHOP_BY[ut.dataset.k.slice(2)];if(!it||has(it.id)||S.coins<it.cost()){SFX.nope();return}
+    S.coins-=it.cost();S.sb[it.id]=1;SFX.buy();tkEvent('shop',it);toast(T(`${it.name} 구매! ${it.eff().replace(/<[^>]+>/g,' ').replace(/\s+/g,' ')}`,`${it.name} bought! ${it.eff().replace(/<[^>]+>/g,' ').replace(/\s+/g,' ')}`),true);hideTip();
     upKey='';update();return}
   const bt=e.target.closest('.row');if(!bt)return;
   const[kind,id]=bt.dataset.k.split(':');
@@ -1852,7 +1930,7 @@ $('list').addEventListener('click',e=>{
     S.own[id]=before+o.n;
     if(before===0){toast(T(`${p.name} 영입!`,`${p.name} joined!`));tkEvent('join',p.id)}
     const t0=tier(before),t1=tier(S.own[id]);
-    if(t1>t0)toast(T(`${p.name} ${MS[t1-1]}명 달성! 특별 상점에 업그레이드 등장`,`${p.name}: ${MS[t1-1]} reached! New upgrade in the special shop`),true);
+    if(t1>t0)toast(T(`${p.name} ${MS[t1-1]}명 달성! ${p.name} 수입 ×${MB()}`,`${p.name}: ${MS[t1-1]} reached! ${p.name} income ×${MB()}`),true);
     const g1=gTier();if(g1>g0)toast(T(`모든 관중 ${MS[g1-1]}명 달성! 전체 수입 ×${xMB(g1)}`,`Every crowd type at ${MS[g1-1]}! Total income ×${xMB(g1)}`),true);
   }
   SFX.buy();
@@ -1882,6 +1960,7 @@ $('list').addEventListener('click',e=>{
 document.querySelector('.tabs').addEventListener('click',e=>{const bt=e.target.closest('button');if(!bt)return;tab=bt.dataset.t;for(const t of document.querySelectorAll('.tabs button'))t.setAttribute('aria-selected',t===bt);renderList()});
 
 function update(){
+  shopScan();
   $('coins').textContent=fmt(S.coins);$('cps').textContent=fmt1(cps()+autoCps(true));
   $('inn').textContent=T(S.inning+'회','Inn '+S.inning);$('bar').style.width=Math.min(100,S.prog/target()*100)+'%';
   $('wins').textContent=T(`시즌 ${S.wins}승`,`Wins ${S.wins}`);
@@ -1892,7 +1971,7 @@ function update(){
     const[kind,id]=bt.dataset.k.split(':');let c,lv,maxed=false;
     const o=bulk(kind,id);
     if(kind==='t'){lv=S.lv[id];bt.querySelector('small').textContent='Lv'+lv}
-    else{const p=PLAYERS.find(x=>x.id===id);lv=S.own[id]||0;bt.querySelector('small').textContent='x'+lv;const t=upN(id),nx=MS[t],pv=MS[t-1]||0,rd=!!nx&&lv>=nx;
+    else{const p=PLAYERS.find(x=>x.id===id);lv=S.own[id]||0;bt.querySelector('small').textContent='x'+lv;const t=tier(lv),nx=MS[t],pv=MS[t-1]||0,rd=false;
       bt.querySelector('.ds').textContent=T(`1명당 초당 ${fmt1(pEach(p))}`,`${fmt1(pEach(p))}/sec each`)+(t?T(` · 수입 ×${xMB(t)}`,` · income ×${xMB(t)}`):'');
       const pr=nx?Math.min(1,Math.max(0,(lv-pv)/(nx-pv))):1,bar=bt.querySelector('.msb');bar.firstChild.style.width=pr*100+'%';bar.classList.toggle('near',!!nx&&pr>=.8);
       const mt=bt.querySelector('.mst');mt.textContent=!nx?'MAX':rd?`★ ×${xMB(t+1)}`:`${lv}/${nx} ▶ ×${xMB(t+1)}`;mt.classList.toggle('rd',rd)}
