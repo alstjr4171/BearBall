@@ -708,8 +708,19 @@ SCOOPS.forEach(([t,ko,en],k)=>SHOP.push({id:'sc_'+t,ico:t==='disc'?'discount':t=
   eff:()=>t==='disc'?T('모든 구매 가격 <b class="up">−1%</b>','Everything you buy costs <b class="up">1% less</b>')
     :t==='gold'?T('황금 공 효과 <b class="up">×3 → ×3.3</b>','Golden ball boost <b class="up">×3 → ×3.3</b>')
     :T(`${PL_(t).name} 수입 <b class="up">+7%</b>, 가격 <b class="up">7% 할인</b>`,`${PL_(t).name} income <b class="up">+7%</b> and <b class="up">7% cheaper</b>`)}));
+/* crowd tiers (12/6 evening, user: the per-type x2 is no longer automatic, it is sold here). Reaching 25/50/100/200/300/400
+   of a type opens its next x2; they are bought in order. Price = UPF x the price of that unit (as in the 12/6 shop) */
+const UPF=8;
+const UPN=[[T('응원 도구','Cheer Kit'),'#c98a4b'],[T('단체 티셔츠','Team Tees'),'#c9d3e0'],[T('응원가 합창','Chant Choir'),'#ffd23f'],
+  [T('카드섹션','Card Stunt'),'#e2445c'],[T('대형 현수막','Giant Banner'),'#4f9bff'],[T('전설의 응원단','Legendary Squad'),'#b98cff']];
+SH_CAT.tier=[T('관중 단계','Crowd tier'),'#c98a4b'];
+for(const p of PLAYERS)MS.forEach((n,k)=>SHOP.push({id:`t_${p.id}_${k}`,ico:p.id,cat:'tier',k,tc:UPN[k][1],prev:k?`t_${p.id}_${k-1}`:null,
+  name:T(`${p.name}의 ${UPN[k][0]}`,`${p.name}: ${UPN[k][0]}`),cost:()=>Math.ceil(UPF*p.base*1.15**n*pDisc()),ok:()=>(S.own[p.id]||0)>=n,
+  why:()=>T(`${p.name} ${n}명 모으기`,`${n} ${p.name}`),
+  eff:()=>T(`${p.name} 수입 <b class="up">×${MB()}</b> (지금 ×${xMB(tierB(p.id))} → ×${xMB(tierB(p.id)+1)})`,`${p.name} income <b class="up">×${MB()}</b> (now ×${xMB(tierB(p.id))} → ×${xMB(tierB(p.id)+1)})`)}));
+const tierB=id=>{let k=0;while(k<MS.length&&has(`t_${id}_${k}`))k++;return k};
 const SHOP_BY=Object.fromEntries(SHOP.map(it=>[it.id,it]));
-const shopAvail=()=>SHOP.filter(it=>S.career.ul&&S.career.ul[it.id]&&!has(it.id)).sort((a,b)=>a.cost()-b.cost());
+const shopAvail=()=>SHOP.filter(it=>S.career.ul&&S.career.ul[it.id]&&!has(it.id)&&(!it.prev||has(it.prev))&&(it.cat!=='tier'||it.ok())).sort((a,b)=>a.cost()-b.cost());
 /* effects */
 const tapPct=()=>TAPG.filter(([id])=>has(id)).length*.01;
 const gbFreq=()=>2**(has('lucky7')+has('charm'));
@@ -722,7 +733,7 @@ const allDisc=()=>has('sc_disc')?.99:1;
 function shopScan(){if(!S.career.ul)S.career.ul={};const nw=SHOP.filter(it=>!S.career.ul[it.id]&&it.ok());if(!nw.length)return;
   for(const it of nw)S.career.ul[it.id]=1;upKey='';
   const it=nw[0];toast(T(`특별 상점에 새 업그레이드: ${it.name}${nw.length>1?` 외 ${nw.length-1}개`:''}`,`New in the special shop: ${it.name}${nw.length>1?` +${nw.length-1} more`:''}`),true);tkEvent('shopnew',it)}
-const pEach=p=>p.cps*MB()**tier(S.own[p.id]||0)*mult()*(1+.25*CL('fanclub'))*pairMul(p.id)*(has('sc_'+p.id)?1.07:1);
+const pEach=p=>p.cps*MB()**tierB(p.id)*mult()*(1+.25*CL('fanclub'))*pairMul(p.id)*(has('sc_'+p.id)?1.07:1);
 const cps=()=>PLAYERS.reduce((a,p)=>a+(S.own[p.id]||0)*pEach(p),0);
 const hrChance=()=>.03+.012*S.lv.coach+.1*CL('batking');
 const hrMult=()=>10+2*S.lv.power+4*CL('hrb');
@@ -788,7 +799,7 @@ function load(data){
   S.career=Object.assign(freshCareer(),d.career||{});S.career.cl=Object.assign(freshCareer().cl,(d.career||{}).cl||{});
   for(const n of NODES)if(S.career.cl[n.id]>n.max)S.career.cl[n.id]=n.max;
   for(const k in OWN_MIG)if(S.own[k]!=null){S.own[OWN_MIG[k]]=(S.own[OWN_MIG[k]]||0)+S.own[k];delete S.own[k]}
-  if(!(d.career&&d.career.gb!=null))S.career.gb=d.gballs||0;if(!S.sb)S.sb={};if(!S.career.ul)S.career.ul={};
+  if(!(d.career&&d.career.gb!=null))S.career.gb=d.gballs||0;if(!S.sb)S.sb={};if(d.up)for(const p of PLAYERS)for(let k=0;k<(d.up[p.id]||0);k++)S.sb[`t_${p.id}_${k}`]=1;if(!S.career.ul)S.career.ul={};
   const away=Math.min((Date.now()-(d.t||Date.now()))/1000,(2+CL('idle'))*3600);
   const gain=(cps()+autoCps())*away*(.25+.05*CL('idle'));
   if(away>30&&gain>=1){trackPE(away*(.25+.05*CL('idle')));earn(gain,true);setTimeout(()=>toast(T(`자리 비운 사이 곰과 관중이 ${fmt(gain)} 코인을 벌었어요`,`While you were away, the bear and the crowd earned ${fmt(gain)} coins`)),400)}
@@ -1777,7 +1788,7 @@ function markTab(){const t=$('t-con');if(t)t.classList.toggle('ready',(S.wins>=S
   const p=$('t-play');if(p)p.classList.toggle('ready',tab!=='play'&&shopAvail().some(it=>S.coins>=it.cost()))}
 let upKey='';
 function upRender(){const g=$('upg');if(!g)return;const av=shopAvail(),key=av.map(it=>it.id).join();
-  if(key!==upKey||!g.firstChild){upKey=key;g.innerHTML=av.length?av.map(it=>`<button class="upt${it.cat==='scoop'?' sc':''}" data-k="s:${it.id}" style="--tc:${SH_CAT[it.cat][1]}" aria-label="${it.name}"><img src="${ICONS[it.ico]}" data-ik="${it.ico}" alt="">${it.cat==='scoop'?`<img class="bdg" src="${ICONS.scoop}" data-ik="scoop" alt="">`:''}${it.cat==='tap'?`<em>${ROMAN[it.k]}</em>`:''}</button>`).join('')
+  if(key!==upKey||!g.firstChild){upKey=key;g.innerHTML=av.length?av.map(it=>`<button class="upt${it.cat==='scoop'?' sc':''}" data-k="s:${it.id}" style="--tc:${it.tc||SH_CAT[it.cat][1]}" aria-label="${it.name}"><img src="${ICONS[it.ico]}" data-ik="${it.ico}" alt="">${it.cat==='scoop'?`<img class="bdg" src="${ICONS.scoop}" data-ik="scoop" alt="">`:''}${it.cat==='tap'||it.cat==='tier'?`<em>${ROMAN[it.k]}</em>`:''}</button>`).join('')
     :`<p class="none">${T('조건을 채우면 업그레이드가 여기 나타나요. 직접 탭해서 코인 벌기, 황금 공 잡기, 관중 두 종류 15명씩 모으기 …','Upgrades show up here as you meet their conditions: earn coins by tapping, catch golden balls, get two crowd types to 15 each …')}</p>`}
   for(const b of g.querySelectorAll('.upt')){const it=SHOP_BY[b.dataset.k.slice(2)];const off=!it||S.coins<it.cost();b.classList.toggle('off',off);b.setAttribute('aria-disabled',String(off))}}
 function contractFill(){if($('cmodal').hidden)return;const f=offer();
@@ -1892,7 +1903,7 @@ function tipHTML(k){
       <p>${T(`이번 시즌에 번 코인 <b>${fmt((S.pe||{})[id]||0)}</b>`,`Earned this season: <b>${fmt((S.pe||{})[id]||0)}</b>`)}</p>`:`<p>${T('아직 한 명도 없어요','None yet')}</p>`;
     const c0=cps(),sv=S.own[id];S.own[id]=n+o.n;const c1=cps();if(sv===undefined)delete S.own[id];else S.own[id]=sv;
     h+=`<div class="sep"></div><p>${T(`${o.n}명 더 사면 초당 <b class="up">+${fmt1(c1-c0)}</b>`,`${o.n} more: <b class="up">+${fmt1(c1-c0)}</b>/sec`)}</p>`;
-    const nx=MS.find(m=>n<m);if(nx)h+=`<p>${T(`${nx}명이 되면 수입 ×${MB()}`,`At ${nx}: income ×${MB()}`)}</p>`;
+    const tb=tierB(id),nx=MS[tb];if(nx)h+=`<p>${n>=nx?T('★ 특별 상점에서 수입 ×'+MB()+' 업그레이드를 살 수 있어요','★ Its ×'+MB()+' upgrade is ready in the special shop'):T(`${nx}명이 되면 특별 상점에 수입 ×${MB()} 업그레이드`,`At ${nx}: a ×${MB()} upgrade in the special shop`)}</p>`;
     return h}
   if(kind==='s'){const it=SHOP_BY[id];if(!it)return'';const c=it.cost();
     return `<h4>${it.name}<small>${SH_CAT[it.cat][0]}</small></h4><p>${it.eff()}</p><p class="why">${T('열린 조건','Unlocked by')}: ${it.why()}</p>
@@ -1937,7 +1948,6 @@ $('list').addEventListener('click',e=>{
     S.own[id]=before+o.n;
     if(before===0){toast(T(`${p.name} 영입!`,`${p.name} joined!`));tkEvent('join',p.id)}
     const t0=tier(before),t1=tier(S.own[id]);
-    if(t1>t0)toast(T(`${p.name} ${MS[t1-1]}명 달성! ${p.name} 수입 ×${MB()}`,`${p.name}: ${MS[t1-1]} reached! ${p.name} income ×${MB()}`),true);
   }
   SFX.buy();
   update();
@@ -1977,7 +1987,7 @@ function update(){
     const[kind,id]=bt.dataset.k.split(':');let c,lv,maxed=false;
     const o=bulk(kind,id);
     if(kind==='t'){lv=S.lv[id];bt.querySelector('small').textContent='Lv'+lv}
-    else{const p=PLAYERS.find(x=>x.id===id);lv=S.own[id]||0;bt.querySelector('small').textContent='x'+lv;const t=tier(lv),nx=MS[t],pv=MS[t-1]||0,rd=false;
+    else{const p=PLAYERS.find(x=>x.id===id);lv=S.own[id]||0;bt.querySelector('small').textContent='x'+lv;const t=tierB(id),nx=MS[t],pv=MS[t-1]||0,rd=!!nx&&lv>=nx;
       bt.querySelector('.ds').textContent=T(`1명당 초당 ${fmt1(pEach(p))}`,`${fmt1(pEach(p))}/sec each`)+(t?T(` · 수입 ×${xMB(t)}`,` · income ×${xMB(t)}`):'');
       const pr=nx?Math.min(1,Math.max(0,(lv-pv)/(nx-pv))):1,bar=bt.querySelector('.msb');bar.firstChild.style.width=pr*100+'%';bar.classList.toggle('near',!!nx&&pr>=.8);
       const mt=bt.querySelector('.mst');mt.textContent=!nx?'MAX':rd?`★ ×${xMB(t+1)}`:`${lv}/${nx} ▶ ×${xMB(t+1)}`;mt.classList.toggle('rd',rd)}
