@@ -23,9 +23,6 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans KR",system-u
 .brand i{font-style:normal;color:var(--red)}
 .coins{display:flex;align-items:baseline;gap:8px}
 .coins b{font:clamp(16px,3.4vw,24px)/1 var(--px);color:var(--gold);white-space:nowrap;text-shadow:3px 3px 0 #000}
-#coins{display:inline-block;transform-origin:0 70%}#coins.cp{animation:cpop .2s steps(4)}#coins.cp.big{animation:cpopb .32s steps(5)}
-@keyframes cpop{from{transform:scale(1.18)}to{transform:none}}@keyframes cpopb{from{transform:scale(1.5);color:#fff}to{transform:none}}
-@media(prefers-reduced-motion:reduce){#coins.cp{animation:none}}
 .coins span,.rate{color:var(--mute);font-size:14px;white-space:nowrap}
 .rate b{font:12px var(--px);color:var(--ink)}
 .inn{display:flex;align-items:center;gap:8px;font-size:14px;white-space:nowrap}
@@ -471,7 +468,7 @@ const fmt=n=>EN?fmtEN(n):fmtKO(n);
 const fmtKO=n=>{n=Math.floor(n);if(!isFinite(n))return '∞';if(n<1e4)return n.toLocaleString('ko-KR');if(n>=1e52)return n.toExponential(1).replace('e+','e');const u=[[1e48,'극'],[1e44,'재'],[1e40,'정'],[1e36,'간'],[1e32,'구'],[1e28,'양'],[1e24,'자'],[1e20,'해'],[1e16,'경'],[1e12,'조'],[1e8,'억'],[1e4,'만']];for(const[v,s]of u)if(n>=v){const x=n/v;return(x<100?x.toFixed(1).replace(/\.0$/,''):Math.floor(x).toLocaleString('ko-KR'))+s}};
 const fmt1=n=>n<10?n.toFixed(1).replace(/\.0$/,''):fmt(n);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-/* screen shake on/off (settings). Off by default since 12/6: hit-stop + impact frame + coin pop give the punch instead */
+/* screen shake on/off (settings). Off by default since 12/6 (user: dizzy); turning it on brings back the home-run shake */
 let shakeOn=false;try{const v=localStorage.getItem('hrc-shake');if(v!==null)shakeOn=v==='1'}catch(e){}
 
 /* ---------- sound: chiptune SFX + background music, all synthesized ---------- */
@@ -794,7 +791,7 @@ function limb(x0,y0,x1,y1,r0,r1,c0,c1){const n=Math.ceil(Math.hypot(x1-x0,y1-y0)
 const sz=n=>[SPR[n][0].length,SPR[n].length];
 function at(name,x,y,flip,lift){const[w,h]=sz(name);blit(name,x-Math.floor(w/2),y-h+1-(lift||0),flip)}
 
-let balls=[],parts=[],swingAt=-9999,flash=0,hrUntil=0,winUntil=0,cheerUntil=0,sparkAt=-9999,shakeUntil=0,hrAmt=0,fxAt=-9999,stopFrom=0,stopUntil=0,lastStop=-9999;
+let balls=[],parts=[],swingAt=-9999,flash=0,hrUntil=0,winUntil=0,cheerUntil=0,sparkAt=-9999,shakeUntil=0,hrAmt=0;
 let pitches=[],pPhase=0,lastNow=0,pops=[],flames=[];
 const BAT0={y:PU.y,Y:PU.Y,Z:PU.Z},BATG={y:u32('#ffd23f'),Y:u32('#c98f00'),Z:u32('#fff6c0')};
 const FIELD=[[62,103],[160,96],[258,103],[110,122],[210,122],[78,138],[242,138]].map((p,i)=>({hx:p[0],hy:p[1],x:p[0],y:p[1],tx:p[0],ty:p[1],back:0,ph:i,flip:false}));
@@ -846,8 +843,8 @@ function batterSprite(now){const e=now-swingAt;let n;
   if(e>=0&&e<560)n=e<110?3:e<210?6:7;
   else if(gS()>=3)n=4;
   else n=Math.floor(now/650)%2;
-  const a=BAT_SPR.f[n],x0=134-40,y0=199-54,wh=now-fxAt>=110&&now-fxAt<150;
-  for(let j=0;j<54;j++){const Y=y0+j;if(Y<0||Y>=H)continue;for(let i=0;i<80;i++){const v=a[j*80+i];if(!(v>>>24))continue;const X=x0+i;if(X>=0&&X<W)C32[Y*W+X]=wh?0xffffffff:v}}}
+  const a=BAT_SPR.f[n],x0=134-40,y0=199-54;
+  for(let j=0;j<54;j++){const Y=y0+j;if(Y<0||Y>=H)continue;for(let i=0;i<80;i++){const v=a[j*80+i];if(!(v>>>24))continue;const X=x0+i;if(X>=0&&X<W)C32[Y*W+X]=v}}}
 /* pitcher v2: 4-frame sprite sheet (sprites/pitcher.png, frames 48x40, feet centred at x=24 on the bottom row):
    0 set, 1 wind-up (leg kick), 2 release, 3 follow-through. Timed to the existing pitch cycle (ball leaves at .7). */
 const PIT_SPR={ok:false,f:[]};
@@ -1010,7 +1007,6 @@ function bear(now){if(BAT_SPR.ok){batterSprite(now);return}
   if(q>.45&&q<.72){for(let t=0;t<1;t+=.03){const a=-1+2*t,X=Math.round(ox+20+Math.cos(a)*19),Y=Math.round(oy+28+Math.sin(a)*9);if(X>=0&&Y>=0&&X<W&&Y<H&&!C32[Y*W+X])C32[Y*W+X]=PU.X}}
 }
 function frame(now){
-  if(now>=stopFrom&&now<stopUntil){requestAnimationFrame(frame);return}
   skyResize();skyDraw(now);
   M.drawImage(bg,0,0);
   {const dtg=Math.min(100,now-(lastG||now))/1000;lastG=now;if(now-lastTap>600)grit=Math.max(0,grit-gDecay()*dtg);renderGrit()}
@@ -1213,10 +1209,6 @@ function skyDraw(now){if(!SKY.el||!SKY.h)return;const t=Math.floor(now/300);if(t
   for(const[x,y,c,ph,tw]of SKY.stars){if(tw&&Math.sin(now*.002+ph)<-.3)continue;g.fillStyle=c;g.fillRect(x,y,1,1)}
   if(SKY.tw.complete&&SKY.tw.naturalWidth)g.drawImage(SKY.tw,0,SKY.h-SKY.tw.height)}
 function floatAt(x,y,text,hr){const d=document.createElement('div');d.className='fl'+(hr?' hr':'');d.textContent=text;d.style.left=Math.max(6,x-30)+'px';d.style.top=(y-20)+'px';$('fw').appendChild(d);setTimeout(()=>d.remove(),850)}
-/* hit feel (12/6): tap hits and home runs get a white impact frame, a short hit-stop (tap 45ms at most every 300ms,
-   home run 90ms) and a coin-counter pop. Auto swings stay light so the constant batting never gets tiring. */
-function hitFx(hr){fxAt=swingAt;if(hr||swingAt-lastStop>300){lastStop=swingAt;stopFrom=swingAt+130;stopUntil=stopFrom+(hr?90:45)}
-  const c=$('coins');if(c){c.classList.remove('cp','big');void c.offsetWidth;c.classList.add('cp');if(hr)c.classList.add('big')}}
 function roll(){const r=Math.random(),h=hrChance();return r<h?'hr':r<h+dblChance()?'double':'single'}
 function autoSwing(){hit(ballsPer(),true)}
 function swing(ev){hit(1,false,ev)}
@@ -1233,7 +1225,6 @@ function hit(n,auto,ev){
   floatAt(x,y,'+'+fmt1(amt),type==='hr');
   if(type==='hr'){hrAmt=amt;const n=performance.now();flash=n+90;hrUntil=Math.max(hrUntil,n+2600);cheerUntil=n+2600}
   swingAt=performance.now();sparkAt=swingAt;if(type==='hr')shakeUntil=swingAt+180;
-  if(!reduce&&(!auto||type==='hr'))hitFx(type==='hr');
   if(!auto&&!hinted){hinted=true;$('hint')?.remove()}
   update();
 }
