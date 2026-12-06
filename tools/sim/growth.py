@@ -84,7 +84,7 @@ import os
 FAMEB = float(os.environ.get('FAME', .05)); WINB = float(os.environ.get('WINB', .3)); GLOBAL = os.environ.get('GLOBAL', '1') == '1'
 CBRT = float(os.environ.get('CBRT', 0))
 ANA_NEW = os.environ.get('ANA', '1') == '1'
-BK = float(os.environ.get('BK', 1)); IDLE = os.environ.get('IDLE', '0') == '1'; BEXP = os.environ.get('BEXP', '0') == '1'
+BK = float(os.environ.get('BK', 1)); ECON = float(os.environ.get('ECON', .3)); IDLE = os.environ.get('IDLE', '0') == '1'; BEXP = os.environ.get('BEXP', '0') == '1'
 _MS = [int(x) for x in os.environ.get('MS', '1,5,25,50,100,200').split(',')]
 TIER_ID = {p: [f't_{p}_{k}' for k in range(6)] for p, c in _PL}
 
@@ -110,7 +110,7 @@ def _income(s, lv=None, own=None, sb=None):
         ts[p] = t
         if t < g: g = t
     ch = (tot >= 150) + (tot >= 300) + (tot >= 450) + (tot >= 600)
-    m = (1 + (WINB + WINB / 6 * k['trust']) * s.wins) * s._cm * (1 + .05 * k['fullhouse'] * ch)
+    m = (1 + (WINB + WINB / 6 * k['trust']) * s.wins) * s._cm * (1 + .05 * k['fullhouse'] * ch) * ECON
     for id in sb:
         if id in _SN: m *= 1 + _SN[id] / 100
     fan = (1 + .25 * k['fanclub']) * (MB ** g if GLOBAL else 1) * m
