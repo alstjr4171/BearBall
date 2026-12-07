@@ -238,6 +238,8 @@ body{grid-template-rows:minmax(0,1fr);height:100dvh}
 .upt em{position:absolute;right:3px;bottom:1px;font:9px var(--px);font-style:normal;color:var(--tc);text-shadow:1px 1px 0 #000}
 .upt:hover:not(.off){background:#1b2d4c}.upt:active:not(.off){transform:translateY(2px)}.upt.off{cursor:default}.upt.off img{opacity:.45}
 .upt:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.achg{margin-bottom:10px}.upt.ach{cursor:default}.upt.ach.off img{filter:grayscale(1) brightness(.4)}.upt.ach.hid img{filter:brightness(0)}
+.upt.ach.off{box-shadow:inset 0 0 0 3px #2a3555,3px 3px 0 #000}.upt.ach.hid em{position:absolute;inset:0;display:grid;place-items:center;font:16px var(--px);color:var(--mute);font-style:normal}
 .upt img.bdg{position:absolute;left:1px;top:1px;width:20px;height:20px;margin:0}.upt.off img.bdg{opacity:.8}
 .ticker.scoop{pointer-events:auto;cursor:pointer;box-shadow:inset 0 0 0 2px var(--gold),2px 2px 0 #000}
 .ticker.scoop .tag{background:var(--gold);color:#1d0f00}.ticker.scoop .tkx{color:var(--gold)}
@@ -590,8 +592,8 @@ const shakeBtns=document.querySelectorAll('[data-shake]');const shakeSync=()=>{f
 for(const b of shakeBtns)b.onclick=()=>{shakeOn=b.dataset.shake==='1';try{localStorage.setItem('hrc-shake',shakeOn?'1':'0')}catch(e){}shakeSync();SFX.buy&&SFX.buy()};
 for(const b of document.querySelectorAll('[data-lang]')){b.setAttribute('aria-pressed',String((b.dataset.lang==='en')===EN));
   b.onclick=()=>{try{localStorage.setItem('hrc-lang',b.dataset.lang)}catch(e){}location.reload()}}
-const freshCareer=()=>({season:1,total:0,bank:0,signed:0,best:0,earned:0,cl:{},ul:{},tapE:0,gb:0,scoop:0});
-const fresh=()=>({coins:0,total:0,hits:0,hrs:0,doubles:0,wins:0,inning:1,prog:0,golden:0,gauge:0,offered:0,sb:{},career:freshCareer(),lv:{bat:0,speed:0,eye:0,coach:0,power:0,focus:0,multi:0,routine:0,analyst:0},own:{},pe:{},up:{},t:Date.now()});
+const freshCareer=()=>({season:1,total:0,bank:0,signed:0,best:0,earned:0,cl:{},ul:{},tapE:0,gb:0,scoop:0,ach:{},cHr:0,cDbl:0,cTap:0,gbMiss:0,watch:0,tapChain:0,awayLong:0});
+const fresh=()=>({coins:0,total:0,hits:0,hrs:0,doubles:0,wins:0,inning:1,prog:0,golden:0,gauge:0,offered:0,sb:{},taps:0,career:freshCareer(),lv:{bat:0,speed:0,eye:0,coach:0,power:0,focus:0,multi:0,routine:0,analyst:0},own:{},pe:{},up:{},t:Date.now()});
 let S=fresh(),fever=0,tab='train',hinted=false,gTimer=null,gHide=null;
 const KEY='homerun-clicker-v1';
 /* career (kept across seasons): every 억 of contract money ever signed adds +10% to all income; clauses are bought with
@@ -645,7 +647,7 @@ const campCoins=()=>CL('camp')?10**(2+CL('camp')):0;
 /* overall pace (12/6 evening, user: everything far too fast): every coin source is scaled by ECON. 0.3 ≈ Cookie Clicker's
    pace when left running: first win ~35 min, ~360 crowd after 7 h (tools/sim, IDLE=1 ECON=.3) */
 const ECON=.3;
-const mult=()=>(1+winB()*S.wins)*cMult()*(performance.now()<GB.frenzy?gbX():1)*snackMul()*ECON;
+const mult=()=>(1+winB()*S.wins)*cMult()*(performance.now()<GB.frenzy?gbX():1)*snackMul()*achMul()*ECON;
 /* crowd tiers: owning 1/50/100/200/300/400 of a type opens its next x2 in the special shop (bought in order, see below) */
 const MS=[1,50,100,200,300,400];
 /* SPECIAL SHOP, after Cookie Clicker's upgrade shop: six kinds, each opened by its own condition. A met condition stays
@@ -705,6 +707,68 @@ for(const p of PLAYERS)MS.forEach((n,k)=>SHOP.push({id:`t_${p.id}_${k}`,ico:p.id
   name:T(`${p.name}의 ${UPN[k][0]}`,`${p.name}: ${UPN[k][0]}`),cost:()=>Math.ceil(UPF*p.base*1.15**n*pDisc()),ok:()=>(S.own[p.id]||0)>=n,
   eff:()=>T(`${p.name} 수입 <b class="up">×${MB()}</b> (지금 ×${xMB(tierB(p.id))} → ×${xMB(tierB(p.id)+1)})`,`${p.name} income <b class="up">×${MB()}</b> (now ×${xMB(tierB(p.id))} → ×${xMB(tierB(p.id)+1)})`)}));
 const tierB=id=>{let k=0;while(k<MS.length&&has(`t_${id}_${k}`))k++;return k};
+/* ACHIEVEMENTS (12/7, records tab). Kept for good in S.career.ach; each one = all income +1%, and the 'ach' shop items
+   add more per achievement (Cookie Clicker's milk + kittens). Hidden ones show ??? until done.
+   [id, group, ko, en, ko condition, en condition, test, icon key, hidden] */
+const ACH_G={hit:[T('타격','Batting'),'#ff8f3a'],crowd:[T('관중','Crowd'),'#4f9bff'],game:[T('경기·시즌','Games'),'#ffd23f'],
+  luck:[T('행운·특종','Luck'),'#7ee0c3'],hid:[T('숨은 업적','Hidden'),'#b98cff']};
+const ownTot=()=>PLAYERS.reduce((a,p)=>a+(S.own[p.id]||0),0),ownMax=()=>Math.max(0,...PLAYERS.map(p=>S.own[p.id]||0)),ownMin=()=>Math.min(...PLAYERS.map(p=>S.own[p.id]||0));
+const ACH=[
+ ['hr1','hit','첫 손맛','First Contact','첫 홈런','Hit your first home run',()=>CAR('cHr')>=1,'bat'],
+ ['hr3','hit','장외 전문가','Out of the Park','통산 홈런 1,000개','1,000 career home runs',()=>CAR('cHr')>=1e3,'hrb'],
+ ['hr4','hit','홈런 공장','Home Run Factory','통산 홈런 10,000개','10,000 career home runs',()=>CAR('cHr')>=1e4,'power'],
+ ['hr5','hit','홈런 왕국','Home Run Kingdom','통산 홈런 100,000개','100,000 career home runs',()=>CAR('cHr')>=1e5,'batking'],
+ ['hr6','hit','전설의 배트','Legendary Bat','통산 홈런 1,000,000개','1,000,000 career home runs',()=>CAR('cHr')>=1e6,'hof'],
+ ['dbl','hit','2루타 장인','Gap Master','통산 2루타 10,000개','10,000 career doubles',()=>CAR('cDbl')>=1e4,'dbl'],
+ ['tap4','hit','손가락 운동','Finger Workout','직접 탭 10,000번','Tap 10,000 times',()=>CAR('cTap')>=1e4,'grip'],
+ ['tap5','hit','손목이 남아나질 않아','Wrist of Steel','직접 탭 100,000번','Tap 100,000 times',()=>CAR('cTap')>=1e5,'wrist'],
+ ['bat100','hit','만렙 배트','Maxed-Out Bat','한 시즌에 배트 강화 Lv 100','Bat level 100 in one season',()=>S.lv.bat>=100,'donut'],
+ ['derby','hit','홈런 더비','Home Run Derby','한 시즌에 홈런 5,000개','5,000 home runs in one season',()=>S.hrs>=5000,'clutch'],
+ ['ufo','crowd','하늘에서 온 손님','Guests from the Sky','우주 팬클럽 첫 입장','Your first space fan',()=>(S.own.ufo||0)>=1,'ufo'],
+ ['c300','crowd','북적북적','Packed House','한 시즌에 관중 300명','300 fans in one season',()=>ownTot()>=300,'kid'],
+ ['c600','crowd','매진','Sold Out','한 시즌에 관중 600명','600 fans in one season',()=>ownTot()>=600,'fullhouse'],
+ ['c1000','crowd','증축이 필요해','Time to Expand','한 시즌에 관중 1,000명','1,000 fans in one season',()=>ownTot()>=1000,'vip'],
+ ['c2000','crowd','전설의 구장','Legendary Ballpark','한 시즌에 관중 2,000명','2,000 fans in one season',()=>ownTot()>=2000,'season'],
+ ['fan400','crowd','찐팬','True Fans','한 종류 관중 400명','400 of one kind of fan',()=>ownMax()>=400,'fanclub'],
+ ['fan800','crowd','광팬','Superfans','한 종류 관중 800명','800 of one kind of fan',()=>ownMax()>=800,'leader'],
+ ['all100','crowd','골고루 사랑받는 곰','Loved by All','관중 10종 모두 100명 이상','100+ of every kind of fan',()=>ownMin()>=100,'cheer'],
+ ['all400','crowd','다 모였다','Everyone\'s Here','관중 10종 모두 400명 이상','400+ of every kind of fan',()=>ownMin()>=400,'band'],
+ ['tierAll','crowd','관중 단계 마스터','Tier Master','한 시즌에 관중 단계 업그레이드 60개','All 60 crowd tier upgrades in one season',()=>PLAYERS.every(p=>tierB(p.id)>=MS.length),'mascot'],
+ ['w1','game','데뷔승','First Win','첫 승','Win your first game',()=>S.wins>=1,'regular'],
+ ['w5','game','시즌 완주','Full Season','한 시즌 5승','5 wins in one season',()=>S.wins>=5,'spring'],
+ ['w7','game','연승 행진','Winning Streak','한 시즌 7승','7 wins in one season',()=>S.wins>=7,'trust'],
+ ['w10','game','두 자릿수 승','Double Digits','한 시즌 10승','10 wins in one season',()=>S.wins>=10,'raise'],
+ ['sign1','game','첫 계약','First Contract','첫 계약서 서명','Sign your first contract',()=>CAR('signed')>=1,'media'],
+ ['s3','game','3년 차','Third Year','3번째 시즌','Reach your 3rd season',()=>CAR('season')>=3,'camp'],
+ ['s10','game','베테랑','Veteran','10번째 시즌','Reach your 10th season',()=>CAR('season')>=10,'trainer'],
+ ['f10','game','이름이 알려지다','Getting Noticed','인지도 10','10 fame',()=>CAR('total')>=10,'scout'],
+ ['f50','game','스타 탄생','A Star Is Born','인지도 50','50 fame',()=>CAR('total')>=50,'fs'],
+ ['f200','game','레전드','Legend','인지도 200','200 fame',()=>CAR('total')>=200,'nation'],
+ ['gb1','luck','반짝이는 공','Shiny Ball','황금 공 첫 캐치','Catch your first golden ball',()=>CAR('gb')>=1,'goldplus'],
+ ['gb7','luck','럭키 세븐','Lucky Seven','황금 공 7개','Catch 7 golden balls',()=>CAR('gb')>=7,'lucky7'],
+ ['gb77','luck','황금 손','Golden Hands','황금 공 77개','Catch 77 golden balls',()=>CAR('gb')>=77,'gglove'],
+ ['sc1','luck','단독 보도','Exclusive','첫 특종 잡기','Grab your first scoop',()=>CAR('scoop')>=1,'scoop'],
+ ['sc12','luck','특종 기자','Star Reporter','특종 12개 모두','Grab all 12 scoops',()=>CAR('scoop')>=SCOOPS.length,'charm'],
+ ['shop20','luck','쇼핑 중독','Shopaholic','한 시즌에 특별 상점 업그레이드 20개','20 special-shop upgrades in one season',()=>Object.keys(S.sb||{}).length>=20,'company'],
+ ['snack','luck','간식 마스터','Snack Master','한 시즌에 구장 간식 8개 모두','All 8 ballpark snacks in one season',()=>SNACKS.every(([id])=>has(id)),'cake'],
+ ['h_notap','hid','손 놓고 보기','Hands Off','한 번도 탭하지 않고 한 시즌 5승','5 wins in a season without a single tap',()=>S.wins>=5&&!S.taps,'idle',1],
+ ['h_picky','hid','편식','Picky Eater','한 종류 관중만 100명 (다른 관중 0명)','100 of one fan type and no others',()=>ownMax()>=100&&ownTot()===ownMax(),'kidszone',1],
+ ['h_watch','hid','자막 애청자','Ticker Fan','중계를 켜 두고 10분 보기','Keep the broadcast on for 10 minutes',()=>CAR('watch')>=600,'mascotdance',1],
+ ['h_night','hid','밤샘 야구','Night Game','새벽 2~5시에 플레이','Play between 2 and 5 a.m.',()=>{const h=new Date().getHours();return h>=2&&h<5},'squid',1],
+ ['h_miss','hid','아까운 공','So Close','황금 공 10번 놓치기','Miss 10 golden balls',()=>CAR('gbMiss')>=10,'helmetice',1],
+ ['h_away','hid','잠깐 쉬었다 올게','Be Right Back','2시간 넘게 자리 비웠다가 돌아오기','Come back after 2+ hours away',()=>CAR('awayLong')>=1,'hotdog',1],
+ ['h_zip','hid','지퍼가 좀…','Is That a Zipper…','쉬지 않고 100번 연속 빠르게 탭','Tap 100 times in a row without pausing',()=>CAR('tapChain')>=100,'spikes',1]];
+const ACH_BY=Object.fromEntries(ACH.map(a=>[a[0],a]));
+const achN=()=>Object.keys((S.career&&S.career.ach)||{}).length;
+SH_CAT.ach=[T('기록실','Records'),'#7ee0c3'];
+[['archive1','기록원 펭귄','Penguin Scorekeeper',10,1e6,.005],['archive2','기록실 확장','Bigger Archive',25,1e9,.005],['archive3','명예의 전당','Hall of Fame',40,1e12,.01]]
+  .forEach(([id,ko,en,n,c,per],k)=>SHOP.push({id,ico:id,cat:'ach',k,name:T(ko,en),cost:()=>c,ok:()=>achN()>=n,per,
+    eff:()=>T(`업적 1개당 모든 수입 <b class="up">+${per*100}%</b> 더 (지금 업적 ${achN()}개 → +${(per*100*achN()).toFixed(1)}%)`,`All income <b class="up">+${per*100}%</b> more per achievement (now ${achN()} → +${(per*100*achN()).toFixed(1)}%)`)}));
+const achMul=()=>{const n=achN();let m=1+.01*n;for(const id of ['archive1','archive2','archive3'])if(has(id))m+=SHOP_BY[id].per*n;return m};
+function achScan(){if(!S.career.ach)S.career.ach={};const nw=[];for(const a of ACH)if(!S.career.ach[a[0]]&&a[6]()){S.career.ach[a[0]]=Date.now();nw.push(a)}
+  if(!nw.length)return;const a=nw[0];SFX.gold&&SFX.gold();
+  toast(T(`🏆 업적 달성: ${a[2]}${nw.length>1?` 외 ${nw.length-1}개`:''} (모든 수입 +1%)`,`🏆 Achievement: ${a[3]}${nw.length>1?` +${nw.length-1} more`:''} (all income +1%)`),true);
+  tkEvent('ach',a);if(tab==='rec')renderList()}
 const SHOP_BY=Object.fromEntries(SHOP.map(it=>[it.id,it]));
 const shopAvail=()=>SHOP.filter(it=>S.career.ul&&S.career.ul[it.id]&&!has(it.id)&&(!it.prev||has(it.prev))&&(it.cat!=='tier'||it.ok())).sort((a,b)=>a.cost()-b.cost());
 /* effects */
@@ -784,7 +848,8 @@ function load(data){
   S.career=Object.assign(freshCareer(),d.career||{});S.career.cl=Object.assign(freshCareer().cl,(d.career||{}).cl||{});
   for(const n of NODES)if(S.career.cl[n.id]>n.max)S.career.cl[n.id]=n.max;
   for(const k in OWN_MIG)if(S.own[k]!=null){S.own[OWN_MIG[k]]=(S.own[OWN_MIG[k]]||0)+S.own[k];delete S.own[k]}
-  if(!(d.career&&d.career.gb!=null))S.career.gb=d.gballs||0;if(!S.sb)S.sb={};if(d.up)for(const p of PLAYERS)for(let k=0;k<(d.up[p.id]||0);k++)S.sb[`t_${p.id}_${k}`]=1;if(!S.career.ul)S.career.ul={};
+  if(!(d.career&&d.career.gb!=null))S.career.gb=d.gballs||0;if(!S.sb)S.sb={};if(d.up)for(const p of PLAYERS)for(let k=0;k<(d.up[p.id]||0);k++)S.sb[`t_${p.id}_${k}`]=1;if(!S.career.ul)S.career.ul={};if(!S.career.ach)S.career.ach={};if(d.taps==null)S.taps=S.hits>0?1:0;
+  if(d.t&&Date.now()-d.t>=2*3600e3)S.career.awayLong=1;
   const away=Math.min((Date.now()-(d.t||Date.now()))/1000,(2+CL('idle'))*3600);
   const gain=(cps()+autoCps())*away*(.25+.05*CL('idle'));
   if(away>30&&gain>=1){trackPE(away*(.25+.05*CL('idle')));earn(gain,true);setTimeout(()=>toast(T(`자리 비운 사이 곰과 관중이 ${fmt(gain)} 코인을 벌었어요`,`While you were away, the bear and the crowd earned ${fmt(gain)} coins`)),400)}
@@ -1166,7 +1231,7 @@ function gbPos(b,now){const k=Math.min(1,(now-b.t0)/b.dur);return[lerp(b.sx,b.tx
 function goldenBall(now){
   if(!GB.next)gbSchedule(now);
   if(!GB.ball&&!GB.armed&&now>=GB.next&&!document.hidden)GB.armed=true;
-  const b=GB.ball;if(!b)return;const[x,y,k]=gbPos(b,now);if(k>=1){GB.ball=null;dust(x,y);tkEvent('gmiss');return}
+  const b=GB.ball;if(!b)return;const[x,y,k]=gbPos(b,now);if(k>=1){GB.ball=null;dust(x,y);tkEvent('gmiss');S.career.gbMiss=CAR('gbMiss')+1;return}
   b.trail.push([x,y]);if(b.trail.length>8)b.trail.shift();
   b.trail.forEach(([tx,ty],i)=>{if(i%2)return;M.globalAlpha=(i+1)/14;R(M,tx-1,ty-1,3,3,'#ffd23f')});M.globalAlpha=1;
   if(GB.ok){const cw=GB.img.width/4,ch=GB.img.height,fr=Math.floor(now/110)%4;M.drawImage(GB.img,fr*cw,0,cw,ch,Math.round(x-cw/2),Math.round(y-ch/2),cw,ch)}
@@ -1227,6 +1292,7 @@ const TK_EV={
  gcatch:['잡았습니다! 관중석 전체가 금색 응원봉을 꺼냈습니다!','Caught it! The whole stadium lifts golden light sticks!'],
  gmiss:['아쉽습니다, 황금 공이 그대로 떨어졌습니다. 다음 기회를 노려보죠.','So close! The golden ball dropped. Next time.'],
  win:['경기 끝! 펭귄들이 고개를 숙이고 퇴장합니다.','Game over! The penguins shuffle off, heads down.'],
+ ach:a=>[`업적 달성! "${a[2]}" — 기록실에 이름이 새겨집니다.`,`Achievement! "${a[3]}" goes up in the record room.`],
  shop:it=>[`${it.name} 도입! 구단 분위기가 한층 달라졌습니다.`,`${it.name} is in! The whole club feels different.`],
  shopnew:it=>[`특별 상점에 ${it.name} 입고! 팬들의 관심이 쏠립니다.`,`${it.name} just hit the special shop!`],
  join:id=>({kid:['동네 꼬마 팬 입장! 오늘 처음 야구장에 왔다고 합니다.','The first neighborhood kid arrives. First ballgame ever!'],
@@ -1265,6 +1331,7 @@ function tkGrab(){if(TK.scoop==null||TK.scoop<0||TK.scoop!==CAR('scoop'))return;
   const it=SHOP_BY['sc_'+SCOOPS[k][0]];const now=performance.now();TK.lastEv=now;TK.next=now+tkShow(T(`특종 확보! "${it.name}" 업그레이드가 특별 상점에 들어왔습니다.`,`Scoop secured! "${it.name}" is now in the special shop.`))*1000;
   shopScan();save();update()}
 {const el=$('ticker');if(el){el.addEventListener('click',tkGrab);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tkGrab()}})}}
+setInterval(()=>{if(!document.hidden&&S.career)S.career.watch=CAR('watch')+1},1000);
 function tkTick(){const now=performance.now();tkPlace();
   if(TK.queued&&now-TK.lastEv>=2500){const t=TK.queued;TK.queued=null;TK.lastEv=now;TK.next=now+tkShow(t)*1000;return}
   if(now>=TK.next){if(tkScoopReady()&&Math.random()<SCOOP_P){const sc=SCOOPS[CAR('scoop')];TK.next=now+tkShow('⚡ '+(EN?sc[4]:sc[3]),true)*1000}else TK.next=now+tkShow(tkPick())*1000}}
@@ -1289,7 +1356,7 @@ function hit(n,auto,ev){
   if(ev&&ev.clientX){x=ev.clientX-fw.left;y=ev.clientY-fw.top}
   const p=auto?autoPow():clickPow(),fl=flatPow(auto);let amt=0,type='single',sure=false;
   if(anaK()){S.ana=(S.ana||0)+1;if(S.ana>=anaK()){S.ana=0;sure=true}}
-  for(let i=0;i<n;i++){const t=sure&&i===0?'hr':roll();amt+=fl;if(t==='hr'){S.hrs++;amt+=p*hrMult();type='hr'}else if(t==='double'){S.doubles++;amt+=p*2;if(type==='single')type='double'}else amt+=p;if(!reduce&&i<12)launch(t)}
+  for(let i=0;i<n;i++){const t=sure&&i===0?'hr':roll();amt+=fl;if(t==='hr'){S.hrs++;S.career.cHr=CAR('cHr')+1;amt+=p*hrMult();type='hr'}else if(t==='double'){S.doubles++;S.career.cDbl=CAR('cDbl')+1;amt+=p*2;if(type==='single')type='double'}else amt+=p;if(!reduce&&i<12)launch(t)}
   if(sure)setTimeout(()=>floatAt(x,y-22,T('분석 완료!','Analyzed!'),false),0);
   S.hits++;
   if(GB.armed){GB.armed=false;const t=performance.now();gbSchedule(t);gbLaunch(t)}
@@ -1302,7 +1369,7 @@ function hit(n,auto,ev){
   update();
 }
 /* ---------- taps: every tap swings the bat (at most one tap-hit per 110 ms) and fires up grit ---------- */
-let lastTapHit=0;
+let lastTapHit=0,tapRun=0;
 const GRIT_NAMES=EN?['Grit','Warming up','Focused','Fired up','MAX GRIT!']:['투지','몸풀기','집중','불타는 투지','투지 MAX!'];
 function gritSpark(n){const bar=$('gbar');if(!bar||reduce)return;for(let i=0;i<n;i++){const s=document.createElement('span');s.className='gsp';s.style.left=`calc(${grit.toFixed(1)}% - 2px)`;s.style.setProperty('--dx',Math.round(Math.random()*16-8)+'px');s.style.animationDelay=(i*60)+'ms';bar.appendChild(s);setTimeout(()=>s.remove(),1000)}}
 function gritPop(){for(const[id,c]of[['gfill','gflash'],['gtxt','gpop']]){const e=$(id);e.classList.remove(c);void e.offsetWidth;e.classList.add(c)}}
@@ -1311,7 +1378,8 @@ function renderGrit(){const st=gS(),g=$('gauge');g.className='gauge s'+st;g.setA
   $('gbar').style.setProperty('--g',grit.toFixed(1));$('gtip').style.opacity=grit>1?1:0;if(st>=3&&Math.random()<.04)gritSpark(1)}
 function tapGrit(ev){
   if(gbCatch(ev))return;
-  const s0=gS();grit=Math.min(GRIT_MAX,grit+2*gFill());lastTap=performance.now();const s1=gS();
+  const s0=gS(),tp=lastTap;grit=Math.min(GRIT_MAX,grit+2*gFill());lastTap=performance.now();const s1=gS();
+  S.taps=(S.taps||0)+1;S.career.cTap=CAR('cTap')+1;tapRun=lastTap-tp<350?tapRun+1:1;if(tapRun>CAR('tapChain'))S.career.tapChain=tapRun;
   if(lastTap-lastTapHit>=110){lastTapHit=lastTap;hit(1,false,ev)}else SFX.tap(s1);
   gritSpark(2);
   const fw=$('fw').getBoundingClientRect();let[x,y]=gamePt(160,98);if(ev&&ev.clientX){x=ev.clientX-fw.left;y=ev.clientY-fw.top}
@@ -1765,7 +1833,7 @@ for(const n of NODES)if(TREE_GPT.includes(n.id)){ICON_FALLBACK[n.id]=ICONS[n.ico
 /* special shop icons: icons/shop/<id>.png (GPT sheets, 12/6 evening). Until a file exists a plain placeholder tile shows */
 {const ph=(c,g)=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12" shape-rendering="crispEdges"><rect x="1" y="1" width="10" height="10" fill="#0f1a2e"/><rect x="2" y="2" width="8" height="8" fill="${c}"/>${g}</svg>`);
   const dot='<rect x="5" y="4" width="2" height="4" fill="#0f1a2e"/>';
-  const ids={tap:TAPG.map(a=>a[0]),luck:LUCK.map(a=>a[0]),pair:PAIRS.map(a=>a[0]),snack:SNACKS.map(a=>a[0]),scoop:['discount','goldplus']};
+  const ids={ach:['archive1','archive2','archive3'],tap:TAPG.map(a=>a[0]),luck:LUCK.map(a=>a[0]),pair:PAIRS.map(a=>a[0]),snack:SNACKS.map(a=>a[0]),scoop:['discount','goldplus']};
   for(const cat in ids)for(const id of ids[cat]){ICON_FALLBACK[id]=ph(SH_CAT[cat][1],dot);ICONS[id]='icons/shop/'+id+'.png'}
   ICON_FALLBACK.scoop=ph('#f6f2ea','<rect x="3" y="4" width="6" height="1" fill="#4f9bff"/><rect x="3" y="6" width="6" height="1" fill="#9aa4b8"/><rect x="3" y="8" width="4" height="1" fill="#9aa4b8"/>');ICONS.scoop='icons/shop/scoop.png'}
 const fmtI=n=>Math.floor(n).toLocaleString('ko-KR');
@@ -1861,7 +1929,10 @@ function renderList(){
   else if(tab==='play')L.innerHTML=qtyHTML()+`<div class="ups"><h5>${T('특별 상점','Special shop')}</h5><div class="upg" id="upg"></div></div>`+PLAYERS.map(p=>rowHTML('p:'+p.id,p.name,'')).join('');
   else if(tab==='con'){L.innerHTML=conHTML();$('cs-open').onclick=openContract;$('cs-tree').onclick=treeOpen}
   else{
-    L.innerHTML=`<p class="sech">${T('현재 능력치','Current stats')}</p><div class="stats" id="r-cur"></div><p class="sech">${T('기록','Records')}</p><div class="stats">
+    const an=achN(),ai=k=>ICONS[k]||`icons/contract/${k}.png`;
+    L.innerHTML=`<p class="sech">${T(`업적 ${an}/${ACH.length} · 모든 수입 +${Math.round((achMul()-1)*100)}%`,`Achievements ${an}/${ACH.length} · all income +${Math.round((achMul()-1)*100)}%`)}</p>
+      <div class="upg achg">${ACH.map(a=>{const d=!!S.career.ach[a[0]],h=a[8]&&!d;return `<button class="upt ach${d?'':' off'}${h?' hid':''}" data-k="a:${a[0]}" style="--tc:${ACH_G[a[1]][1]}" aria-label="${h?'???':T(a[2],a[3])}"><img src="${ai(a[7])}" data-ik="${a[7]}" alt="">${h?'<em>?</em>':''}</button>`}).join('')}</div>
+      <p class="sech">${T('현재 능력치','Current stats')}</p><div class="stats" id="r-cur"></div><p class="sech">${T('기록','Records')}</p><div class="stats">
       <div class="stat"><span>${T('누적 수입','Total earned')}</span><b id="r-total"></b></div>
       <div class="stat"><span>${T('총 타격','Total hits')}</span><b id="r-hits"></b></div>
       <div class="stat"><span>${T('홈런','Home runs')}</span><b id="r-hrs"></b></div>
@@ -1881,13 +1952,16 @@ function trackPE(dt){const pe=S.pe||(S.pe={});for(const p of PLAYERS){const n=S.
 const STIP=document.createElement('div');STIP.className='stip';STIP.setAttribute('role','tooltip');STIP.hidden=true;document.body.appendChild(STIP);
 const pct=x=>{const v=x*100;return(v<10?v.toFixed(1):Math.round(v))+'%'};
 function tipHTML(k){
-  const[kind,id]=k.split(':'),tot=cps()+autoCps(true)||1,o=kind==='s'?null:bulk(kind,id);
+  const[kind,id]=k.split(':'),tot=cps()+autoCps(true)||1,o=kind==='s'||kind==='a'?null:bulk(kind,id);
   if(kind==='p'){
     const p=PLAYERS.find(x=>x.id===id),n=S.own[id]||0,each=pEach(p),mine=n*each;
     let h=`<h4>${p.name}<small>x${n}</small></h4><p>${T(`1명당 초당 <b>${fmt1(each)}</b>`,`Each makes <b>${fmt1(each)}</b>/sec`)}</p>`;
     h+=n?`<p>${T(`${n}명이 초당 <b>${fmt1(mine)}</b> · 전체 수입의 <b class="g">${pct(mine/tot)}</b>`,`${n} make <b>${fmt1(mine)}</b>/sec · <b class="g">${pct(mine/tot)}</b> of all income`)}</p>
       <p>${T(`이번 시즌에 번 코인 <b>${fmt((S.pe||{})[id]||0)}</b>`,`Earned this season: <b>${fmt((S.pe||{})[id]||0)}</b>`)}</p>`:`<p>${T('아직 한 명도 없어요','None yet')}</p>`;
     return h}
+  if(kind==='a'){const a=ACH_BY[id];if(!a)return'';const d=S.career.ach&&S.career.ach[id],h=a[8]&&!d;
+    return `<h4>${h?'???':T(a[2],a[3])}<small>${ACH_G[a[1]][0]}</small></h4><p>${h?T('숨은 업적이에요. 무언가를 하면 열려요.','A hidden achievement. Do something unusual to find it.'):T(a[4],a[5])}</p>
+      <div class="sep"></div><p>${d?T('<b class="up">달성!</b> 모든 수입 +1%','<b class="up">Done!</b> All income +1%'):T('아직 못 했어요','Not yet')}</p>`}
   if(kind==='s'){const it=SHOP_BY[id];if(!it)return'';const c=it.cost();
     return `<h4>${it.name}<small>${SH_CAT[it.cat][0]}</small></h4><p>${it.eff()}</p>
       <div class="sep"></div><p>${T('가격','Price')} <b class="g">${fmt(c)}</b>${S.coins<c?T(` · ${fmt(c-S.coins)} 더 필요`,` · ${fmt(c-S.coins)} more needed`):''}</p>`}
@@ -1917,7 +1991,7 @@ $('list').addEventListener('click',e=>{
   const q=e.target.closest('.qb');
   if(q){buyN=q.dataset.q;try{localStorage.setItem('hrc-qty',buyN)}catch(err){}for(const b of document.querySelectorAll('.qb'))b.setAttribute('aria-pressed',b===q);SFX.buy();update();return}
   const ut=e.target.closest('.upt');
-  if(ut){const it=SHOP_BY[ut.dataset.k.slice(2)];if(!it||has(it.id)||S.coins<it.cost()){SFX.nope();return}
+  if(ut){if(!ut.dataset.k.startsWith('s:'))return;const it=SHOP_BY[ut.dataset.k.slice(2)];if(!it||has(it.id)||S.coins<it.cost()){SFX.nope();return}
     S.coins-=it.cost();S.sb[it.id]=1;SFX.buy();tkEvent('shop',it);toast(T(`${it.name} 구매! ${it.eff().replace(/<[^>]+>/g,' ').replace(/\s+/g,' ')}`,`${it.name} bought! ${it.eff().replace(/<[^>]+>/g,' ').replace(/\s+/g,' ')}`),true);hideTip();
     upKey=null;update();return}
   const bt=e.target.closest('.row');if(!bt)return;
@@ -1958,7 +2032,7 @@ $('list').addEventListener('click',e=>{
 document.querySelector('.tabs').addEventListener('click',e=>{const bt=e.target.closest('button');if(!bt)return;tab=bt.dataset.t;for(const t of document.querySelectorAll('.tabs button'))t.setAttribute('aria-selected',t===bt);renderList()});
 
 function update(){
-  shopScan();
+  shopScan();achScan();
   $('coins').textContent=fmt(S.coins);$('cps').textContent=fmt1(cps()+autoCps(true));
   $('inn').textContent=T(S.inning+'회','Inn '+S.inning);$('bar').style.width=Math.min(100,S.prog/target()*100)+'%';
   $('wins').textContent=T(`시즌 ${S.wins}승`,`Wins ${S.wins}`);
