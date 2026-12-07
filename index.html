@@ -635,7 +635,7 @@ const cMult=()=>(1+PER_I()*S.career.total)*(1+.25*CL('raise'))*(1+.05*CL('fullho
 const bestW=()=>Math.max(4,S.career.bestW||4);
 /* fame (12/6 evening, after Cookie Clicker's prestige): total fame ever = cube root of all coins ever earned / FAME_K
    (x media bonus). Signing pays the part not paid out yet, so long seasons are worth more and short ones next to nothing */
-const FAME_K=1e9;
+const FAME_K=3e7;   // 12/7: 1e9 paid ~5 fame a day after ECON=.3; 3e7 ≈ 20-30 a day (user's pick between 1e8 and 1e7)
 const allCoins=()=>(S.career.earned||0)+S.total;
 const fameFor=c=>Math.floor((1+.1*CL('media'))*Math.cbrt(c/FAME_K));
 const offer=()=>S.wins<SEASON_WINS?0:Math.max(0,fameFor(allCoins())-S.career.total);
