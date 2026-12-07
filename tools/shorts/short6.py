@@ -84,7 +84,7 @@ random.seed(6)
 CAPIM = {n: caption(l, 92) for n, (l, _) in CAPS.items()}
 HOOK1 = caption(['우리 게임 곰 타자'], 100); HOOK2 = caption(['사실 [사람]임'], 170)
 GAME1 = caption(['게임 처음 켜면', '[이 만화]부터 나옴'], 90); GAME2 = caption(['그리고 오늘도 출근'], 92)
-END1 = caption(['다음 편'], 70); END2 = caption(['[업적 43개] 만든 썰'], 104)
+END1 = caption(['다음 편'], 70); END2 = caption(['[업적 44개] 만든 썰'], 104)
 INTRO_END = Image.open(OUT + '/cap/intro_end.png').convert('RGBA')
 GFRAMES = sorted(os.listdir(OUT + '/cap/game'))
 BAT = Image.open(ROOT + '/sprites/batter.png').convert('RGBA')
