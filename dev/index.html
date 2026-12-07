@@ -347,6 +347,21 @@ body{grid-template-rows:minmax(0,1fr);height:100dvh}
 .paper.shake{animation:cshake .25s steps(3)}
 @keyframes cshake{33%{transform:translate(-3px,1px)}66%{transform:translate(3px,-1px)}}
 @media(prefers-reduced-motion:reduce){.paper,.stamp.on,.tabs button.ready::after{animation-duration:.01s}}
+/* intro comic (first visit) */
+.intro{position:fixed;inset:0;z-index:80;background:#0a1222;display:grid;place-items:center;overflow:hidden;touch-action:manipulation;cursor:pointer}
+.ipage{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(6px,1.2vw,12px);width:min(96vw,calc(86vh*1.48))}
+@media(orientation:portrait){.ipage{grid-template-columns:repeat(2,1fr);width:min(94vw,calc(84vh*.66))}}
+.ip{position:relative;aspect-ratio:478/483;overflow:hidden;border:3px solid #f3efe2;border-radius:4px;background:#0f1a2e;opacity:0;box-shadow:0 4px 0 #050a14}
+.ip img{display:block;width:100%;height:100%;object-fit:cover;image-rendering:auto;transform-origin:50% 50%}
+.itap{position:absolute;left:12%;top:4%;width:30%;aspect-ratio:1;border:4px solid #ffd23f;border-radius:50%;display:grid;place-items:center;pointer-events:none;
+  font:700 clamp(14px,2.4vw,26px)/1 'Galmuri11','DungGeunMo',monospace;color:#ffd23f;text-shadow:0 2px 0 #0f1a2e;animation:itap .8s steps(2) infinite}
+@keyframes itap{50%{transform:scale(1.15);border-color:#fff;color:#fff}}
+.iburst{position:absolute;left:38%;top:72%;width:22%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#fff 0 30%,#ff5a4a 31% 55%,transparent 56%);pointer-events:none;opacity:0}
+.iflash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.iskip{position:absolute;right:12px;top:12px;z-index:2;background:rgba(15,26,46,.85);color:#e8ecf6;border:2px solid #4a5a80;border-radius:6px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}
+.iskip:hover,.iskip:focus-visible{border-color:#ffd23f;color:#ffd23f}
+.inext{position:absolute;left:50%;bottom:max(14px,3vh);transform:translateX(-50%);color:#ffd23f;font-size:15px;opacity:0;pointer-events:none;text-shadow:0 2px 0 #0f1a2e}
+.inext.on{opacity:1;animation:blink 1s steps(2) infinite}
 /* 인지도 tree */
 .treebtn{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:64px;padding:10px 16px;border:0;background:var(--panel);color:var(--ink);font:inherit;text-align:left;cursor:pointer;clip-path:var(--notch);box-shadow:inset 0 2px 0 #22375c,inset 0 -3px 0 var(--deep)}
 .treebtn span{display:grid;gap:2px}.treebtn b{font-size:16px}.treebtn small{color:var(--mute);font-size:12px}
@@ -417,7 +432,7 @@ html[lang="en"] .stamp{font-size:12px}
       </div>
       <div class="ticker" id="ticker" role="marquee"><span class="tag" data-en="LIVE">중계</span><div class="tkx"><span id="tk"></span></div></div>
       <div class="hud hud-tr sndgrp"><button class="snd gearb" id="setb" aria-expanded="false" aria-controls="setp" aria-label="설정" title="설정" data-en-aria="Settings"><svg class="gear" viewBox="0 0 13 13" width="26" height="26" aria-hidden="true" shape-rendering="crispEdges" fill="currentColor"><rect x="5" y="0" width="1" height="1"/><rect x="6" y="0" width="1" height="1"/><rect x="7" y="0" width="1" height="1"/><rect x="2" y="1" width="1" height="1"/><rect x="5" y="1" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/><rect x="7" y="1" width="1" height="1"/><rect x="10" y="1" width="1" height="1"/><rect x="1" y="2" width="1" height="1"/><rect x="2" y="2" width="1" height="1"/><rect x="3" y="2" width="1" height="1"/><rect x="4" y="2" width="1" height="1"/><rect x="5" y="2" width="1" height="1"/><rect x="6" y="2" width="1" height="1"/><rect x="7" y="2" width="1" height="1"/><rect x="8" y="2" width="1" height="1"/><rect x="9" y="2" width="1" height="1"/><rect x="10" y="2" width="1" height="1"/><rect x="11" y="2" width="1" height="1"/><rect x="2" y="3" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="4" y="3" width="1" height="1"/><rect x="5" y="3" width="1" height="1"/><rect x="6" y="3" width="1" height="1"/><rect x="7" y="3" width="1" height="1"/><rect x="8" y="3" width="1" height="1"/><rect x="9" y="3" width="1" height="1"/><rect x="10" y="3" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="3" y="4" width="1" height="1"/><rect x="4" y="4" width="1" height="1"/><rect x="8" y="4" width="1" height="1"/><rect x="9" y="4" width="1" height="1"/><rect x="10" y="4" width="1" height="1"/><rect x="0" y="5" width="1" height="1"/><rect x="1" y="5" width="1" height="1"/><rect x="2" y="5" width="1" height="1"/><rect x="3" y="5" width="1" height="1"/><rect x="9" y="5" width="1" height="1"/><rect x="10" y="5" width="1" height="1"/><rect x="11" y="5" width="1" height="1"/><rect x="12" y="5" width="1" height="1"/><rect x="0" y="6" width="1" height="1"/><rect x="1" y="6" width="1" height="1"/><rect x="2" y="6" width="1" height="1"/><rect x="3" y="6" width="1" height="1"/><rect x="9" y="6" width="1" height="1"/><rect x="10" y="6" width="1" height="1"/><rect x="11" y="6" width="1" height="1"/><rect x="12" y="6" width="1" height="1"/><rect x="0" y="7" width="1" height="1"/><rect x="1" y="7" width="1" height="1"/><rect x="2" y="7" width="1" height="1"/><rect x="3" y="7" width="1" height="1"/><rect x="9" y="7" width="1" height="1"/><rect x="10" y="7" width="1" height="1"/><rect x="11" y="7" width="1" height="1"/><rect x="12" y="7" width="1" height="1"/><rect x="2" y="8" width="1" height="1"/><rect x="3" y="8" width="1" height="1"/><rect x="4" y="8" width="1" height="1"/><rect x="8" y="8" width="1" height="1"/><rect x="9" y="8" width="1" height="1"/><rect x="10" y="8" width="1" height="1"/><rect x="2" y="9" width="1" height="1"/><rect x="3" y="9" width="1" height="1"/><rect x="4" y="9" width="1" height="1"/><rect x="5" y="9" width="1" height="1"/><rect x="6" y="9" width="1" height="1"/><rect x="7" y="9" width="1" height="1"/><rect x="8" y="9" width="1" height="1"/><rect x="9" y="9" width="1" height="1"/><rect x="10" y="9" width="1" height="1"/><rect x="1" y="10" width="1" height="1"/><rect x="2" y="10" width="1" height="1"/><rect x="3" y="10" width="1" height="1"/><rect x="4" y="10" width="1" height="1"/><rect x="5" y="10" width="1" height="1"/><rect x="6" y="10" width="1" height="1"/><rect x="7" y="10" width="1" height="1"/><rect x="8" y="10" width="1" height="1"/><rect x="9" y="10" width="1" height="1"/><rect x="10" y="10" width="1" height="1"/><rect x="11" y="10" width="1" height="1"/><rect x="2" y="11" width="1" height="1"/><rect x="5" y="11" width="1" height="1"/><rect x="6" y="11" width="1" height="1"/><rect x="7" y="11" width="1" height="1"/><rect x="10" y="11" width="1" height="1"/><rect x="5" y="12" width="1" height="1"/><rect x="6" y="12" width="1" height="1"/><rect x="7" y="12" width="1" height="1"/></svg></button>
-        <div class="setp" id="setp" hidden><label><span data-en="Music">음악</span><input type="range" id="v-mus" min="0" max="100" step="5"><output id="o-mus"></output></label><label><span data-en="SFX">효과음</span><input type="range" id="v-sfx" min="0" max="100" step="5"><output id="o-sfx"></output></label><div class="langrow"><span>언어 · Language</span><button data-lang="ko">한국어</button><button data-lang="en">English</button></div><div class="langrow"><span data-en="Screen shake">화면 흔들림</span><button data-shake="1" data-en="On">켜기</button><button data-shake="0" data-en="Off">끄기</button></div></div></div>
+        <div class="setp" id="setp" hidden><label><span data-en="Music">음악</span><input type="range" id="v-mus" min="0" max="100" step="5"><output id="o-mus"></output></label><label><span data-en="SFX">효과음</span><input type="range" id="v-sfx" min="0" max="100" step="5"><output id="o-sfx"></output></label><div class="langrow"><span>언어 · Language</span><button data-lang="ko">한국어</button><button data-lang="en">English</button></div><div class="langrow"><span data-en="Intro comic">오프닝 만화</span><button id="intro-replay" data-en="Watch">다시 보기</button></div><div class="langrow"><span data-en="Screen shake">화면 흔들림</span><button data-shake="1" data-en="On">켜기</button><button data-shake="0" data-en="Off">끄기</button></div></div></div>
       <div class="toast" id="toast" aria-live="polite"></div>
       <div class="call" id="call"></div>
     </div>
@@ -596,6 +611,7 @@ const freshCareer=()=>({season:1,total:0,bank:0,signed:0,best:0,earned:0,cl:{},u
 const fresh=()=>({coins:0,total:0,hits:0,hrs:0,doubles:0,wins:0,inning:1,prog:0,golden:0,gauge:0,offered:0,sb:{},taps:0,career:freshCareer(),lv:{bat:0,speed:0,eye:0,coach:0,power:0,focus:0,multi:0,routine:0,analyst:0},own:{},pe:{},up:{},t:Date.now()});
 let S=fresh(),fever=0,tab='train',hinted=false,gTimer=null,gHide=null;
 const KEY='homerun-clicker-v1';
+const HAD_SAVE=(()=>{try{return !!localStorage.getItem(KEY)}catch(e){return true}})();
 /* career (kept across seasons): every 억 of contract money ever signed adds +10% to all income; clauses are bought with
    unspent contract money. A season ends at SEASON_WINS wins; signing then resets coins, training and crowd. */
 const SEASON_WINS=5;
@@ -2073,6 +2089,48 @@ function start(data){
   window.claude?.hot?.snapshot?.(()=>S);
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+
+/* intro comic: 6 panels fly in like a comic page. Shown once on the very first visit (no save yet);
+   settings has a replay button. Panel 2 waits for a tap (the player makes the first swing). */
+function introPlay(){
+  if(document.getElementById('intro'))return;
+  const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,sp=RM?.25:1;
+  const ov=document.createElement('div');ov.className='intro';ov.id='intro';ov.setAttribute('role','dialog');ov.setAttribute('aria-label',T('오프닝 만화','Intro comic'));
+  ov.innerHTML=`<button class="iskip" type="button">${T('건너뛰기 ▸','Skip ▸')}</button><div class="ipage">${[1,2,3,4,5,6].map(n=>`<div class="ip" data-n="${n}"><img src="sprites/intro/p${n}.webp" alt="" draggable="false"></div>`).join('')}</div><div class="iflash"></div><div class="inext">${T('탭해서 시작','Tap to start')}</div>`;
+  document.body.appendChild(ov);
+  const P=[...ov.querySelectorAll('.ip')],flash=ov.querySelector('.iflash'),next=ov.querySelector('.inext'),page=ov.querySelector('.ipage');
+  const FROM=[[0,-120,-4,.8],[140,0,3,.9],[0,0,-2,1.7],[0,130,2,.9],[-140,0,-3,.9],[0,0,0,.55]];
+  let waiting=null,done=false,timers=[];
+  const later=(f,ms)=>timers.push(setTimeout(f,ms*sp));
+  const fly=i=>{const [x,y,r,sc]=FROM[i],el=P[i];
+    el.animate([{opacity:0,transform:`translate(${x}%,${y}%) rotate(${r}deg) scale(${sc})`},{opacity:1,transform:'translate(0,0) rotate(0) scale(1.04)',offset:.75},{opacity:1,transform:'none'}],{duration:(i===2?260:520)*sp,easing:'cubic-bezier(.2,.9,.3,1.2)',fill:'forwards'});
+    el.querySelector('img').animate([{transform:'scale(1)'},{transform:'scale(1.07)'}],{duration:6000,easing:'ease-out',fill:'forwards'})};
+  const bump=(el,s=1.05)=>el.animate([{transform:'scale(1)'},{transform:`scale(${s})`},{transform:'scale(1)'}],{duration:220,easing:'ease-out'});
+  const shakeIt=()=>{if(shakeOn)page.animate([{transform:'translate(0,0)'},{transform:'translate(-6px,3px)'},{transform:'translate(5px,-3px)'},{transform:'translate(-3px,2px)'},{transform:'none'}],{duration:260})};
+  const finish=()=>{if(done)return;done=true;timers.forEach(clearTimeout);try{localStorage.setItem('hrc-intro','1')}catch(e){}
+    ov.style.pointerEvents='none';const a=ov.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(1.06)'}],{duration:500*sp,easing:'ease-in',fill:'forwards'});a.onfinish=()=>ov.remove()};
+  const step3=()=>{getAC();SFX.hr&&SFX.hr();flash.animate([{opacity:.85},{opacity:0}],{duration:240});fly(2);shakeIt();
+    later(()=>{fly(3);SFX.goldOn&&SFX.goldOn()},1400);
+    later(()=>fly(4),2900);
+    later(()=>{const b=document.createElement('div');b.className='iburst';P[4].appendChild(b);b.animate([{opacity:1,transform:'scale(.3)'},{opacity:.9,transform:'scale(1.2)'},{opacity:0,transform:'scale(1.5)'}],{duration:450,fill:'forwards'});bump(P[4]);SFX.stamp&&SFX.stamp()},3600);
+    later(()=>{fly(5);SFX.inning&&SFX.inning()},4900);
+    later(()=>{waiting='end';next.classList.add('on')},6100);
+    later(finish,12000)};
+  const tapHere=()=>{const t=document.createElement('div');t.className='itap';t.textContent=T('탭!','Tap!');P[1].appendChild(t);waiting='swing'};
+  const go=e=>{if(e.target.closest('.iskip'))return;
+    if(waiting==='swing'){waiting=null;const t=P[1].querySelector('.itap');t&&t.remove();step3()}
+    else if(waiting==='end')finish()};
+  ov.addEventListener('pointerdown',go);
+  ov.addEventListener('keydown',e=>{if(e.key==='Escape')finish();else if(e.key==='Enter'||e.key===' '){e.preventDefault();go(e)}});
+  ov.querySelector('.iskip').onclick=finish;
+  ov.tabIndex=-1;ov.focus();
+  later(()=>fly(0),250);
+  later(()=>fly(1),1850);
+  later(tapHere,2500);
+}
+{const rb=document.getElementById('intro-replay');if(rb)rb.onclick=()=>{const sp=document.getElementById('setp');if(sp)sp.hidden=true;introPlay()}}
+let introShown=false;try{introShown=!!localStorage.getItem('hrc-intro')}catch(e){}
+if(!HAD_SAVE&&!introShown)introPlay();
 }
 </script>
 </body>
