@@ -38,12 +38,27 @@ def banner():
     bg.alpha_composite(bat, (640, 80))
     bg.convert('RGB').save(OUT + '/banner.png'); return bg
 
-def embed():
+def embed(h=1080):
+    """Game-area background. itch centres it and tiles it, so make it taller than any embed height:
+    stadium in the middle, starry night sky above (like the game's #sky), dark ground below."""
+    import random
+    random.seed(7)
+    im = Image.new('RGBA', (960, h), (8, 23, 54, 255)); d = ImageDraw.Draw(im)
+    top = (h - 600) // 2
+    for _ in range(140):
+        x, y = random.randrange(0, 960, 3), random.randrange(0, top + 40, 3)
+        c = random.choice([(255, 255, 255), (255, 210, 63), (150, 170, 220)]); sz = random.choice([3, 3, 3, 6])
+        d.rectangle((x, y, x + sz - 1, y + sz - 1), fill=c + (random.choice([120, 180, 255]),))
+    tw = Image.open(ROOT + '/sprites/sky_towers.png').convert('RGBA'); tw = tw.resize((tw.width * 3, tw.height * 3), Image.NEAREST)
+    im.alpha_composite(tw, (0, top - tw.height))
     st = Image.open(ROOT + '/sprites/stadium.png').convert('RGBA').resize((960, 600), Image.NEAREST)
-    st.alpha_composite(Image.new('RGBA', st.size, (6, 10, 22, 120)))
+    im.alpha_composite(st, (0, top))
+    d.rectangle((0, top + 600, 960, h), fill=(20, 40, 28, 255))
+    for y in range(top + 600, h, 24): d.rectangle((0, y, 960, y + 11), fill=(24, 48, 33, 255))
     bat = Image.open(ROOT + '/sprites/batter.png').convert('RGBA').crop((0, 0, 80, 54)).resize((240, 162), Image.NEAREST)
-    st.alpha_composite(bat, (360, 430))
-    st.convert('RGB').save(OUT + '/embed_bg.png')
+    im.alpha_composite(bat, (360, top + 430))
+    im.alpha_composite(Image.new('RGBA', im.size, (6, 10, 22, 110)))
+    im.convert('RGB').save(OUT + '/embed_bg.png')
 
 def header(name, text):
     im = Image.new('RGBA', (960, 96), NAVY + (255,)); d = ImageDraw.Draw(im)
