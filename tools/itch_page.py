@@ -39,9 +39,11 @@ def banner():
     bg.convert('RGB').save(OUT + '/banner.png'); return bg
 
 def embed():
-    src = Image.open(ROOT + '/tools/gpt/sources/story/intro_6panel.png').convert('RGBA').resize((960, 640), Image.LANCZOS)
-    src.alpha_composite(Image.new('RGBA', src.size, (6, 10, 22, 110)))
-    src.convert('RGB').save(OUT + '/embed_bg.png')
+    st = Image.open(ROOT + '/sprites/stadium.png').convert('RGBA').resize((960, 600), Image.NEAREST)
+    st.alpha_composite(Image.new('RGBA', st.size, (6, 10, 22, 120)))
+    bat = Image.open(ROOT + '/sprites/batter.png').convert('RGBA').crop((0, 0, 80, 54)).resize((240, 162), Image.NEAREST)
+    st.alpha_composite(bat, (360, 430))
+    st.convert('RGB').save(OUT + '/embed_bg.png')
 
 def header(name, text):
     im = Image.new('RGBA', (960, 96), NAVY + (255,)); d = ImageDraw.Draw(im)
