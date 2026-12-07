@@ -349,19 +349,22 @@ body{grid-template-rows:minmax(0,1fr);height:100dvh}
 @media(prefers-reduced-motion:reduce){.paper,.stamp.on,.tabs button.ready::after{animation-duration:.01s}}
 /* intro comic (first visit) */
 .intro{position:fixed;inset:0;z-index:80;background:#0a1222;display:grid;place-items:center;overflow:hidden;touch-action:manipulation;cursor:pointer}
-.ipage{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(6px,1.2vw,12px);width:min(96vw,calc(86vh*1.48))}
-@media(orientation:portrait){.ipage{grid-template-columns:repeat(2,1fr);width:min(94vw,calc(84vh*.66))}}
+.ipage{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(6px,1.2vw,12px);width:min(96vw,calc((100vh - 150px)*1.48));margin-bottom:70px}
+@media(orientation:portrait){.ipage{grid-template-columns:repeat(2,1fr);width:min(94vw,calc((100vh - 170px)*.66))}}
 .ip{position:relative;aspect-ratio:478/483;overflow:hidden;border:3px solid #f3efe2;border-radius:4px;background:#0f1a2e;opacity:0;box-shadow:0 4px 0 #050a14}
 .ip img{display:block;width:100%;height:100%;object-fit:cover;image-rendering:auto;transform-origin:50% 50%}
-.itap{position:absolute;left:12%;top:4%;width:30%;aspect-ratio:1;border:4px solid #ffd23f;border-radius:50%;display:grid;place-items:center;pointer-events:none;
-  font:700 clamp(14px,2.4vw,26px)/1 'Galmuri11','DungGeunMo',monospace;color:#ffd23f;text-shadow:0 2px 0 #0f1a2e;animation:itap .8s steps(2) infinite}
-@keyframes itap{50%{transform:scale(1.15);border-color:#fff;color:#fff}}
 .iburst{position:absolute;left:38%;top:72%;width:22%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#fff 0 30%,#ff5a4a 31% 55%,transparent 56%);pointer-events:none;opacity:0}
 .iflash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
 .iskip{position:absolute;right:12px;top:12px;z-index:2;background:rgba(15,26,46,.85);color:#e8ecf6;border:2px solid #4a5a80;border-radius:6px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}
 .iskip:hover,.iskip:focus-visible{border-color:#ffd23f;color:#ffd23f}
-.inext{position:absolute;left:50%;bottom:max(14px,3vh);transform:translateX(-50%);color:#ffd23f;font-size:15px;opacity:0;pointer-events:none;text-shadow:0 2px 0 #0f1a2e}
-.inext.on{opacity:1;animation:blink 1s steps(2) infinite}
+.inext{position:absolute;left:50%;bottom:max(14px,3vh);transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:10px 22px 10px 14px;
+  background:#c8303a;color:#fff;border:3px solid #0f1a2e;border-radius:8px;box-shadow:0 4px 0 #0f1a2e,0 0 0 3px #f3efe2 inset;
+  font:700 clamp(18px,2.6vw,26px)/1 'Galmuri11','DungGeunMo',monospace;letter-spacing:.06em;cursor:pointer;opacity:0;pointer-events:none}
+.inext.on{opacity:1;pointer-events:auto}
+.inext:hover,.inext:focus-visible{background:#e0414b}
+.inext .iball{width:1.4em;height:1.4em;animation:iroll 1s steps(4) infinite}
+@keyframes iroll{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.inext .iball{animation:none}}
 /* 인지도 tree */
 .treebtn{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:64px;padding:10px 16px;border:0;background:var(--panel);color:var(--ink);font:inherit;text-align:left;cursor:pointer;clip-path:var(--notch);box-shadow:inset 0 2px 0 #22375c,inset 0 -3px 0 var(--deep)}
 .treebtn span{display:grid;gap:2px}.treebtn b{font-size:16px}.treebtn small{color:var(--mute);font-size:12px}
@@ -2091,12 +2094,12 @@ function start(data){
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 
 /* intro comic: 6 panels fly in like a comic page. Shown once on the very first visit (no save yet);
-   settings has a replay button. Panel 2 waits for a tap (the player makes the first swing). */
+   settings has a replay button. Panels play on their own; the last one shows a PLAY BALL button. */
 function introPlay(){
   if(document.getElementById('intro'))return;
   const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,sp=RM?.25:1;
   const ov=document.createElement('div');ov.className='intro';ov.id='intro';ov.setAttribute('role','dialog');ov.setAttribute('aria-label',T('오프닝 만화','Intro comic'));
-  ov.innerHTML=`<button class="iskip" type="button">${T('건너뛰기 ▸','Skip ▸')}</button><div class="ipage">${[1,2,3,4,5,6].map(n=>`<div class="ip" data-n="${n}"><img src="sprites/intro/p${n}.webp" alt="" draggable="false"></div>`).join('')}</div><div class="iflash"></div><div class="inext">${T('탭해서 시작','Tap to start')}</div>`;
+  ov.innerHTML=`<button class="iskip" type="button">${T('건너뛰기 ▸','Skip ▸')}</button><div class="ipage">${[1,2,3,4,5,6].map(n=>`<div class="ip" data-n="${n}"><img src="sprites/intro/p${n}.webp" alt="" draggable="false"></div>`).join('')}</div><div class="iflash"></div><button class="inext" type="button" aria-label="Play Ball"><svg class="iball" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#f3efe2" stroke="#0f1a2e" stroke-width="2.5"/><path d="M7 4.5C10 8 10 16 7 19.5M17 4.5C14 8 14 16 17 19.5" fill="none" stroke="#c8303a" stroke-width="2" stroke-dasharray="2 1.6"/></svg>PLAY BALL</button>`;
   document.body.appendChild(ov);
   const P=[...ov.querySelectorAll('.ip')],flash=ov.querySelector('.iflash'),next=ov.querySelector('.inext'),page=ov.querySelector('.ipage');
   const FROM=[[0,-120,-4,.8],[140,0,3,.9],[0,0,-2,1.7],[0,130,2,.9],[-140,0,-3,.9],[0,0,0,.55]];
@@ -2114,19 +2117,16 @@ function introPlay(){
     later(()=>fly(4),2900);
     later(()=>{const b=document.createElement('div');b.className='iburst';P[4].appendChild(b);b.animate([{opacity:1,transform:'scale(.3)'},{opacity:.9,transform:'scale(1.2)'},{opacity:0,transform:'scale(1.5)'}],{duration:450,fill:'forwards'});bump(P[4]);SFX.stamp&&SFX.stamp()},3600);
     later(()=>{fly(5);SFX.inning&&SFX.inning()},4900);
-    later(()=>{waiting='end';next.classList.add('on')},6100);
+    later(()=>{waiting='end';next.classList.add('on');next.focus()},6100);
     later(finish,12000)};
-  const tapHere=()=>{const t=document.createElement('div');t.className='itap';t.textContent=T('탭!','Tap!');P[1].appendChild(t);waiting='swing'};
-  const go=e=>{if(e.target.closest('.iskip'))return;
-    if(waiting==='swing'){waiting=null;const t=P[1].querySelector('.itap');t&&t.remove();step3()}
-    else if(waiting==='end')finish()};
+  const go=e=>{if(e.target.closest('.iskip'))return;if(waiting==='end')finish()};
   ov.addEventListener('pointerdown',go);
   ov.addEventListener('keydown',e=>{if(e.key==='Escape')finish();else if(e.key==='Enter'||e.key===' '){e.preventDefault();go(e)}});
   ov.querySelector('.iskip').onclick=finish;
   ov.tabIndex=-1;ov.focus();
   later(()=>fly(0),250);
   later(()=>fly(1),1850);
-  later(tapHere,2500);
+  later(step3,3300);
 }
 {const rb=document.getElementById('intro-replay');if(rb)rb.onclick=()=>{const sp=document.getElementById('setp');if(sp)sp.hidden=true;introPlay()}}
 let introShown=false;try{introShown=!!localStorage.getItem('hrc-intro')}catch(e){}
