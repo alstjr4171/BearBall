@@ -769,6 +769,7 @@ function achScan(){if(!S.career.ach)S.career.ach={};const nw=[];for(const a of A
   if(!nw.length)return;const a=nw[0];SFX.gold&&SFX.gold();
   toast(T(`🏆 업적 달성: ${a[2]}${nw.length>1?` 외 ${nw.length-1}개`:''} (모든 수입 +1%)`,`🏆 Achievement: ${a[3]}${nw.length>1?` +${nw.length-1} more`:''} (all income +1%)`),true);
   tkEvent('ach',a);if(tab==='rec')renderList()}
+const ACH_IMG=new Set('all100,all400,bat100,c1000,c2000,c300,c600,derby,f10,f200,f50,fan400,fan800,h_away,h_notap,h_picky,h_zip,hr4,hr6,s10,s3,sc12,shop20,sign1,w1,w10,w5,w7'.split(','));/* 전용 아이콘 icons/ach/<id>.png, 없으면 기존 아이콘 재사용 */
 const SHOP_BY=Object.fromEntries(SHOP.map(it=>[it.id,it]));
 const shopAvail=()=>SHOP.filter(it=>S.career.ul&&S.career.ul[it.id]&&!has(it.id)&&(!it.prev||has(it.prev))&&(it.cat!=='tier'||it.ok())).sort((a,b)=>a.cost()-b.cost());
 /* effects */
@@ -1936,7 +1937,7 @@ function renderList(){
   else{
     const an=achN(),ai=k=>ICONS[k]||`icons/contract/${k}.png`;
     L.innerHTML=`<p class="sech">${T(`업적 ${an}/${ACH.length} · 모든 수입 +${Math.round((achMul()-1)*100)}%`,`Achievements ${an}/${ACH.length} · all income +${Math.round((achMul()-1)*100)}%`)}</p>
-      <div class="upg achg">${ACH.map(a=>{const d=!!S.career.ach[a[0]],h=a[8]&&!d;return `<button class="upt ach${d?'':' off'}${h?' hid':''}" data-k="a:${a[0]}" style="--tc:${ACH_G[a[1]][1]}" aria-label="${h?'???':T(a[2],a[3])}"><img src="${ai(a[7])}" data-ik="${a[7]}" alt="">${h?'<em>?</em>':''}</button>`}).join('')}</div>
+      <div class="upg achg">${ACH.map(a=>{const d=!!S.career.ach[a[0]],h=a[8]&&!d;return `<button class="upt ach${d?'':' off'}${h?' hid':''}" data-k="a:${a[0]}" style="--tc:${ACH_G[a[1]][1]}" aria-label="${h?'???':T(a[2],a[3])}"><img src="${ACH_IMG.has(a[0])?`icons/ach/${a[0]}.png`:ai(a[7])}" data-ik="${a[7]}" alt="">${h?'<em>?</em>':''}</button>`}).join('')}</div>
       <p class="sech">${T('현재 능력치','Current stats')}</p><div class="stats" id="r-cur"></div><p class="sech">${T('기록','Records')}</p><div class="stats">
       <div class="stat"><span>${T('누적 수입','Total earned')}</span><b id="r-total"></b></div>
       <div class="stat"><span>${T('총 타격','Total hits')}</span><b id="r-hits"></b></div>
